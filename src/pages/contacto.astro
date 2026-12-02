@@ -1,14 +1,31 @@
 ---
 import Base from "../layouts/Base.astro";
+import CtaRow from "../components/CtaRow.astro";
 import Icon from "../components/Icon.astro";
 import { contacto } from "../content/contacto";
-import { mapaExternoHref, site, whatsappHref } from "../config/site";
+import {
+  alcanceDeRuta,
+  canalDe,
+  domicilios,
+  mapaExternoHref,
+  site,
+  unidadesDe,
+  type Unidad,
+} from "../config/site";
+
+const alcance = alcanceDeRuta("/contacto");
+const mensajes: Record<Unidad, string> = {
+  consulta: contacto.whatsappConsulta,
+  residencial: contacto.whatsappMessage,
+};
 ---
 <Base
   title={contacto.title}
   description={contacto.description}
   path="/contacto"
+  alcance={alcance}
   whatsappMessage={contacto.whatsappMessage}
+  whatsappMensajes={mensajes}
 >
   <div class="page">
     <header class="wrap">
@@ -18,58 +35,58 @@ import { mapaExternoHref, site, whatsappHref } from "../config/site";
       <p>{contacto.intro}</p>
     </header>
 
-    <div class="wrap block two">
-      <section class="panel panel-accent">
-        <h2>Escribir o llamar</h2>
-        <ul class="contact-list">
-          <li>
-            <a href={whatsappHref(contacto.whatsappMessage)} data-track="whatsapp" target="_blank" rel="noopener noreferrer">
-              <Icon name="whatsapp" />
-              WhatsApp {site.whatsapp.display}
-              <span class="sr-only"> (se abre en otra pestaña)</span>
-            </a>
-          </li>
-          <li>
-            <a href={site.telefono.href} data-track="llamada">
-              <Icon name="phone" />
-              Llamar al {site.telefono.display}
-            </a>
-          </li>
-          <li>
-            <a href={site.emailHref}>
-              <Icon name="mail" />
-              {site.email}
-            </a>
-          </li>
-        </ul>
-        <p>{contacto.cierre}</p>
-      </section>
-
-      <section>
-        <h2>Dirección</h2>
-        <p>
-          <Icon name="pin" />
-          {site.direccion.calle}, {site.direccion.entre}, {site.direccion.colonia}
-        </p>
-        <p>{site.direccion.ciudad}, {site.direccion.estado}, {site.direccion.pais}</p>
-      </section>
-    </div>
-
-    <section class="wrap block map-panel" data-map data-map-query={site.mapaConsulta}>
-      <h2>Mapa</h2>
-      <p>{contacto.mapaNota}</p>
-      <p>
-        El mapa de Google no se carga solo. Así esta página sigue siendo rápida y no comparte datos con Google hasta
-        que usted lo pide.
-      </p>
-      <div class="cta-row">
-        <button type="button" class="btn btn-primary" data-load-map>Mostrar mapa</button>
-        <a class="btn btn-ghost" href={mapaExternoHref()} target="_blank" rel="noopener noreferrer">
-          Abrir en Google Maps
-          <span class="sr-only"> (se abre en otra pestaña)</span>
-        </a>
+    <section class="wrap block">
+      <h2>Escribir o llamar</h2>
+      <div class="two">
+        {
+          unidadesDe(alcance).map((id) => {
+            const canal = canalDe(id);
+            return (
+              <section class="panel panel-accent">
+                <h3>{canal.nombre}</h3>
+                <p>{canal.para}</p>
+                <p>
+                  <Icon name="pin" />
+                  {domicilios[id]}
+                </p>
+                <CtaRow unidad={id} message={mensajes[id]} />
+              </section>
+            );
+          })
+        }
       </div>
-      <div data-map-slot hidden></div>
+      <p>
+        <a href={site.emailHref}>{site.email}</a>
+      </p>
+      <p>{contacto.cierre}</p>
     </section>
+
+    {
+      unidadesDe(alcance).map((id) => {
+        const canal = canalDe(id);
+        return (
+          <section
+            class="wrap block map-panel"
+            data-map
+            data-map-query={domicilios[id]}
+            data-map-title={`Mapa de ${canal.nombre} en Tuxtla Gutiérrez`}
+          >
+            <h2>Mapa de {canal.nombre}</h2>
+            <p>{domicilios[id]}</p>
+            <p>{contacto.mapaNota}</p>
+            <div class="cta-row">
+              <button type="button" class="btn btn-primary" data-load-map aria-label={`Mostrar mapa de ${canal.nombre}`}>
+                Mostrar mapa
+              </button>
+              <a class="btn btn-ghost" href={mapaExternoHref(domicilios[id])} target="_blank" rel="noopener noreferrer">
+                Abrir en Google Maps
+                <span class="sr-only"> el mapa de {canal.nombre} (se abre en otra pestaña)</span>
+              </a>
+            </div>
+            <div data-map-slot hidden></div>
+          </section>
+        );
+      })
+    }
   </div>
 </Base>

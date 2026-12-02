@@ -1,12 +1,15 @@
 ---
 import Base from "../layouts/Base.astro";
 import CtaBand from "../components/CtaBand.astro";
+import CtaRow from "../components/CtaRow.astro";
 import { historia } from "../content/historia";
+import { alcanceDeRuta } from "../config/site";
 ---
 <Base
   title={historia.title}
   description={historia.description}
   path="/historia"
+  alcance={alcanceDeRuta("/historia")}
   whatsappMessage={historia.whatsappMessage}
 >
   <div class="page">
@@ -44,10 +47,12 @@ import { historia } from "../content/historia";
       <p>
         <a class="btn btn-primary" href="/residencia-puertas-abiertas">Conozca la residencia de puertas abiertas</a>
       </p>
+      <CtaRow unidad="consulta" message={historia.whatsappMessage} />
       <CtaBand
         title="Conocer la residencia"
-        text="Si llegó hasta aquí buscando un lugar para un familiar, empiece por la residencia de puertas abiertas."
+        text="Si llegó hasta aquí buscando un lugar para su familiar, empiece por la residencia de puertas abiertas. Solicite la cita informativa."
         message={historia.whatsappMessage}
+        unidad="residencial"
       />
     </div>
   </div>

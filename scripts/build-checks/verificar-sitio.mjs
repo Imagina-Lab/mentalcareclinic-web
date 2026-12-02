@@ -54,7 +54,10 @@ function fuentePermitida(source) {
 }
 
 const siteUrl = urlDelSitio();
-const indexar = process.env.VERCEL_ENV === "production" && process.env.PUBLIC_INDEXAR === "1";
+const indexar =
+  process.env.VERCEL_ENV === "production" &&
+  (process.env.PUBLIC_INDEXAR ?? "").trim() === "1" &&
+  siteUrl === "https://www.mentalcareclinic.com";
 
 const files = (await walk(root)).filter((file) => file.endsWith(".html"));
 const htmlFiles = new Map();
@@ -110,7 +113,7 @@ for (const [file, html] of htmlFiles) {
   for (const link of links) {
     if (link.startsWith("mailto:") || link.startsWith("tel:") || link.startsWith("data:")) continue;
     if (/^https?:\/\//.test(link)) {
-      if (link.includes("wa.me/") && !link.includes("wa.me/529611003707")) {
+      if (link.includes("wa.me/") && !/wa\.me\/52\d+/.test(link)) {
         fail(`${file}: WhatsApp sin 52: ${link}`);
       }
       continue;
@@ -272,8 +275,10 @@ if (joined.includes("no-publicar") || joined.includes("caras reconocibles")) {
   fail("Quedó texto que trata la foto grupal como no publicable");
 }
 
-if (!joined.includes("529611003707")) fail("No aparece el WhatsApp con 52");
-if (!joined.includes("tel:+529613692795")) fail("No aparece el teléfono de llamada");
+if (!joined.includes("wa.me/529611003707")) fail("No aparece el WhatsApp de la estancia");
+if (!joined.includes("wa.me/529613692795")) fail("No aparece el WhatsApp de la consulta");
+if (!joined.includes("tel:+529611003707")) fail("No aparece la llamada de la estancia");
+if (!joined.includes("tel:+529613692795")) fail("No aparece la llamada de la consulta");
 
 if (errors.length) {
   console.error(`Verificación fallida (${errors.length}):`);

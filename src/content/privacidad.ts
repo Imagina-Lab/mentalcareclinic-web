@@ -1,4 +1,4 @@
-import { pendientes, site } from "../config/site";
+import { domicilios, pendientes, site } from "../config/site";
 
 /**
  * Borrador del aviso de privacidad integral.
@@ -21,7 +21,7 @@ export const privacidad = {
     {
       titulo: "1. Identidad y domicilio del responsable",
       parrafos: [
-        `${pendientes.razonSocial}, que opera con el nombre comercial MentalCareClinic (Consulta Externa y Estancia Residencial), con domicilio en ${pendientes.direccion}, ${site.direccion.entre}, ${site.direccion.colonia}, ${pendientes.codigoPostal}, ${site.direccion.ciudad}, ${site.direccion.estado}, es responsable del tratamiento de sus datos personales. Domicilio fiscal: ${pendientes.domicilioFiscal}. RFC: ${pendientes.rfc}.`,
+        `${pendientes.razonSocial}, que opera con el nombre comercial MentalCareClinic (Consulta Externa y Estancia Residencial), con domicilios en ${domicilios.consulta} (Consulta Externa) y ${domicilios.residencial} (Estancia Residencial), es responsable del tratamiento de sus datos personales. Domicilio fiscal: ${pendientes.domicilioFiscal}. RFC: ${pendientes.rfc}.`,
         `Contacto de privacidad: ${pendientes.correoPrivacidad}. Teléfono: ${pendientes.telefonoPrivacidad}. Persona o área de datos personales: ${pendientes.responsableDatos}. El correo general de la clínica, distinto del de privacidad, es ${site.email}.`,
       ],
     },

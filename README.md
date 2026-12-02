@@ -40,7 +40,7 @@ npm run preview
 | Fotos nuevas | `src/assets/images/` y el componente que las usa |
 | Rutas viejas (`/inicio`, `/erpa`, `/erep`) | `vercel.json` |
 
-El teléfono de llamada es `961 369 2795` (`tel:+529613692795`). El de WhatsApp es `961 100 3707` y todos los enlaces salen de `whatsappHref()` hacia `https://wa.me/529611003707`, con un mensaje distinto por página. En pantallas de menos de 1080 px el enlace del pie es una barra de ancho completo, al final del documento y sin `position: fixed`: así no tapa «Llamar» ni «Dirección» mientras se hace scroll. A partir de 1080 px esa barra se oculta; el encabezado ya muestra WhatsApp.
+Cada unidad tiene su número, en `src/config/site.ts` (`unidades`). Consulta Externa: `961 369 2795`, `https://wa.me/529613692795` y `tel:+529613692795`. Estancia Residencial y Medio Camino: `961 100 3707`, `https://wa.me/529611003707` y `tel:+529611003707`. Ese número recibe llamadas y WhatsApp. Los enlaces salen de `whatsappHref(unidad, mensaje)` y de `canalDe(unidad)`. En una página de una sola unidad no aparece el número de la otra. En pantallas de menos de 1080 px el enlace del pie es una barra de ancho completo, al final del documento y sin `position: fixed`. A partir de 1080 px esa barra se oculta; el encabezado ya muestra WhatsApp.
 
 ## Vercel (sin desplegar sin AP)
 
@@ -88,7 +88,7 @@ Los eventos, solo con consentimiento, son `contacto_whatsapp` (cualquier enlace 
 
 `/aviso-de-privacidad` no se publica. El borrador sigue en `src/content/privacidad.ts` y `src/borradores/aviso-de-privacidad.astro`, fuera de `src/pages`, del sitemap y de los enlaces, hasta que un abogado entregue el texto.
 
-El mapa de contacto no se incrusta hasta que la persona pulsa «Mostrar mapa». También hay un enlace para abrirlo en Google Maps. La consulta del mapa usa la calle en la que coinciden las fuentes (Avenida 15 Norte, entre 4a y 5a Oriente, Col. La Pimienta). El número de la casa no está fijado.
+El mapa de contacto no se incrusta hasta que usted pulsa «Mostrar mapa». Hay un mapa por unidad. El iframe usa `https://www.google.com/maps/embed` con el domicilio codificado, sin API key. La CSP solo permite `frame-src https://www.google.com/maps/embed`. También hay un enlace para abrirlo en Google Maps.
 
 ## Fachada en el móvil
 
@@ -104,8 +104,7 @@ Están en `pendientes` de `src/config/site.ts`. No salen en el HTML ni en el JSO
 
 | Qué falta | Notas |
 | --- | --- |
-| Número de la casa: #593 o #539 | El sitio muestra solo Av. 15 Norte, entre 4a y 5a Oriente, Col. La Pimienta. El JSON-LD no trae el número, ni `postalCode`, ni `geo`, ni `hasMap`, ni horario, ni `alternateName`. |
-| CP: 29034 o 29010 | No se publica. |
+| CP: 29034 o 29010 | No se publica. Los domicilios sí: interior 1 para Consulta Externa e interiores 2, 3, 4 y 5 para la Estancia, en Av. 15 Norte Oriente 539. |
 | Horario | No se publica un horario de apertura ni el de visitas. |
 | Coordenadas | El mapa se abre con la calle confirmada. No hay latitud ni longitud. |
 | Aviso o permiso COFEPRIS | No hay bloque de licencia en el pie ni en contacto. |
@@ -124,6 +123,19 @@ También faltan, y no viven en el sitio porque son accesos:
 - Cuenta de Google Analytics (o el ID `G-…`) y zona horaria México.
 - Portfolio comercial de Meta, la página de Facebook y confirmación de que `961 100 3707` es WhatsApp Business.
 - Permiso para publicar, cuando el abogado y Pedro cierren los marcadores.
+
+## Pendiente de la clave de publicación
+
+www.mentalcareclinic.com sigue hoy en Google Sites. Este PR no cambia el DNS, no conecta Vercel y no toca Google Sites.
+
+Hoy el build lleva `PUBLIC_SITE_URL=https://app.mentalcareclinic.com` y `PUBLIC_INDEXAR` vacío. Con eso hay `noindex`, `Disallow: /` y `X-Robots-Tag: noindex` en el host `app.mentalcareclinic.com` y en `*.vercel.app`.
+
+Pasar a indexar es un solo cambio de variables, cuando exista la clave de publicación:
+
+- `PUBLIC_SITE_URL=https://www.mentalcareclinic.com`
+- `PUBLIC_INDEXAR=1`
+
+Con `PUBLIC_INDEXAR=1` el build exige esa URL y sale con error si sigue en `app.mentalcareclinic.com` u otro valor. Con `PUBLIC_INDEXAR` vacío o en `0` se quedan el noindex, el Disallow y el X-Robots-Tag de esos hosts. En un despliegue de producción, `VERCEL_ENV=production` lo pone la plataforma: sin eso el HTML sigue en noindex aunque la URL ya sea www. En este PR los valores no cambian.
 
 ## Lo que este sitio no inventa
 

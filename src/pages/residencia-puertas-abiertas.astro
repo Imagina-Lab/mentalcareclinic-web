@@ -5,12 +5,13 @@ import CtaRow from "../components/CtaRow.astro";
 import FaqList from "../components/FaqList.astro";
 import Gallery from "../components/Gallery.astro";
 import { residencia } from "../content/residencia";
-import { copiaPublica } from "../config/site";
+import { alcanceDeRuta, copiaPublica } from "../config/site";
 ---
 <Base
   title={residencia.title}
   description={residencia.description}
   path="/residencia-puertas-abiertas"
+  alcance={alcanceDeRuta("/residencia-puertas-abiertas")}
   whatsappMessage={residencia.whatsappMessage}
 >
   <div class="page">
@@ -26,7 +27,7 @@ import { copiaPublica } from "../config/site";
         <a href="/consulta-externa">consulta de psiquiatría y psicología</a>. Para pedir orientación, use la
         <a href="/contacto">página de contacto de la clínica</a>.
       </p>
-      <CtaRow message={residencia.whatsappMessage} primary="Pedir cita informativa" />
+      <CtaRow unidad="residencial" message={residencia.whatsappMessage} />
       <p class="fine">Gratuita, virtual o presencial. El ingreso siempre pasa por una valoración.</p>
     </header>
 
@@ -202,7 +203,12 @@ import { copiaPublica } from "../config/site";
     <div class="wrap">
       <FaqList items={residencia.faqs} title="Dudas de familiares" />
       <p class="note">{residencia.nota}</p>
-      <CtaBand title={residencia.cierre.titulo} text={residencia.cierre.texto} message={residencia.whatsappMessage} />
+      <CtaBand
+        title={residencia.cierre.titulo}
+        text={residencia.cierre.texto}
+        message={residencia.whatsappMessage}
+        unidad="residencial"
+      />
     </div>
   </div>
 </Base>

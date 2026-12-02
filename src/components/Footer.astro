@@ -1,11 +1,23 @@
 ---
 import Icon from "./Icon.astro";
-import { hayAnalitica, site, whatsappHref } from "../config/site";
+import {
+  canalDe,
+  domicilios,
+  hayAnalitica,
+  site,
+  unidadesDe,
+  whatsappHref,
+  type AlcancePagina,
+  type Unidad,
+} from "../config/site";
 
 interface Props {
   message: string;
+  mensajes: Record<Unidad, string>;
+  alcance: AlcancePagina;
 }
-const { message } = Astro.props;
+const { mensajes, alcance } = Astro.props;
+const canales = unidadesDe(alcance);
 const year = 2026;
 ---
 <footer class="site-footer">
@@ -13,18 +25,40 @@ const year = 2026;
     <div>
       <p class="footer-name">MentalCareClinic</p>
       <p>Consulta externa y estancia residencial en {site.direccion.ciudad}, {site.direccion.estado}.</p>
+      {
+        canales.map((id) => {
+          const canal = canalDe(id);
+          return (
+            <div>
+              <p class="footer-label">{canal.nombre}</p>
+              <p>{canal.para}</p>
+              <p class="footer-links">
+                <a href={canal.llamada.href} data-track="llamada" data-unidad={id}>
+                  Llame al {canal.llamada.display}
+                </a>
+                <a
+                  href={whatsappHref(id, mensajes[id])}
+                  data-track="whatsapp"
+                  data-unidad={id}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  WhatsApp de {canal.nombre}: {canal.whatsapp.display}
+                  <span class="sr-only"> (se abre en otra pestaña)</span>
+                </a>
+              </p>
+            </div>
+          );
+        })
+      }
       <p class="footer-links">
-        <a href={site.telefono.href} data-track="llamada">{site.telefono.display}</a>
-        <a href={whatsappHref(message)} data-track="whatsapp" target="_blank" rel="noopener noreferrer">
-          WhatsApp {site.whatsapp.display}
-          <span class="sr-only"> (se abre en otra pestaña)</span>
-        </a>
         <a href={site.emailHref}>{site.email}</a>
       </p>
     </div>
     <div>
       <p class="footer-label">Dónde estamos</p>
-      <p>{site.direccion.calle}, {site.direccion.entre}, {site.direccion.colonia}</p>
+      <p>Consulta Externa: {domicilios.consulta}</p>
+      <p>Estancia Residencial: {domicilios.residencial}</p>
       <p>{site.direccion.ciudad}, {site.direccion.estado}, {site.direccion.pais}</p>
     </div>
     <div>
@@ -59,9 +93,23 @@ const year = 2026;
     <p>© {year} MentalCareClinic. {site.direccion.ciudad}, {site.direccion.estado}.</p>
     <p>La información del sitio no sustituye una valoración clínica.</p>
   </div>
-  <a class="float" href={whatsappHref(message)} target="_blank" rel="noopener noreferrer">
-    <Icon name="whatsapp" />
-    WhatsApp
-    <span class="sr-only"> (se abre en otra pestaña)</span>
-  </a>
+  {
+    canales.map((id) => {
+      const canal = canalDe(id);
+      return (
+        <a
+          class="float"
+          href={whatsappHref(id, mensajes[id])}
+          data-track="whatsapp"
+          data-unidad={id}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Icon name="whatsapp" />
+          WhatsApp de {canal.nombre}: {canal.whatsapp.display}
+          <span class="sr-only"> (se abre en otra pestaña)</span>
+        </a>
+      );
+    })
+  }
 </footer>

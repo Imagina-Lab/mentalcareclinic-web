@@ -8,6 +8,8 @@ export const home = {
   lead: "Psiquiatría, psicología y estancia residencial en Tuxtla Gutiérrez, Chiapas. Atención humana e interdisciplinaria. Agende su cita informativa gratuita.",
   whatsappMessage:
     "Hola. Quiero información sobre la residencia de puertas abiertas de MentalCareClinic en Tuxtla Gutiérrez.",
+  whatsappConsulta:
+    "Hola. Quiero agendar una cita de consulta externa en MentalCareClinic, en Tuxtla Gutiérrez.",
   eyebrow: "Más de una década cuidando la salud mental en Tuxtla Gutiérrez",
   intro:
     "MentalCareClinic es una clínica psiquiátrica en Tuxtla Gutiérrez. Brindamos atención por consulta externa y por estancia residencial. El plan de cada persona se construye con su historia, sus necesidades, su familia y el momento que está viviendo.",

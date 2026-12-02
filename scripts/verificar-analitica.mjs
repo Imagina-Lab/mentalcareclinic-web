@@ -125,7 +125,7 @@ try {
   await esperarPeticion(
     aceptar,
     (peticion) => textoDe(peticion).includes("contacto_whatsapp"),
-    () => aceptar.locator("a.float").click({ noWaitAfter: true }),
+    () => aceptar.locator("a.float").first().click({ noWaitAfter: true }),
   );
 
   const csp = await aceptar.evaluate(() => window.__csp);
@@ -145,8 +145,8 @@ try {
     fallar("El pie no vuelve a mostrar el aviso");
   }
   await rechazar.locator("#consent-reject").click();
-  await rechazar.locator("footer a[href^='tel:']").click({ noWaitAfter: true });
-  await rechazar.locator("a.float").click({ noWaitAfter: true });
+  await rechazar.locator("footer a[href^='tel:']").first().click({ noWaitAfter: true });
+  await rechazar.locator("a.float").first().click({ noWaitAfter: true });
   await rechazar.waitForTimeout(500);
   if (silenciosas.some((url) => esGoogle(url))) fallar("Rechazar igual cargó Google");
   await rechazar.close();

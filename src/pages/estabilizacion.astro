@@ -5,12 +5,13 @@ import CtaRow from "../components/CtaRow.astro";
 import FaqList from "../components/FaqList.astro";
 import Gallery from "../components/Gallery.astro";
 import { estabilizacion } from "../content/estabilizacion";
-import { copiaPublica } from "../config/site";
+import { alcanceDeRuta, copiaPublica } from "../config/site";
 ---
 <Base
   title={estabilizacion.title}
   description={estabilizacion.description}
   path="/estabilizacion"
+  alcance={alcanceDeRuta("/estabilizacion")}
   whatsappMessage={estabilizacion.whatsappMessage}
 >
   <div class="page">
@@ -20,7 +21,7 @@ import { copiaPublica } from "../config/site";
       <p class="lead">{estabilizacion.lead}</p>
       <p>{estabilizacion.definicion}</p>
       <p><strong>{estabilizacion.duracion}</strong></p>
-      <CtaRow message={estabilizacion.whatsappMessage} />
+      <CtaRow unidad="residencial" message={estabilizacion.whatsappMessage} />
     </header>
 
     <section class="wrap block prose">
@@ -114,7 +115,12 @@ import { copiaPublica } from "../config/site";
       <Gallery />
       <FaqList items={estabilizacion.faqs} />
       <p class="note">{estabilizacion.nota}</p>
-      <CtaBand title={estabilizacion.cierre.titulo} text={estabilizacion.cierre.texto} message={estabilizacion.whatsappMessage} />
+      <CtaBand
+        title={estabilizacion.cierre.titulo}
+        text={estabilizacion.cierre.texto}
+        message={estabilizacion.whatsappMessage}
+        unidad="residencial"
+      />
     </div>
   </div>
 </Base>

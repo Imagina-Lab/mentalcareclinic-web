@@ -172,8 +172,10 @@ function cargarMapa(boton: Element) {
   const slot = raiz?.querySelector("[data-map-slot]");
   if (!consulta || !(slot instanceof HTMLElement) || slot.querySelector("iframe")) return;
   const marco = document.createElement("iframe");
-  marco.src = `https://www.google.com/maps?q=${encodeURIComponent(consulta)}&hl=es&z=16&output=embed`;
-  marco.title = "Mapa de ubicación de MentalCareClinic en Tuxtla Gutiérrez";
+  // /maps/embed/v1/place exige API key. /maps/embed?q= no centra el domicilio.
+  // Este pb es el que Google arma al buscar, sin llave nuestra, y cae en /maps/embed.
+  marco.src = `https://www.google.com/maps/embed?origin=mfe&hl=es&z=16&pb=!1m2!2m1!1s${encodeURIComponent(consulta)}`;
+  marco.title = raiz?.getAttribute("data-map-title") || "Mapa de ubicación de MentalCareClinic en Tuxtla Gutiérrez";
   marco.loading = "lazy";
   marco.referrerPolicy = "no-referrer-when-downgrade";
   marco.className = "map-frame";
