@@ -35,6 +35,8 @@ test("los encabezados de seguridad y el noindex de vista previa están declarado
   assert.equal(csp.includes("unsafe-inline") || csp.includes("unsafe-eval"), false);
   assert.match(csp, /form-action 'none'/);
   assert.match(csp, /frame-ancestors 'none'/);
+  assert.match(csp, /frame-src https:\/\/www\.google\.com\/maps\/embed(?:;|$)/);
+  assert.equal(csp.includes("maps.google.com"), false);
   const vistas = reglas.filter((regla) => regla.has?.some((item) => item.type === "host"));
   const hosts = vistas.map((regla) => regla.has[0].value);
   assert.ok(hosts.includes("(?:.+\\.)?vercel\\.app"));

@@ -110,7 +110,8 @@ export function revisarWhatsapp({ fuente = "", archivos = [] }) {
     const { ruta, cuerpo } = archivo;
     const donde = ruta ?? "archivo";
     for (const texto of PROHIBIDO) {
-      if (cuerpo.includes(texto)) fallas.push(`${donde}: aparece «${texto}»`);
+      const aparece = texto === "593" ? /\b593\b/.test(cuerpo) : cuerpo.includes(texto);
+      if (aparece) fallas.push(`${donde}: aparece «${texto}»`);
     }
     for (const coincidencia of cuerpo.matchAll(/https:\/\/wa\.me\/(\d+)/g)) {
       if (!coincidencia[1].startsWith("52")) {
@@ -119,11 +120,19 @@ export function revisarWhatsapp({ fuente = "", archivos = [] }) {
     }
     if (!ruta || !cuerpo.includes("<html")) continue;
 
-    if (!cuerpo.includes(DOMICILIO.consulta) || !cuerpo.includes(DOMICILIO.residencial)) {
+    const pie = cuerpo.match(/<footer\b[\s\S]*<\/footer>/i)?.[0] ?? "";
+    if (!pie.includes(DOMICILIO.consulta) || !pie.includes(DOMICILIO.residencial)) {
       fallas.push(`${ruta}: faltan los domicilios literales en el pie`);
     }
-    if (ruta === "/contacto" && (!cuerpo.includes(DOMICILIO.consulta) || !cuerpo.includes(DOMICILIO.residencial))) {
-      fallas.push("/contacto: faltan los domicilios literales");
+    if (ruta === "/contacto") {
+      const sinJson = cuerpo.replace(
+        /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi,
+        "",
+      );
+      const sinPie = sinJson.replace(/<footer\b[\s\S]*<\/footer>/i, "");
+      if (!sinPie.includes(DOMICILIO.consulta) || !sinPie.includes(DOMICILIO.residencial)) {
+        fallas.push("/contacto: faltan los domicilios literales fuera del JSON-LD");
+      }
     }
 
     const anclas = etiquetas(cuerpo, "a");

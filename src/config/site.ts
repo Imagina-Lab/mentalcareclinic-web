@@ -223,6 +223,17 @@ export function canonical(path: string): string {
   return `${site.url}${path}`;
 }
 
+/**
+ * Pin compartido del 539, entre 4a y 5a Oriente.
+ * Fuente: ficha de Google Maps «AT Clinical Mental Health Specialists»,
+ * 15 norte oriente 539-Casa 1, teléfono +529613692795.
+ */
+export const mapaPin = {
+  lat: 16.76675,
+  lng: -93.1091,
+  src: "https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s16.76675,-93.10910!6i18!3m1!1ses!5m1!1ses",
+} as const;
+
 export function mapaExternoHref(domicilio: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(domicilio)}`;
 }

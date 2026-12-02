@@ -27,7 +27,7 @@ function punto(nombre, numero) {
 function pagina(ruta, extra) {
   return {
     ruta,
-    cuerpo: `<html>${DOMICILIOS}${extra}</html>`,
+    cuerpo: `<html><main>${DOMICILIOS}</main><footer class="site-footer">${DOMICILIOS}</footer>${extra}</html>`,
   };
 }
 
@@ -68,9 +68,17 @@ test("un sitio de juguete con los dos números y los domicilios pasa", () => {
 test("falla si el HTML trae 593, otro domicilio, la razón social o el número de la otra unidad", () => {
   const con593 = revisarWhatsapp({
     fuente: FUENTE,
-    archivos: [{ ruta: "/consulta-externa", cuerpo: consulta.cuerpo + "593" }],
+    archivos: [{ ruta: "/consulta-externa", cuerpo: consulta.cuerpo + " 593," }],
   });
   assert.ok(con593.some((falla) => falla.includes("593")));
+  const hash = revisarWhatsapp({
+    fuente: FUENTE,
+    archivos: [{ ruta: "/consulta-externa", cuerpo: consulta.cuerpo + " BWkc593MrgM " }],
+  });
+  assert.equal(
+    hash.some((falla) => falla.includes("593")),
+    false,
+  );
 
   for (const texto of ["29034", "29010", "interior 1", "Sumidero", "Calzada"]) {
     const fallas = revisarWhatsapp({

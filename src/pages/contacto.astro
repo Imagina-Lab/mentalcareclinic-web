@@ -8,6 +8,7 @@ import {
   canalDe,
   domicilios,
   mapaExternoHref,
+  mapaPin,
   site,
   unidadesDe,
   type Unidad,
@@ -69,6 +70,7 @@ const mensajes: Record<Unidad, string> = {
             class="wrap block map-panel"
             data-map
             data-map-query={domicilios[id]}
+            data-map-src={mapaPin.src}
             data-map-title={`Mapa de ${canal.nombre} en Tuxtla Gutiérrez`}
           >
             <h2>Mapa de {canal.nombre}</h2>

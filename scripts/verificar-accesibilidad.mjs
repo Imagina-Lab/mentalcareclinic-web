@@ -160,8 +160,8 @@ try {
     if (!src?.startsWith("https://www.google.com/maps/embed?")) {
       fallar(`El mapa no usa /maps/embed: ${src}`);
     }
-    if (!src?.includes(encodeURIComponent("Av. 15 Norte Oriente 539"))) {
-      fallar(`El mapa no lleva el domicilio: ${src}`);
+    if (!src?.includes("16.76675,-93.10910") || !src?.includes("!6i18")) {
+      fallar(`El mapa no es el pin del 539 con zoom de calle: ${src}`);
     }
   }
 
