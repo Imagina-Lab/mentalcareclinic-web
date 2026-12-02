@@ -1,4 +1,4 @@
-import { urlDelSitio } from "../../scripts/sitio-url.mjs";
+import { pideIndexar, urlDelSitio, URL_INDEXABLE } from "../../scripts/sitio-url.mjs";
 
 /**
  * Datos de la clínica. Los textos de cada página están en src/content/.
@@ -9,8 +9,6 @@ import { urlDelSitio } from "../../scripts/sitio-url.mjs";
  */
 
 export const pendientes = {
-  direccion: "[DIRECCIÓN POR CONFIRMAR: Av. 15 Norte #593 o #539]",
-  codigoPostal: "[CP POR CONFIRMAR: 29034 o 29010]",
   horario: "[HORARIO POR CONFIRMAR]",
   cofepris: "[POR CONFIRMAR: número de aviso o permiso COFEPRIS]",
   precioDesde: "[POR CONFIRMAR: precio desde]",
@@ -43,6 +41,43 @@ export const pendientes = {
   avisoSimplificado: "[POR CONFIRMAR CON ABOGADO: texto del aviso de privacidad simplificado]",
 } as const;
 
+export type Unidad = "consulta" | "residencial";
+export type AlcancePagina = Unidad | "ambas";
+
+type CanalUnidad = {
+  unidad: Unidad;
+  nombre: string;
+  para: string;
+  whatsapp: { display: string; waNumero: string };
+  llamada: { display: string; href: string };
+};
+
+export const unidades = {
+  consulta: {
+    unidad: "consulta",
+    nombre: "MentalCareClinic - Consulta Externa",
+    para: "citas y especialidades",
+    whatsapp: { display: "961 369 2795", waNumero: "529613692795" },
+    llamada: { display: "961 369 2795", href: "tel:+529613692795" },
+  },
+  residencial: {
+    unidad: "residencial",
+    nombre: "MentalCareClinic - Estancia Residencial",
+    para: "orientación residencial y Medio Camino",
+    whatsapp: { display: "961 100 3707", waNumero: "529611003707" },
+    llamada: { display: "961 100 3707", href: "tel:+529611003707" },
+  },
+} as const satisfies Record<Unidad, CanalUnidad>;
+
+/** Domicilios literales. El CP 29037 sí se publica. */
+export const domicilios = {
+  consulta: "Av. 15 Norte Oriente 539, interior A, col. La Pimienta, CP 29037, Tuxtla Gutiérrez",
+  residencial:
+    "Av. 15 Norte Oriente 539, interiores 2, 3, 4 y 5, col. La Pimienta, CP 29037, Tuxtla Gutiérrez",
+} as const;
+
+export const codigoPostal = "29037";
+
 export const site = {
   nombre: "MentalCareClinic",
   url: urlDelSitio(),
@@ -54,27 +89,13 @@ export const site = {
     "Clínica de salud mental en Tuxtla Gutiérrez, Chiapas. Consulta externa y estancia residencial.",
   posicionamiento:
     "Una residencia abierta y voluntaria de salud mental en Tuxtla Gutiérrez: el paso entre el hospital y la casa.",
-  telefono: {
-    display: "961 369 2795",
-    e164: "+529613692795",
-    href: "tel:+529613692795",
-  },
-  whatsapp: {
-    display: "961 100 3707",
-    numero: "529611003707",
-  },
   direccion: {
-    calle: "Av. 15 Norte",
-    entre: "entre 4a y 5a Oriente",
-    colonia: "Col. La Pimienta",
     ciudad: "Tuxtla Gutiérrez",
     estado: "Chiapas",
     pais: "México",
     paisCodigo: "MX",
+    codigoPostal,
   },
-  /** Calles en las que coinciden el sitio anterior y los directorios. El número no. */
-  mapaConsulta:
-    "Avenida 15 Norte entre 4a y 5a Oriente, Colonia La Pimienta, Tuxtla Gutiérrez, Chiapas, México",
   visitasErpa:
     "Las visitas se organizan en el horario que autoriza la clínica y pueden ajustarse según la evolución, el reglamento vigente y el criterio de la clínica.",
   redes: [
@@ -146,13 +167,55 @@ export function hayAnalitica(): boolean {
   return Boolean(analitica.ga4);
 }
 
-/** Solo se indexa con producción + PUBLIC_INDEXAR=1, y ese valor solo se carga con AP de Pedro. */
+/**
+ * Indexar solo en producción, con PUBLIC_INDEXAR=1 y la URL de www.
+ * Vacío o 0 dejan noindex. El host app y *.vercel.app siguen con X-Robots-Tag.
+ */
 export function seIndexa(): boolean {
-  return process.env.VERCEL_ENV === "production" && process.env.PUBLIC_INDEXAR === "1";
+  return process.env.VERCEL_ENV === "production" && pideIndexar() && site.url === URL_INDEXABLE;
 }
 
-export function whatsappHref(mensaje: string): string {
-  return `https://wa.me/${site.whatsapp.numero}?text=${encodeURIComponent(mensaje)}`;
+export function canalDe(unidad: Unidad) {
+  return unidades[unidad];
+}
+
+export function whatsappHref(unidad: Unidad, mensaje: string): string {
+  return `https://wa.me/${canalDe(unidad).whatsapp.waNumero}?text=${encodeURIComponent(mensaje)}`;
+}
+
+/** En una página de las dos unidades, la estancia es la principal. */
+export function unidadPrincipal(alcance: AlcancePagina): Unidad {
+  if (alcance === "ambas") return "residencial";
+  return alcance;
+}
+
+export function unidadesDe(alcance: AlcancePagina): Unidad[] {
+  if (alcance === "ambas") return ["consulta", "residencial"];
+  return [alcance];
+}
+
+export function alcanceDeRuta(path: string): AlcancePagina {
+  const limpia = path.split("?")[0].replace(/\/+$/, "") || "/";
+  const ambas = new Set([
+    "/",
+    "/historia",
+    "/contacto",
+    "/para-profesionales",
+    "/preguntas-frecuentes",
+    "/404",
+  ]);
+  const residencial = new Set([
+    "/residencia-puertas-abiertas",
+    "/erpa",
+    "/estabilizacion",
+    "/erep",
+    "/medio-camino",
+    "/para-familias",
+  ]);
+  if (limpia === "/consulta-externa") return "consulta";
+  if (residencial.has(limpia)) return "residencial";
+  if (ambas.has(limpia)) return "ambas";
+  throw new Error(`No hay alcance para la ruta ${limpia}`);
 }
 
 export function canonical(path: string): string {
@@ -160,13 +223,37 @@ export function canonical(path: string): string {
   return `${site.url}${path}`;
 }
 
-export function mapaExternoHref(): string {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.mapaConsulta)}`;
+/**
+ * Pin compartido del 539, entre 4a y 5a Oriente.
+ * Fuente: ficha de Google Maps «AT Clinical Mental Health Specialists»,
+ * 15 norte oriente 539-Casa 1, teléfono +529613692795.
+ */
+export const mapaPin = {
+  lat: 16.76675,
+  lng: -93.1091,
+  src: "https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s16.76675,-93.10910!6i18!3m1!1ses!5m1!1ses",
+} as const;
+
+export function mapaExternoHref(domicilio: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(domicilio)}`;
 }
 
-export function datosEstructurados(pagina: { path: string; titulo: string; descripcion: string }) {
+export function datosEstructurados(
+  pagina: { path: string; titulo: string; descripcion: string },
+  alcance: AlcancePagina,
+) {
   const clinicaId = `${site.url}/#clinica`;
   const sitioId = `${site.url}/#sitio`;
+  const visibles = unidadesDe(alcance);
+  const principal = unidadPrincipal(alcance);
+  const postal = (id: Unidad) => ({
+    "@type": "PostalAddress",
+    streetAddress: domicilios[id],
+    postalCode: site.direccion.codigoPostal,
+    addressLocality: site.direccion.ciudad,
+    addressRegion: site.direccion.estado,
+    addressCountry: site.direccion.paisCodigo,
+  });
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -179,38 +266,29 @@ export function datosEstructurados(pagina: { path: string; titulo: string; descr
         image: `${site.url}${site.ogImage}`,
         description: site.descripcionCorta,
         foundingDate: "2014",
-        telephone: site.telefono.e164,
+        telephone: `+${unidades[principal].whatsapp.waNumero}`,
         email: site.email,
         medicalSpecialty: "Psychiatric",
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: `${site.direccion.calle}, ${site.direccion.entre}, ${site.direccion.colonia}`,
-          addressLocality: site.direccion.ciudad,
-          addressRegion: site.direccion.estado,
-          addressCountry: site.direccion.paisCodigo,
-        },
+        address: postal(principal),
+        location: (["consulta", "residencial"] as const).map((id) => ({
+          "@type": "Place",
+          name: unidades[id].nombre,
+          address: postal(id),
+        })),
         areaServed: [
           { "@type": "City", name: site.direccion.ciudad },
           { "@type": "State", name: site.direccion.estado },
         ],
         sameAs: site.redes.map((red) => red.href),
-        contactPoint: [
-          {
-            "@type": "ContactPoint",
-            telephone: site.telefono.e164,
-            contactType: "customer service",
-            availableLanguage: "es",
-            areaServed: "MX",
-          },
-          {
-            "@type": "ContactPoint",
-            telephone: `+${site.whatsapp.numero}`,
-            contactType: "customer service",
-            url: `https://wa.me/${site.whatsapp.numero}`,
-            availableLanguage: "es",
-            areaServed: "MX",
-          },
-        ],
+        contactPoint: visibles.map((id) => ({
+          "@type": "ContactPoint",
+          name: unidades[id].nombre,
+          telephone: `+${unidades[id].whatsapp.waNumero}`,
+          url: `https://wa.me/${unidades[id].whatsapp.waNumero}`,
+          contactType: "customer service",
+          availableLanguage: "es",
+          areaServed: "MX",
+        })),
         availableService: [
           {
             "@type": "MedicalTherapy",

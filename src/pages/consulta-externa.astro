@@ -4,7 +4,7 @@ import CtaBand from "../components/CtaBand.astro";
 import CtaRow from "../components/CtaRow.astro";
 import Photo from "../components/Photo.astro";
 import { consulta } from "../content/consulta";
-import { copiaPublica } from "../config/site";
+import { alcanceDeRuta, copiaPublica } from "../config/site";
 import psiquiatria from "../assets/images/psiquiatria.png";
 import psicologia from "../assets/images/psicologia.png";
 import psicoterapia from "../assets/images/psicoterapia.png";
@@ -22,6 +22,7 @@ const imagenes: Record<string, ImageMetadata> = {
   title={consulta.title}
   description={consulta.description}
   path="/consulta-externa"
+  alcance={alcanceDeRuta("/consulta-externa")}
   whatsappMessage={consulta.whatsappMessage}
 >
   <div class="page">
@@ -30,7 +31,7 @@ const imagenes: Record<string, ImageMetadata> = {
       <h1>{consulta.h1}</h1>
       <p class="lead">{consulta.lead}</p>
       <p>{consulta.intro}</p>
-      <CtaRow message={consulta.whatsappMessage} primary="Agendar por WhatsApp" />
+      <CtaRow unidad="consulta" message={consulta.whatsappMessage} />
     </header>
 
     <section class="wrap block">
@@ -62,7 +63,7 @@ const imagenes: Record<string, ImageMetadata> = {
     </section>
 
     <div class="wrap">
-      <CtaBand title={consulta.cierre.titulo} text={consulta.cierre.texto} message={consulta.whatsappMessage} />
+      <CtaBand title={consulta.cierre.titulo} text={consulta.cierre.texto} message={consulta.whatsappMessage} unidad="consulta" />
     </div>
   </div>
 </Base>

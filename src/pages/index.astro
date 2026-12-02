@@ -5,10 +5,17 @@ import CtaRow from "../components/CtaRow.astro";
 import FaqList from "../components/FaqList.astro";
 import Photo from "../components/Photo.astro";
 import { home } from "../content/home";
-import { site } from "../config/site";
+import { alcanceDeRuta, site } from "../config/site";
 import fachada from "../assets/images/fachada.png";
 ---
-<Base title={home.title} description={home.description} path="/" whatsappMessage={home.whatsappMessage}>
+<Base
+  title={home.title}
+  description={home.description}
+  path="/"
+  alcance={alcanceDeRuta("/")}
+  whatsappMessage={home.whatsappMessage}
+  whatsappMensajes={{ consulta: home.whatsappConsulta, residencial: home.whatsappMessage }}
+>
   <div class="page">
     <section class="wrap hero">
       <div>
@@ -17,7 +24,8 @@ import fachada from "../assets/images/fachada.png";
         <p class="lead">{home.lead}</p>
         <p class="position">{site.posicionamiento}</p>
         <p>{home.apoyo}</p>
-        <CtaRow message={home.whatsappMessage} />
+        <CtaRow unidad="consulta" message={home.whatsappConsulta} />
+        <CtaRow unidad="residencial" message={home.whatsappMessage} />
         <p class="fine">La cita informativa no tiene costo y puede ser virtual o presencial.</p>
       </div>
       <div class="frame arch">
@@ -123,7 +131,7 @@ import fachada from "../assets/images/fachada.png";
 
     <div class="wrap">
       <FaqList items={home.faqs} />
-      <CtaBand title={home.cierre.titulo} text={home.cierre.texto} message={home.whatsappMessage} />
+      <CtaBand title={home.cierre.titulo} text={home.cierre.texto} message={home.whatsappMessage} unidad="residencial" />
     </div>
   </div>
 </Base>

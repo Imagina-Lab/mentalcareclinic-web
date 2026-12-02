@@ -47,7 +47,7 @@ function exigirSeguridad(ruta, res, pares) {
 
 function exigirRobots(ruta, res, vistaPrevia) {
   const robots = encabezado(res, "x-robots-tag");
-  if (vistaPrevia && robots !== "noindex") fallar(`${ruta}: con Host de vercel.app falta X-Robots-Tag: noindex`);
+  if (vistaPrevia && robots !== "noindex") fallar(`${ruta}: falta X-Robots-Tag: noindex`);
   if (!vistaPrevia && robots) fallar(`${ruta}: este host no debe enviar X-Robots-Tag (${robots})`);
 }
 
@@ -94,12 +94,16 @@ try {
     }
   }
 
-  const vista = await pedir(`/erpa${consulta}`, "x.vercel.app");
-  if (vista.statusCode !== 301) fallar(`Host x.vercel.app /erpa: se esperaba 301 y llegó ${vista.statusCode}`);
-  exigirSeguridad("x.vercel.app /erpa", vista, seguridad);
-  exigirRobots("x.vercel.app /erpa", vista, true);
-  if (!ubicacionBien(encabezado(vista, "location"), "/residencia-puertas-abiertas", consulta)) {
-    fallar("Host x.vercel.app /erpa no conserva el query string");
+  for (const host of ["x.vercel.app", "app.mentalcareclinic.com"]) {
+    const vistaHost = await pedir(`/erpa${consulta}`, host);
+    if (vistaHost.statusCode !== 301) fallar(`Host ${host} /erpa: se esperaba 301 y llegó ${vistaHost.statusCode}`);
+    exigirSeguridad(`${host} /erpa`, vistaHost, seguridad);
+    exigirRobots(`${host} /erpa`, vistaHost, true);
+    if (!ubicacionBien(encabezado(vistaHost, "location"), "/residencia-puertas-abiertas", consulta)) {
+      fallar(`Host ${host} /erpa no conserva el query string`);
+    }
+    const inicioHost = await pedir("/", host);
+    exigirRobots(`${host} /`, inicioHost, true);
   }
 
   for (const pagina of paginas) {
@@ -131,4 +135,4 @@ if (errores.length) {
   process.exit(1);
 }
 
-console.log("Redirecciones correctas: 301 con utm, barra final en 308, 200 sin redirección, 404 y X-Robots-Tag solo en *.vercel.app.");
+console.log("Redirecciones correctas: 301 con utm, barra final en 308, 200 sin redirección, 404 y X-Robots-Tag en *.vercel.app y en app.mentalcareclinic.com.");

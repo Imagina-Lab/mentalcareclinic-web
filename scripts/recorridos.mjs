@@ -84,6 +84,30 @@ try {
   if (header(ausente, "x-frame-options") !== "DENY") fallar("R7: X-Frame-Options debe ser DENY");
   if (header(ausente, "x-content-type-options") !== "nosniff") fallar("R7: falta nosniff");
   const pagina = await navegador.newPage();
+  for (const [ruta, destino] of [
+    ["/erpa", "/residencia-puertas-abiertas"],
+    ["/erep", "/estabilizacion"],
+  ]) {
+    await pagina.goto(`${origen}${ruta}`, { waitUntil: "domcontentloaded" });
+    const llegada = new URL(pagina.url()).pathname;
+    if (llegada !== destino) fallar(`${ruta} llegó a ${llegada} y no a ${destino}`);
+    const hrefs = await pagina.locator("a[href*='wa.me/']").evaluateAll((nodos) =>
+      nodos.map((nodo) => nodo.getAttribute("href") ?? ""),
+    );
+    if (!hrefs.length) fallar(`${ruta}: la página final no tiene wa.me`);
+    for (const href of hrefs) {
+      if (!href.startsWith("https://wa.me/52")) fallar(`${ruta}: ${href} no empieza por https://wa.me/52`);
+      if (!href.startsWith("https://wa.me/529611003707")) {
+        fallar(`${ruta}: ${href} no es el 529611003707`);
+      }
+    }
+    const html = await pagina.content();
+    if (html.includes("2795")) fallar(`${ruta}: la página final contiene 2795`);
+  }
+  const app = await pedir("/", "app.mentalcareclinic.com");
+  if (header(app, "x-robots-tag") !== "noindex") {
+    fallar("R9: Host app.mentalcareclinic.com no envía X-Robots-Tag: noindex");
+  }
   await pagina.goto(`${origen}/no-existe`, { waitUntil: "networkidle" });
   const cta = pagina.locator("a[href*='wa.me/'], a[href^='tel:']");
   if ((await cta.count()) < 1) fallar("R7: la 404 no muestra un CTA");

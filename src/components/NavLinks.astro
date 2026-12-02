@@ -1,11 +1,13 @@
 ---
-import { navegacion, site } from "../config/site";
+import { canalDe, navegacion, unidadesDe, type AlcancePagina } from "../config/site";
 
 interface Props {
   path: string;
+  alcance: AlcancePagina;
   showCall?: boolean;
 }
-const { path, showCall = false } = Astro.props;
+const { path, alcance, showCall = false } = Astro.props;
+const canales = unidadesDe(alcance);
 ---
 {
   navegacion.map((item) => (
@@ -15,9 +17,13 @@ const { path, showCall = false } = Astro.props;
   ))
 }
 {
-  showCall && (
-    <a class="nav-call" href={site.telefono.href} data-track="llamada">
-      Llamar al {site.telefono.display}
-    </a>
-  )
+  showCall &&
+    canales.map((id) => {
+      const canal = canalDe(id);
+      return (
+        <a class="nav-call" href={canal.llamada.href} data-track="llamada" data-unidad={id}>
+          Llame a {canal.nombre}: {canal.llamada.display}
+        </a>
+      );
+    })
 }

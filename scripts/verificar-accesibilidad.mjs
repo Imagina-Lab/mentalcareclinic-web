@@ -144,13 +144,25 @@ try {
 
   await pagina.setViewportSize({ width: 390, height: 844 });
   await pagina.goto(`${origen}/contacto`, { waitUntil: "networkidle" });
-  await pagina.getByRole("button", { name: "Mostrar mapa" }).click();
-  const titulo = await pagina.locator("iframe").getAttribute("title");
-  if (titulo !== "Mapa de ubicación de MentalCareClinic en Tuxtla Gutiérrez") {
-    fallar(`Título del mapa: ${titulo}`);
-  }
-  if (titulo?.includes("por confirmar") || titulo?.includes("predio")) {
-    fallar("El título del mapa conserva una nota interna");
+  const mapas = [
+    "MentalCareClinic - Consulta Externa",
+    "MentalCareClinic - Estancia Residencial",
+  ];
+  for (const nombre of mapas) {
+    await pagina.getByRole("button", { name: `Mostrar mapa de ${nombre}` }).click();
+    const marco = pagina.locator(`iframe[title="Mapa de ${nombre} en Tuxtla Gutiérrez"]`);
+    const titulo = await marco.getAttribute("title");
+    const src = await marco.getAttribute("src");
+    if (titulo !== `Mapa de ${nombre} en Tuxtla Gutiérrez`) fallar(`Título del mapa: ${titulo}`);
+    if (titulo?.includes("por confirmar") || titulo?.includes("predio")) {
+      fallar("El título del mapa conserva una nota interna");
+    }
+    if (!src?.startsWith("https://www.google.com/maps/embed?")) {
+      fallar(`El mapa no usa /maps/embed: ${src}`);
+    }
+    if (!src?.includes("16.76675,-93.10910") || !src?.includes("!6i18")) {
+      fallar(`El mapa no es el pin del 539 con zoom de calle: ${src}`);
+    }
   }
 
   await pagina.evaluate(() => window.scrollTo(0, document.body.scrollHeight));

@@ -42,6 +42,7 @@ function condicionCumple(condicion, host) {
   return new RegExp(`^(?:${condicion.value})$`).test(host);
 }
 
+// Cada regla de headers de vercel.json, también Host *.vercel.app y app.mentalcareclinic.com.
 function encabezadosPara(config, pathname, host) {
   const nombre = hostDe(host);
   const salida = {};

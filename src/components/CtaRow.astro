@@ -1,26 +1,29 @@
 ---
 import Icon from "./Icon.astro";
-import { site, whatsappHref } from "../config/site";
+import { canalDe, whatsappHref, type Unidad } from "../config/site";
 
 interface Props {
   message: string;
-  primary?: string;
-  secondary?: string;
+  unidad: Unidad;
 }
-const {
-  message,
-  primary = "Escribir por WhatsApp",
-  secondary = `Llamar al ${site.telefono.display}`,
-} = Astro.props;
+const { message, unidad } = Astro.props;
+const canal = canalDe(unidad);
 ---
 <div class="cta-row">
-  <a class="btn btn-primary" href={whatsappHref(message)} data-track="whatsapp" target="_blank" rel="noopener noreferrer">
+  <a
+    class="btn btn-primary"
+    href={whatsappHref(unidad, message)}
+    data-track="whatsapp"
+    data-unidad={unidad}
+    target="_blank"
+    rel="noopener noreferrer"
+  >
     <Icon name="whatsapp" />
-    {primary}
+    WhatsApp de {canal.nombre}: {canal.whatsapp.display}
     <span class="sr-only"> (se abre en otra pestaña)</span>
   </a>
-  <a class="btn btn-ghost" href={site.telefono.href} data-track="llamada">
+  <a class="btn btn-ghost" href={canal.llamada.href} data-track="llamada" data-unidad={unidad}>
     <Icon name="phone" />
-    {secondary}
+    Llame al {canal.llamada.display}
   </a>
 </div>

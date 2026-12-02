@@ -1,13 +1,16 @@
 ---
 import Icon from "./Icon.astro";
 import NavLinks from "./NavLinks.astro";
-import { site, whatsappHref } from "../config/site";
+import { canalDe, unidadesDe, whatsappHref, type AlcancePagina, type Unidad } from "../config/site";
 
 interface Props {
   message: string;
+  mensajes: Record<Unidad, string>;
+  alcance: AlcancePagina;
 }
-const { message } = Astro.props;
+const { mensajes, alcance } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const canales = unidadesDe(alcance);
 ---
 <header class="site-header">
   <div class="wrap header-bar">
@@ -25,7 +28,7 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
       </span>
     </a>
     <nav class="nav nav-bar" aria-label="Secciones">
-      <NavLinks path={path} />
+      <NavLinks path={path} alcance={alcance} />
     </nav>
     <details class="menu">
       <summary>
@@ -33,19 +36,36 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
         Menú
       </summary>
       <nav class="nav nav-panel" aria-label="Secciones">
-        <NavLinks path={path} showCall />
+        <NavLinks path={path} alcance={alcance} showCall />
       </nav>
     </details>
     <div class="header-actions">
-      <a class="btn btn-primary btn-small" href={whatsappHref(message)} data-track="whatsapp" target="_blank" rel="noopener noreferrer">
-        <Icon name="whatsapp" />
-        WhatsApp
-        <span class="sr-only"> (se abre en otra pestaña)</span>
-      </a>
-      <a class="btn btn-ghost btn-small header-call" href={site.telefono.href} data-track="llamada">
-        <Icon name="phone" />
-        <span class="sr-only">Llamar al </span>{site.telefono.display}
-      </a>
+      {
+        canales.map((id) => {
+          const canal = canalDe(id);
+          return (
+            <div class="header-pair">
+              <a
+                class="btn btn-primary btn-small"
+                href={whatsappHref(id, mensajes[id])}
+                data-track="whatsapp"
+                data-unidad={id}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Icon name="whatsapp" />
+                WhatsApp
+                <span class="sr-only"> de {canal.nombre}: {canal.whatsapp.display}</span>
+                <span class="sr-only"> (se abre en otra pestaña)</span>
+              </a>
+              <a class="btn btn-ghost btn-small header-call" href={canal.llamada.href} data-track="llamada" data-unidad={id}>
+                <Icon name="phone" />
+                <span class="sr-only">Llame a {canal.nombre}: </span>{canal.llamada.display}
+              </a>
+            </div>
+          );
+        })
+      }
     </div>
   </div>
 </header>

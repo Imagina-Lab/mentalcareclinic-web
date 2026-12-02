@@ -58,9 +58,9 @@ export function politicaCsp(scripts, estilos) {
     "img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com",
     "font-src 'self'",
     "connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com",
-    // El diseño pide frame-src 'none'. El código abre un iframe de Google Maps
-    // (src/scripts/consent.ts, «Mostrar mapa»). Sin estos orígenes el mapa no se ve.
-    "frame-src https://www.google.com https://maps.google.com",
+    // El iframe de «Mostrar mapa» apunta a https://www.google.com/maps/embed
+    // (src/scripts/consent.ts). No se abre el origen entero ni maps.google.com.
+    "frame-src https://www.google.com/maps/embed",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'none'",

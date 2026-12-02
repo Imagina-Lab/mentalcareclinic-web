@@ -9,6 +9,8 @@ import {
   seIndexa,
   hayAnalitica,
   site,
+  type AlcancePagina,
+  type Unidad,
 } from "../config/site";
 
 interface Props {
@@ -16,14 +18,20 @@ interface Props {
   description: string;
   path: string;
   whatsappMessage: string;
+  alcance: AlcancePagina;
+  whatsappMensajes?: Partial<Record<Unidad, string>>;
   noindex?: boolean;
 }
 
-const { title, description, path, whatsappMessage, noindex = false } = Astro.props;
+const { title, description, path, whatsappMessage, alcance, whatsappMensajes, noindex = false } = Astro.props;
+const mensajes: Record<Unidad, string> = {
+  consulta: whatsappMensajes?.consulta ?? whatsappMessage,
+  residencial: whatsappMensajes?.residencial ?? whatsappMessage,
+};
 const vistaPrevia = !seIndexa();
 const robots = vistaPrevia ? "noindex" : noindex ? "noindex, follow" : "index, follow";
 const canon = canonical(path);
-const json = JSON.stringify(datosEstructurados({ path, titulo: title, descripcion: description })).replace(
+const json = JSON.stringify(datosEstructurados({ path, titulo: title, descripcion: description }, alcance)).replace(
   /</g,
   "\\u003c",
 );
@@ -59,11 +67,11 @@ const ogImage = `${site.url}${site.ogImage}`;
   </head>
   <body data-ga4={analitica.ga4 || undefined}>
     <a class="skip" href="#contenido">Saltar al contenido</a>
-    <Header message={whatsappMessage} />
+    <Header message={whatsappMessage} mensajes={mensajes} alcance={alcance} />
     <main id="contenido">
       <slot />
     </main>
-    <Footer message={whatsappMessage} />
+    <Footer message={whatsappMessage} mensajes={mensajes} alcance={alcance} />
     {
       hayAnalitica() && (
         <div id="consent" class="consent" role="region" aria-labelledby="consent-title" hidden>
