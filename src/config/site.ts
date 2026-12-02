@@ -9,7 +9,6 @@ import { pideIndexar, urlDelSitio, URL_INDEXABLE } from "../../scripts/sitio-url
  */
 
 export const pendientes = {
-  codigoPostal: "[CP POR CONFIRMAR: 29034 o 29010]",
   horario: "[HORARIO POR CONFIRMAR]",
   cofepris: "[POR CONFIRMAR: número de aviso o permiso COFEPRIS]",
   precioDesde: "[POR CONFIRMAR: precio desde]",
@@ -70,12 +69,14 @@ export const unidades = {
   },
 } as const satisfies Record<Unidad, CanalUnidad>;
 
-/** Domicilios literales. El código postal no se publica. */
+/** Domicilios literales. El CP 29037 sí se publica. */
 export const domicilios = {
-  consulta: "Av. 15 Norte Oriente 539, interior 1, col. La Pimienta, Tuxtla Gutiérrez",
+  consulta: "Av. 15 Norte Oriente 539, interior A, col. La Pimienta, CP 29037, Tuxtla Gutiérrez",
   residencial:
-    "Av. 15 Norte Oriente 539, interiores 2, 3, 4 y 5, col. La Pimienta, Tuxtla Gutiérrez",
+    "Av. 15 Norte Oriente 539, interiores 2, 3, 4 y 5, col. La Pimienta, CP 29037, Tuxtla Gutiérrez",
 } as const;
+
+export const codigoPostal = "29037";
 
 export const site = {
   nombre: "MentalCareClinic",
@@ -93,6 +94,7 @@ export const site = {
     estado: "Chiapas",
     pais: "México",
     paisCodigo: "MX",
+    codigoPostal,
   },
   visitasErpa:
     "Las visitas se organizan en el horario que autoriza la clínica y pueden ajustarse según la evolución, el reglamento vigente y el criterio de la clínica.",
@@ -236,6 +238,7 @@ export function datosEstructurados(
   const postal = (id: Unidad) => ({
     "@type": "PostalAddress",
     streetAddress: domicilios[id],
+    postalCode: site.direccion.codigoPostal,
     addressLocality: site.direccion.ciudad,
     addressRegion: site.direccion.estado,
     addressCountry: site.direccion.paisCodigo,

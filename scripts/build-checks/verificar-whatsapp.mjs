@@ -15,8 +15,9 @@ const NOMBRE = {
   residencial: "MentalCareClinic - Estancia Residencial",
 };
 const DOMICILIO = {
-  consulta: "Av. 15 Norte Oriente 539, interior 1, col. La Pimienta, Tuxtla Gutiérrez",
-  residencial: "Av. 15 Norte Oriente 539, interiores 2, 3, 4 y 5, col. La Pimienta, Tuxtla Gutiérrez",
+  consulta: "Av. 15 Norte Oriente 539, interior A, col. La Pimienta, CP 29037, Tuxtla Gutiérrez",
+  residencial:
+    "Av. 15 Norte Oriente 539, interiores 2, 3, 4 y 5, col. La Pimienta, CP 29037, Tuxtla Gutiérrez",
 };
 
 const RESIDENCIALES = new Set([
@@ -29,6 +30,11 @@ const AMBAS = new Set(["/", "/historia", "/contacto", "/para-profesionales", "/p
 
 const PROHIBIDO = [
   "593",
+  "29034",
+  "29010",
+  "interior 1",
+  "Sumidero",
+  "Calzada",
   "interiores 2, 3 y 4",
   "entre 4a",
   "#539",

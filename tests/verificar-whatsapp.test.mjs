@@ -3,8 +3,8 @@ import test from "node:test";
 import { revisarWhatsapp } from "../scripts/build-checks/verificar-whatsapp.mjs";
 
 const DOMICILIOS =
-  "Av. 15 Norte Oriente 539, interior 1, col. La Pimienta, Tuxtla Gutiérrez " +
-  "Av. 15 Norte Oriente 539, interiores 2, 3, 4 y 5, col. La Pimienta, Tuxtla Gutiérrez";
+  "Av. 15 Norte Oriente 539, interior A, col. La Pimienta, CP 29037, Tuxtla Gutiérrez " +
+  "Av. 15 Norte Oriente 539, interiores 2, 3, 4 y 5, col. La Pimienta, CP 29037, Tuxtla Gutiérrez";
 
 const FUENTE = `
   whatsapp: { display: "961 369 2795", waNumero: "529613692795" },
@@ -71,6 +71,14 @@ test("falla si el HTML trae 593, otro domicilio, la razón social o el número d
     archivos: [{ ruta: "/consulta-externa", cuerpo: consulta.cuerpo + "593" }],
   });
   assert.ok(con593.some((falla) => falla.includes("593")));
+
+  for (const texto of ["29034", "29010", "interior 1", "Sumidero", "Calzada"]) {
+    const fallas = revisarWhatsapp({
+      fuente: FUENTE,
+      archivos: [{ ruta: "/consulta-externa", cuerpo: consulta.cuerpo + texto }],
+    });
+    assert.ok(fallas.some((falla) => falla.includes(texto)), texto);
+  }
 
   const otro = revisarWhatsapp({
     fuente: FUENTE,

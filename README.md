@@ -88,7 +88,7 @@ Los eventos, solo con consentimiento, son `contacto_whatsapp` (cualquier enlace 
 
 `/aviso-de-privacidad` no se publica. El borrador sigue en `src/content/privacidad.ts` y `src/borradores/aviso-de-privacidad.astro`, fuera de `src/pages`, del sitemap y de los enlaces, hasta que un abogado entregue el texto.
 
-El mapa de contacto no se incrusta hasta que usted pulsa «Mostrar mapa». Hay un mapa por unidad. El iframe usa `https://www.google.com/maps/embed` con el domicilio codificado, sin API key. La CSP solo permite `frame-src https://www.google.com/maps/embed`. También hay un enlace para abrirlo en Google Maps.
+El mapa de contacto no se incrusta hasta que usted pulsa «Mostrar mapa». Hay un mapa por unidad, con su domicilio y el CP 29037. Consulta Externa: Av. 15 Norte Oriente 539, interior A, col. La Pimienta, CP 29037, Tuxtla Gutiérrez. Estancia Residencial: Av. 15 Norte Oriente 539, interiores 2, 3, 4 y 5, col. La Pimienta, CP 29037, Tuxtla Gutiérrez. El iframe usa `https://www.google.com/maps/embed` con ese domicilio codificado, sin API key. La CSP solo permite `frame-src https://www.google.com/maps/embed`. También hay un enlace para abrirlo en Google Maps.
 
 ## Fachada en el móvil
 
@@ -104,7 +104,6 @@ Están en `pendientes` de `src/config/site.ts`. No salen en el HTML ni en el JSO
 
 | Qué falta | Notas |
 | --- | --- |
-| CP: 29034 o 29010 | No se publica. Los domicilios sí: interior 1 para Consulta Externa e interiores 2, 3, 4 y 5 para la Estancia, en Av. 15 Norte Oriente 539. |
 | Horario | No se publica un horario de apertura ni el de visitas. |
 | Coordenadas | El mapa se abre con la calle confirmada. No hay latitud ni longitud. |
 | Aviso o permiso COFEPRIS | No hay bloque de licencia en el pie ni en contacto. |
