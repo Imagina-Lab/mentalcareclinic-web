@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { revisarWhatsapp } from "../scripts/build-checks/verificar-whatsapp.mjs";
 
@@ -29,6 +30,20 @@ function pagina(ruta, extra) {
     ruta,
     cuerpo: `<html><main>${DOMICILIOS}</main><footer class="site-footer">${DOMICILIOS}</footer>${extra}</html>`,
   };
+}
+
+function paginaCon(ruta, { principal = "", pie = "" } = {}) {
+  return {
+    ruta,
+    cuerpo: `<html><main>${DOMICILIOS}${principal}</main><footer class="site-footer">${DOMICILIOS}${pie}</footer></html>`,
+  };
+}
+
+function parrafoLegal() {
+  const fuente = readFileSync(new URL("../src/content/privacidad.ts", import.meta.url), "utf8");
+  const coincidencia = fuente.match(/"(El amor lo-cura todo, A\.C\..*)"/);
+  assert.ok(coincidencia, "falta el párrafo del domicilio legal");
+  return coincidencia[1];
 }
 
 const consulta = pagina(
@@ -143,4 +158,91 @@ test("falla si un wa.me no lleva data-unidad, no lleva 52 o el waNumero de site.
 
   const fuente = revisarWhatsapp({ fuente: `waNumero: "529600000000"`, archivos: [] });
   assert.ok(fuente.some((falla) => falla.includes("waNumero")));
+});
+
+test("29010, Sumidero, Calzada, interior 1 y 29034 solo pasan en el cuerpo de /privacidad", () => {
+  const terminos = ["29010", "Sumidero", "Calzada", "interior 1", "29034"];
+  for (const texto of terminos) {
+    const enPrivacidad = revisarWhatsapp({
+      fuente: FUENTE,
+      archivos: [paginaCon("/privacidad", { principal: texto })],
+    });
+    assert.equal(
+      enPrivacidad.some((falla) => falla.includes(texto)),
+      false,
+      texto,
+    );
+
+    const enContacto = revisarWhatsapp({
+      fuente: FUENTE,
+      archivos: [paginaCon("/contacto", { principal: texto })],
+    });
+    assert.ok(
+      enContacto.some((falla) => falla.includes(texto) && !falla.includes("en el pie")),
+      texto,
+    );
+
+    const enOtra = revisarWhatsapp({
+      fuente: FUENTE,
+      archivos: [paginaCon("/consulta-externa", { principal: texto })],
+    });
+    assert.ok(enOtra.some((falla) => falla.includes(texto)), texto);
+
+    const enPie = revisarWhatsapp({
+      fuente: FUENTE,
+      archivos: [paginaCon("/privacidad", { pie: texto })],
+    });
+    assert.ok(
+      enPie.some((falla) => falla.includes(texto) && falla.includes("en el pie")),
+      texto,
+    );
+
+    const enPieDeContacto = revisarWhatsapp({
+      fuente: FUENTE,
+      archivos: [paginaCon("/", { pie: texto })],
+    });
+    assert.ok(
+      enPieDeContacto.some((falla) => falla.includes(texto) && falla.includes("en el pie")),
+      texto,
+    );
+  }
+
+  const borrador = revisarWhatsapp({
+    fuente: FUENTE,
+    archivos: [paginaCon("/aviso-de-privacidad", { principal: "Calzada al Sumidero, C.P. 29010" })],
+  });
+  assert.ok(borrador.some((falla) => falla.includes("Sumidero")));
+  assert.ok(borrador.some((falla) => falla.includes("29010")));
+
+  const otroProhibido = revisarWhatsapp({
+    fuente: FUENTE,
+    archivos: [paginaCon("/privacidad", { principal: " 593," })],
+  });
+  assert.ok(otroProhibido.some((falla) => falla.includes("593")));
+});
+
+test("el párrafo legal del aviso solo pasa en el cuerpo de /privacidad", () => {
+  const parrafo = parrafoLegal();
+  const enPrivacidad = revisarWhatsapp({
+    fuente: FUENTE,
+    archivos: [paginaCon("/privacidad", { principal: parrafo })],
+  });
+  assert.deepEqual(enPrivacidad, []);
+
+  for (const ruta of ["/contacto", "/", "/consulta-externa"]) {
+    const fallas = revisarWhatsapp({
+      fuente: FUENTE,
+      archivos: [paginaCon(ruta, { principal: parrafo })],
+    });
+    assert.ok(fallas.some((falla) => falla.includes("Sumidero")), ruta);
+    assert.ok(fallas.some((falla) => falla.includes("29010")), ruta);
+    assert.ok(fallas.some((falla) => falla.includes("El amor lo-cura todo")), ruta);
+  }
+
+  const enPie = revisarWhatsapp({
+    fuente: FUENTE,
+    archivos: [paginaCon("/privacidad", { pie: parrafo })],
+  });
+  assert.ok(enPie.some((falla) => falla.includes("Sumidero") && falla.includes("en el pie")));
+  assert.ok(enPie.some((falla) => falla.includes("A.C.") && falla.includes("en el pie")));
 });

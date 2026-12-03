@@ -44,6 +44,31 @@ const PROHIBIDO = [
   "A.C.",
 ];
 
+/**
+ * Domicilio legal de la A.C. y la razón social del aviso.
+ * Solo pueden salir en el cuerpo de /privacidad. Siguen prohibidos en el pie,
+ * en /contacto y en cualquier otra salida. El resto de PROHIBIDO no se exceptúa.
+ */
+const SOLO_EN_PRIVACIDAD = new Set([
+  "29034",
+  "29010",
+  "interior 1",
+  "Sumidero",
+  "Calzada",
+  "El amor lo-cura todo",
+  "A.C.",
+]);
+
+function aparece(texto, cuerpo) {
+  return texto === "593" ? /\b593\b/.test(cuerpo) : cuerpo.includes(texto);
+}
+
+function rutaPublica(ruta) {
+  if (typeof ruta !== "string" || !ruta) return "";
+  const limpia = ruta.split("?")[0].replace(/\/+$/, "");
+  return limpia || "/";
+}
+
 function attr(etiqueta, nombre) {
   const coincidencia = etiqueta.match(new RegExp(`\\b${nombre}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i"));
   return coincidencia ? (coincidencia[1] ?? coincidencia[2] ?? "") : "";
@@ -109,9 +134,17 @@ export function revisarWhatsapp({ fuente = "", archivos = [] }) {
   for (const archivo of archivos) {
     const { ruta, cuerpo } = archivo;
     const donde = ruta ?? "archivo";
+    const pie = cuerpo.match(/<footer\b[\s\S]*<\/footer>/i)?.[0] ?? "";
+    const sinPie = pie ? cuerpo.replace(pie, "") : cuerpo;
     for (const texto of PROHIBIDO) {
-      const aparece = texto === "593" ? /\b593\b/.test(cuerpo) : cuerpo.includes(texto);
-      if (aparece) fallas.push(`${donde}: aparece «${texto}»`);
+      if (SOLO_EN_PRIVACIDAD.has(texto)) {
+        if (pie && aparece(texto, pie)) fallas.push(`${donde}: aparece «${texto}» en el pie`);
+        if (aparece(texto, sinPie) && rutaPublica(ruta) !== "/privacidad") {
+          fallas.push(`${donde}: aparece «${texto}»`);
+        }
+        continue;
+      }
+      if (aparece(texto, cuerpo)) fallas.push(`${donde}: aparece «${texto}»`);
     }
     for (const coincidencia of cuerpo.matchAll(/https:\/\/wa\.me\/(\d+)/g)) {
       if (!coincidencia[1].startsWith("52")) {
@@ -120,7 +153,6 @@ export function revisarWhatsapp({ fuente = "", archivos = [] }) {
     }
     if (!ruta || !cuerpo.includes("<html")) continue;
 
-    const pie = cuerpo.match(/<footer\b[\s\S]*<\/footer>/i)?.[0] ?? "";
     if (!pie.includes(DOMICILIO.consulta) || !pie.includes(DOMICILIO.residencial)) {
       fallas.push(`${ruta}: faltan los domicilios literales en el pie`);
     }
