@@ -80,8 +80,8 @@ export const estabilizacion = {
     "Dejar preparada una ruta de continuidad.",
     "Orientar a la familia sobre lo que sigue.",
   ],
-  noCura:
-    "La EREP no garantiza una cura en un mes. Es un periodo breve de estabilización y reorganización para seguir el tratamiento en mejores condiciones.",
+  expectativas:
+    "Cada proceso es distinto. La EREP es un periodo breve de estabilización y reorganización para continuar el tratamiento; en la valoración inicial el equipo le explica qué puede esperar en su caso y revisan juntos el avance.",
   familia: [
     "Aportar información clínica y del contexto.",
     "Mantener comunicación con el equipo cuando se les pida.",

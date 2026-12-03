@@ -113,7 +113,7 @@ Están en `pendientes` de `src/config/site.ts`. No salen en el HTML ni en el JSO
 | TikTok | No se publica. |
 | Casa de medio camino | No se usa. La historia menciona Medio Camino como otro dispositivo, no como nombre de la ERPA. |
 | alternateName (Clínica AT, Clínica para el Cuidado Mental) | No va en el JSON-LD hasta que Pedro lo confirme. |
-| Aviso de privacidad | El borrador no se publica. Faltan razón social, RFC, domicilio fiscal, correo y teléfono de privacidad, responsable, CURP, facturación, videovigilancia, encargados, aseguradoras, plazos, NOM, PROFECO, menores, fecha y aviso simplificado. Tiene que revisarlo un abogado. |
+| Aviso de privacidad | El borrador no se publica y este texto no autoriza a publicarlo. El primer párrafo ya trae, sin revisión del abogado, el nombre de la asociación y el domicilio de Calzada al Sumidero. Se quitaron del aviso las frases de domicilio fiscal y de RFC; esos marcadores siguen en `pendientes` y no salen en el HTML. Siguen pendientes correo y teléfono de privacidad, responsable, CURP, facturación, videovigilancia, encargados, aseguradoras, plazos, NOM, PROFECO, menores, fecha y aviso simplificado. Tiene que revisarlo un abogado. |
 
 También faltan, y no viven en el sitio porque son accesos:
 

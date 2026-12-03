@@ -1,4 +1,4 @@
-import { domicilios, pendientes, site } from "../config/site";
+import { pendientes, site } from "../config/site";
 
 /**
  * Borrador del aviso de privacidad integral.
@@ -21,7 +21,7 @@ export const privacidad = {
     {
       titulo: "1. Identidad y domicilio del responsable",
       parrafos: [
-        `${pendientes.razonSocial}, que opera con el nombre comercial MentalCareClinic (Consulta Externa y Estancia Residencial), con domicilios en ${domicilios.consulta} (Consulta Externa) y ${domicilios.residencial} (Estancia Residencial), es responsable del tratamiento de sus datos personales. Domicilio fiscal: ${pendientes.domicilioFiscal}. RFC: ${pendientes.rfc}.`,
+        "El amor lo-cura todo, A.C., asociación civil sin fines de lucro que opera con los nombres comerciales “MentalCareClinic - Consulta Externa” y “MentalCareClinic - Estancia Residencial”, con domicilio en Calzada al Sumidero núm. 2224, col. El Valle, C.P. 29010, Tuxtla Gutiérrez, Chiapas, México, es responsable del tratamiento de sus datos personales. Le atendemos en Av. 15 Norte Oriente núm. 539, col. La Pimienta, C.P. 29037, Tuxtla Gutiérrez, Chiapas: Consulta Externa en el interior A y Estancia Residencial en los interiores 2, 3, 4 y 5.",
         `Contacto de privacidad: ${pendientes.correoPrivacidad}. Teléfono: ${pendientes.telefonoPrivacidad}. Persona o área de datos personales: ${pendientes.responsableDatos}. El correo general de la clínica, distinto del de privacidad, es ${site.email}.`,
       ],
     },
@@ -36,7 +36,7 @@ export const privacidad = {
     {
       titulo: "3. Finalidades necesarias",
       parrafos: [
-        "Estas finalidades dan origen al servicio y no requieren un consentimiento aparte: a) agendar la cita informativa, la prevaloración y la valoración; b) prestar atención de psiquiatría, psicología, psicoterapia, medicina general, enfermería y acompañamiento; c) integrar y conservar el expediente clínico conforme a la normativa sanitaria; d) administrar la estancia residencial: ingreso, plan individual, medicación, visitas, salidas y egreso; e) comunicarnos con el familiar o responsable designado; f) referir a otro nivel de atención o a urgencias cuando sea necesario; g) facturar y cobrar; h) cumplir obligaciones legales y requerimientos de autoridad.",
+        "Estas finalidades dan origen al servicio y no requieren un consentimiento aparte: a) agendar la cita informativa, la prevaloración y la valoración; b) prestar atención de psiquiatría, psicología, psicoterapia, enfermería y acompañamiento; c) integrar y conservar el expediente clínico conforme a la normativa sanitaria; d) administrar la estancia residencial: ingreso, plan individual, medicación, visitas, salidas y egreso; e) comunicarnos con el familiar o responsable designado; f) referir a otro nivel de atención o a urgencias cuando sea necesario; g) facturar y cobrar; h) cumplir obligaciones legales y requerimientos de autoridad.",
         `Norma de expediente clínico señalada en el borrador: ${pendientes.nom004}.`,
       ],
     },
