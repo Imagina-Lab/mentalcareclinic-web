@@ -45,14 +45,16 @@ const PROHIBIDO = [
 ];
 
 /**
- * Domicilio legal de la A.C. y la razón social del aviso.
- * Solo pueden salir en el cuerpo de /privacidad. Siguen prohibidos en el pie,
- * en /contacto y en cualquier otra salida. El resto de PROHIBIDO no se exceptúa.
+ * Domicilio de Calzada al Sumidero (C.P. 29010) y la razón social del aviso.
+ * Solo pueden salir en el cuerpo de /aviso-de-privacidad, la ruta del borrador
+ * en src/borradores/aviso-de-privacidad.astro. Esa página no está en src/pages
+ * y hoy no entra en dist. Siguen prohibidos en el pie, en /contacto, en
+ * /privacidad y en cualquier otra salida. 29034 e «interior 1» no se exceptúan.
  */
-const SOLO_EN_PRIVACIDAD = new Set([
-  "29034",
+export const RUTA_AVISO = "/aviso-de-privacidad";
+
+const SOLO_EN_AVISO = new Set([
   "29010",
-  "interior 1",
   "Sumidero",
   "Calzada",
   "El amor lo-cura todo",
@@ -137,9 +139,9 @@ export function revisarWhatsapp({ fuente = "", archivos = [] }) {
     const pie = cuerpo.match(/<footer\b[\s\S]*<\/footer>/i)?.[0] ?? "";
     const sinPie = pie ? cuerpo.replace(pie, "") : cuerpo;
     for (const texto of PROHIBIDO) {
-      if (SOLO_EN_PRIVACIDAD.has(texto)) {
+      if (SOLO_EN_AVISO.has(texto)) {
         if (pie && aparece(texto, pie)) fallas.push(`${donde}: aparece «${texto}» en el pie`);
-        if (aparece(texto, sinPie) && rutaPublica(ruta) !== "/privacidad") {
+        if (aparece(texto, sinPie) && rutaPublica(ruta) !== RUTA_AVISO) {
           fallas.push(`${donde}: aparece «${texto}»`);
         }
         continue;

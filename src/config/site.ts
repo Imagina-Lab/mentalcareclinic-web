@@ -302,7 +302,7 @@ export function datosEstructurados(
           },
           {
             "@type": "MedicalTherapy",
-            name: "Consulta externa: psiquiatría, psicología clínica, psicoterapia y medicina general",
+            name: "Consulta externa: psiquiatría, psicología clínica y psicoterapia",
             url: canonical("/consulta-externa"),
           },
         ],

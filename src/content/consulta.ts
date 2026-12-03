@@ -34,12 +34,6 @@ export const consulta = {
       imagen: "psicoterapia",
       alt: "Psicoterapia psicoanalítica en MentalCareClinic: espacio de escucha y acompañamiento clínico",
     },
-    {
-      titulo: "Medicina general",
-      texto: "Valoración, seguimiento y atención médica, en coordinación con el resto del equipo cuando el caso lo pide.",
-      imagen: "medicina",
-      alt: "Medicina general en MentalCareClinic: valoración, seguimiento y atención médica",
-    },
   ],
   residencia:
     "Si el cuidado en casa ya no alcanza y no hay una urgencia hospitalaria, la residencia de puertas abiertas puede ser el paso que hay que valorar. La cita informativa sirve para distinguirlo.",

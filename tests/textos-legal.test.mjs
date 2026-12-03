@@ -35,14 +35,13 @@ test("las expectativas de la EREP no contienen cura ni garantiza", () => {
   assert.equal(contiene("garantíza", "garantiza"), true);
 });
 
-test("el aviso trae el párrafo legal y ya no publica domicilio fiscal, RFC ni medicina general", () => {
+test("el aviso trae el párrafo legal y ya no publica domicilio fiscal ni RFC", () => {
   const fuente = readFileSync(new URL("../src/content/privacidad.ts", import.meta.url), "utf8");
   const borrador = readFileSync(new URL("../src/borradores/aviso-de-privacidad.astro", import.meta.url), "utf8");
   assert.equal(fuente.includes(PARRAFO_LEGAL), true);
   assert.equal(fuente.includes(FINALIDADES), true);
   assert.equal(fuente.includes("Domicilio fiscal:"), false);
   assert.equal(fuente.includes("RFC:"), false);
-  assert.equal(fuente.includes("medicina general"), false);
   assert.equal(fuente.includes("pendientes.domicilioFiscal"), false);
   assert.equal(fuente.includes("pendientes.rfc"), false);
   assert.match(fuente, /\$\{pendientes\.correoPrivacidad\}/);

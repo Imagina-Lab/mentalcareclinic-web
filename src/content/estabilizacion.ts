@@ -31,11 +31,6 @@ export const estabilizacion = {
         "Valoración inicial y seguimientos, revisión del diagnóstico, continuidad o ajuste del medicamento cuando hace falta, y criterios de egreso o de referencia.",
     },
     {
-      titulo: "Medicina general",
-      texto:
-        "Valoración de apoyo, estado general de salud y vigilancia básica de malestares o efectos relevantes.",
-    },
-    {
       titulo: "Enfermería",
       texto:
         "Registro de la toma de medicamentos, observación de sueño, alimentación, higiene y conducta, y aviso oportuno si algo cambia.",
@@ -117,7 +112,6 @@ export const estabilizacion = {
     "Intervención familiar.",
     "Consulta externa.",
     "Otro programa residencial, incluida la residencia de puertas abiertas, si la valoración lo indica.",
-    "Seguimiento de medicina general.",
   ],
   mensaje:
     "El objetivo no es tener a la persona resguardada. Es ayudarle a recuperar condiciones mínimas de estabilidad, seguridad y organización para continuar la atención de una forma más segura. La colaboración realista de la familia hace una diferencia.",

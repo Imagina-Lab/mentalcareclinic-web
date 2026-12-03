@@ -36,7 +36,7 @@ export const home = {
     {
       titulo: "Consulta externa",
       texto:
-        "Psiquiatría, psicología clínica, psicoterapia psicoanalítica y medicina general para adolescentes, adultos, parejas y familias.",
+        "Psiquiatría, psicología clínica y psicoterapia psicoanalítica para adolescentes, adultos, parejas y familias.",
       href: "/consulta-externa",
       enlace: "Conozca la consulta de psiquiatría y psicología",
     },
