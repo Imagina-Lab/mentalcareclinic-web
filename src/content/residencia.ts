@@ -233,7 +233,7 @@ export const residencia = {
     items: [
       "Dirección clínica e institucional: admisión, criterios y coordinación.",
       "Psicología y psicoterapia: escucha, intervención y seguimiento de objetivos.",
-      "Psiquiatría o médico tratante: valoración, ajuste de medicación y coordinación.",
+      "Psiquiatría: valoración, ajuste de la medicación y coordinación con el resto del equipo.",
       "Enfermería: observación, medicación indicada, hábitos y registros.",
       "Acompañamiento terapéutico: rutinas, actividades, salidas y contención no coercitiva.",
       "Familia o tutor responsable: acuerdos, salidas y continuidad fuera de la estancia.",

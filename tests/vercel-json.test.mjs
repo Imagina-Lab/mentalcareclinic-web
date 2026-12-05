@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { fallasModificadorEnLinea } from "../scripts/build-checks/verificar-sitio.mjs";
 
 const json = JSON.parse(await readFile(new URL("../vercel.json", import.meta.url), "utf8"));
 
@@ -84,4 +85,20 @@ test(".env.example deja PUBLIC_INDEXAR vacío y publica la URL canónica", async
     "# PUBLIC_INDEXAR no se activa mientras www siga en Google Sites (AP-2026-11-26-10)",
   );
   assert.equal(lineas.includes("PUBLIC_SITE_URL=https://app.mentalcareclinic.com"), true);
+});
+
+test("ningún src de routes lleva un modificador en línea", () => {
+  assert.deepEqual(fallasModificadorEnLinea(json.routes), []);
+});
+
+test("la guarda falla si un src trae un modificador en línea como (?i)", () => {
+  const fallas = fallasModificadorEnLinea([
+    { src: "(?i)^/inicio/?$" },
+    { src: "^/erpa/?$" },
+    { handle: "filesystem" },
+  ]);
+  assert.deepEqual(fallas, [
+    "routes[0]: src contiene un modificador en línea «(?» ((?i)^/inicio/?$)",
+  ]);
+  assert.deepEqual(fallasModificadorEnLinea([{ src: "^/(.*)$" }]), []);
 });

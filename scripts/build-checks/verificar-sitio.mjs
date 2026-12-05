@@ -1,7 +1,20 @@
 import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { urlDelSitio } from "../sitio-url.mjs";
 
+/** Vercel rechaza `(?i)` y cualquier otro modificador en línea en `src`. */
+export function fallasModificadorEnLinea(rutas) {
+  const fallas = [];
+  for (const [indice, regla] of (rutas ?? []).entries()) {
+    if (typeof regla?.src === "string" && regla.src.includes("(?") ) {
+      fallas.push(`routes[${indice}]: src contiene un modificador en línea «(?» (${regla.src})`);
+    }
+  }
+  return fallas;
+}
+
+async function main() {
 const root = path.resolve("dist");
 const errors = [];
 
@@ -181,6 +194,7 @@ if ("trailingSlash" in vercel) fail("vercel.json no debe declarar trailingSlash"
 if ("redirects" in vercel) fail("vercel.json no debe declarar redirects");
 if ("headers" in vercel) fail("vercel.json no debe declarar headers");
 const rutasVercel = vercel.routes ?? [];
+for (const falla of fallasModificadorEnLinea(rutasVercel)) fail(falla);
 const destinosViejos = {
   "^/inicio/?$": "/",
   "^/erpa/?$": "/residencia-puertas-abiertas",
@@ -287,3 +301,8 @@ if (errors.length) {
 console.log(
   `Verificación correcta: ${pageFiles.length} páginas HTML, canónicas en ${siteUrl}, ${indexar ? "index, follow y Sitemap" : "noindex y Disallow: /"}.`,
 );
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  await main();
+}
