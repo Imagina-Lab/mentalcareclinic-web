@@ -48,12 +48,12 @@ No hay credenciales en este repositorio y este cambio no conecta el proyecto a V
 
 1. Compilar: `npm run build`. La salida queda en `dist/`. El build solo usa Node. Chrome corre en `npm run test:e2e` y en GitHub Actions.
 2. La URL canónica sale de `PUBLIC_SITE_URL`. AP-2026-11-26-10 la fija en `https://app.mentalcareclinic.com` (está en `.env.example` y en el CI, en claro). En local, si la variable no llega al proceso, el build usa `http://127.0.0.1:43123`. Con `VERCEL_ENV=production` y sin URL, el build sale con error.
-3. Las rutas viejas responden 301 desde `vercel.json`, con `statusCode: 301`. Vercel conserva el query string. Así se mantienen `utm_source`, `utm_medium` y el resto de la consulta:
+3. Las rutas viejas responden 301 desde `routes` en `vercel.json`, sin distinguir mayúsculas y con o sin barra final. El simulador local concatena el query a `Location` si no trae `?`; la documentación de `routes` no garantiza ese paso y hay que confirmarlo en la vista previa. Así se mantienen `utm_source`, `utm_medium` y el resto de la consulta:
    - `/inicio` → `/`
    - `/erpa` → `/residencia-puertas-abiertas`
    - `/erep` → `/estabilizacion`
-   `/consulta-externa` e `/historia` responden 200: son las mismas rutas del sitio nuevo. `trailingSlash: false` manda la barra final (`/erpa/`) a la ruta sin barra con 308 y después aplica el 301. Las mayúsculas (`/ERPA`) no tienen regla: el diseño (D7) no las cubre.
-4. Los encabezados de seguridad (HSTS de dos años, `nosniff`, `DENY`, COOP, Permissions-Policy y la CSP) van en `vercel.json` para `/(.*)`. La CSP la calcula `scripts/csp.mjs` con los hashes del HTML y `npm run build` comprueba que coincida. En un host `*.vercel.app` se suma `X-Robots-Tag: noindex`.
+   `/consulta-externa` e `/historia` responden 200. La barra final de las demás rutas es una 308 a la ruta sin barra. `/ERPA`, `/Erep` e `/INICIO` también redirigen (se retiró D7).
+4. Los siete encabezados de seguridad van en cada 301, en la 308 y en la regla `continue` de las respuestas 200 y 404. La CSP la escribe `scripts/csp.mjs` en todas las claves `Content-Security-Policy` de `routes`, y `npm run build` comprueba que coincidan. Las 301 llevan además `X-Robots-Tag: noindex`. En un host `*.vercel.app` o `app.mentalcareclinic.com` ese `noindex` se suma también a la 308, al 200 y al 404.
 5. `robots.txt` y `sitemap.xml` se generan en el build. El sitemap sale de `rutasPublicas`. Mientras `PUBLIC_INDEXAR` no sea `1` en un build de producción, todas las páginas llevan `noindex` y `robots.txt` queda en `Disallow: /`.
 
 ## Vista previa

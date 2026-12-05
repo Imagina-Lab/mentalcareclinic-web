@@ -88,28 +88,32 @@ export async function calcularPolitica(directorio) {
   return politica;
 }
 
-function leerPolitica(json) {
-  for (const regla of json.headers ?? []) {
-    for (const encabezado of regla.headers ?? []) {
-      if (encabezado.key === "Content-Security-Policy") return encabezado.value;
-    }
+function valoresCsp(json) {
+  const valores = [];
+  for (const regla of json.routes ?? []) {
+    const valor = regla.headers?.["Content-Security-Policy"];
+    if (typeof valor === "string") valores.push(valor);
   }
-  return "";
+  return valores;
+}
+
+function leerPolitica(json) {
+  const valores = valoresCsp(json);
+  if (!valores.length) return "";
+  return valores.every((valor) => valor === valores[0]) ? valores[0] : "";
 }
 
 export async function escribirVercelJson(politica) {
   const archivo = path.resolve("vercel.json");
   const json = JSON.parse(await readFile(archivo, "utf8"));
-  let encontrado = false;
-  for (const regla of json.headers ?? []) {
-    for (const encabezado of regla.headers ?? []) {
-      if (encabezado.key === "Content-Security-Policy") {
-        encabezado.value = politica;
-        encontrado = true;
-      }
+  let encontrado = 0;
+  for (const regla of json.routes ?? []) {
+    if (regla.headers && Object.hasOwn(regla.headers, "Content-Security-Policy")) {
+      regla.headers["Content-Security-Policy"] = politica;
+      encontrado += 1;
     }
   }
-  if (!encontrado) throw new Error("vercel.json no tiene Content-Security-Policy");
+  if (!encontrado) throw new Error("vercel.json no tiene Content-Security-Policy en routes");
   await writeFile(archivo, `${JSON.stringify(json, null, 2)}\n`);
 }
 
@@ -117,11 +121,14 @@ async function main() {
   const politica = await calcularPolitica(path.resolve("dist"));
   if (process.argv.includes("--check")) {
     const json = JSON.parse(await readFile(path.resolve("vercel.json"), "utf8"));
-    if (leerPolitica(json) !== politica) {
-      console.error("La CSP de vercel.json no coincide con dist. Corre npm run csp y sube vercel.json.");
+    const valores = valoresCsp(json);
+    if (!valores.length || valores.some((valor) => valor !== politica)) {
+      console.error(
+        `La CSP de routes en vercel.json no coincide con dist (${valores.length} claves). Corre npm run csp y sube vercel.json.`,
+      );
       process.exit(1);
     }
-    console.log("CSP de vercel.json coincide con dist.");
+    console.log(`CSP de vercel.json coincide con dist en ${valores.length} rutas.`);
     return;
   }
   await escribirVercelJson(politica);

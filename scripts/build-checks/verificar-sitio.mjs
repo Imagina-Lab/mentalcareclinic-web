@@ -49,10 +49,6 @@ function canonicalDe(ruta) {
   return `${siteUrl}${ruta}`;
 }
 
-function fuentePermitida(source) {
-  return source === "/(.*)" || /^\/[a-z0-9-]+$/.test(source);
-}
-
 const siteUrl = urlDelSitio();
 const indexar =
   process.env.VERCEL_ENV === "production" &&
@@ -181,34 +177,36 @@ if (lineaIndexar !== "PUBLIC_INDEXAR=") {
   fail(`.env.example debe tener PUBLIC_INDEXAR= vacío (llegó ${lineaIndexar ?? "ausente"})`);
 }
 const vercel = JSON.parse(await readFile("vercel.json", "utf8"));
-if (vercel.trailingSlash !== false) fail("vercel.json trailingSlash debe ser false");
-const redirecciones = vercel.redirects ?? [];
-const origenes = new Set(redirecciones.map((regla) => regla.source));
-for (const origen of ["/inicio", "/erpa", "/erep"]) {
-  if (!origenes.has(origen)) fail(`Falta la redirección 301 de ${origen}`);
+if ("trailingSlash" in vercel) fail("vercel.json no debe declarar trailingSlash");
+if ("redirects" in vercel) fail("vercel.json no debe declarar redirects");
+if ("headers" in vercel) fail("vercel.json no debe declarar headers");
+const rutasVercel = vercel.routes ?? [];
+const destinosViejos = {
+  "(?i)^/inicio/?$": "/",
+  "(?i)^/erpa/?$": "/residencia-puertas-abiertas",
+  "(?i)^/erep/?$": "/estabilizacion",
+};
+for (const [src, destino] of Object.entries(destinosViejos)) {
+  const regla = rutasVercel.find((item) => item.src === src && item.status === 301);
+  if (!regla) fail(`Falta la redirección 301 de ${src}`);
+  else if (regla.headers?.Location !== destino) fail(`${src} no apunta a ${destino}`);
+  else if (destino !== "/") {
+    const candidates = resolveInternal(destino);
+    const list = Array.isArray(candidates) ? candidates : [candidates];
+    const ok = await Promise.all(list.map((item) => exists(item)));
+    if (!ok.some(Boolean)) fail(`${src} apunta a ${destino}, que no está en dist`);
+  }
 }
-for (const origen of ["/consulta-externa", "/historia"]) {
-  if (origenes.has(origen)) fail(`${origen} no debe redirigir`);
-}
-for (const regla of redirecciones) {
-  if (regla.statusCode !== 301) fail(`${regla.source}: statusCode debe ser 301`);
-  if ("permanent" in regla) fail(`${regla.source}: no uses permanent (Vercel responde 308)`);
-  if (!fuentePermitida(regla.source)) fail(`${regla.source}: source no literal`);
-  if (!regla.destination?.startsWith("/")) fail(`${regla.source}: destino inválido`);
-  const candidates = resolveInternal(regla.destination);
-  const list = Array.isArray(candidates) ? candidates : [candidates];
-  const ok = await Promise.all(list.map((item) => exists(item)));
-  if (!ok.some(Boolean)) fail(`${regla.source} apunta a ${regla.destination}, que no está en dist`);
-}
-for (const regla of vercel.headers ?? []) {
-  if (!fuentePermitida(regla.source)) fail(`Encabezado con source no simulado: ${regla.source}`);
-}
-const csp =
-  vercel.headers
-    ?.flatMap((regla) => regla.headers ?? [])
-    .find((encabezado) => encabezado.key === "Content-Security-Policy")?.value ?? "";
+const csps = rutasVercel.map((regla) => regla.headers?.["Content-Security-Policy"]).filter(Boolean);
+const csp = csps[0] ?? "";
+if (!csps.length || new Set(csps).size !== 1) fail("Las CSP de routes no coinciden entre sí");
 if (!csp.includes("script-src") || csp.includes("unsafe-eval") || csp.includes("unsafe-inline")) {
   fail("La CSP de vercel.json no es válida");
+}
+if (!rutasVercel.some((regla) => regla.handle === "filesystem")) fail("Falta handle filesystem");
+const regla404 = rutasVercel.at(-1);
+if (regla404?.status !== 404 || regla404?.dest !== "/404.html") {
+  fail("La regla final debe responder 404 con /404.html");
 }
 
 const fuenteSitio = await readFile("src/config/site.ts", "utf8");

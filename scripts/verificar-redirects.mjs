@@ -23,8 +23,12 @@ function pedir(ruta, host = `127.0.0.1:${puerto}`) {
         headers: { Host: host },
       },
       (res) => {
-        res.resume();
-        res.on("end", () => resolve(res));
+        const trozos = [];
+        res.on("data", (trozo) => trozos.push(trozo));
+        res.on("end", () => {
+          res.body = Buffer.concat(trozos).toString("utf8");
+          resolve(res);
+        });
       },
     );
     req.on("error", reject);
@@ -53,14 +57,24 @@ function exigirRobots(ruta, res, vistaPrevia) {
 
 function ubicacionBien(location, pathname, search) {
   if (!location) return false;
-  const url = new URL(location);
+  let url;
+  try {
+    url = new URL(location, "http://127.0.0.1");
+  } catch {
+    return false;
+  }
   return url.pathname === pathname && url.search === search;
 }
 
+function cuerpoDe(res) {
+  return res.body ?? "";
+}
+
 const vercel = JSON.parse(await readFile("vercel.json", "utf8"));
-const seguridad = (vercel.headers ?? [])
-  .filter((regla) => !regla.has)
-  .flatMap((regla) => (regla.headers ?? []).map((item) => [item.key, item.value]));
+const reglaSeguridad = (vercel.routes ?? []).find(
+  (regla) => regla.continue && !regla.status && !regla.has && regla.headers?.["Content-Security-Policy"],
+);
+const seguridad = Object.entries(reglaSeguridad?.headers ?? {});
 
 const servidor = await servir("dist", puerto);
 try {
@@ -78,21 +92,45 @@ try {
         fallar(`${origen}${search}: Location «${location}» no conserva la consulta hacia ${destino}`);
       }
       exigirSeguridad(`${origen}${search}`, respuesta, seguridad);
-      exigirRobots(`${origen}${search}`, respuesta, false);
+      exigirRobots(`${origen}${search}`, respuesta, true);
 
       const conBarra = await pedir(`${origen}/${search}`);
-      if (conBarra.statusCode !== 308) {
-        fallar(`${origen}/${search}: se esperaba 308 y llegó ${conBarra.statusCode}`);
+      if (conBarra.statusCode !== 301) {
+        fallar(`${origen}/${search}: se esperaba 301 directo y llegó ${conBarra.statusCode}`);
       }
       const locationBarra = encabezado(conBarra, "location");
-      if (!ubicacionBien(locationBarra, origen, search)) {
-        fallar(`${origen}/${search}: Location «${locationBarra}» no quita la barra final conservando la consulta`);
+      if (!ubicacionBien(locationBarra, destino, search)) {
+        fallar(`${origen}/${search}: Location «${locationBarra}» no es 301 directo a ${destino}`);
       }
       exigirSeguridad(`${origen}/${search}`, conBarra, seguridad);
-      const siguiente = await pedir(`${origen}${search}`);
-      if (siguiente.statusCode !== 301) fallar(`${origen}/ luego sin barra: se esperaba 301`);
+      exigirRobots(`${origen}/${search}`, conBarra, true);
     }
   }
+
+  const mayusculas = [
+    ["/ERPA", "/residencia-puertas-abiertas"],
+    ["/Erpa", "/residencia-puertas-abiertas"],
+    ["/ERPA/", "/residencia-puertas-abiertas"],
+    ["/Erep", "/estabilizacion"],
+    ["/INICIO", "/"],
+  ];
+  for (const [origen, destino] of mayusculas) {
+    const respuesta = await pedir(`${origen}${consulta}`);
+    if (respuesta.statusCode !== 301) fallar(`${origen}: se esperaba 301 y llegó ${respuesta.statusCode}`);
+    if (!ubicacionBien(encabezado(respuesta, "location"), destino, consulta)) {
+      fallar(`${origen}: Location «${encabezado(respuesta, "location")}» no va a ${destino}`);
+    }
+    exigirSeguridad(origen, respuesta, seguridad);
+    exigirRobots(origen, respuesta, true);
+  }
+
+  const contacto = await pedir(`/contacto/${consulta}`);
+  if (contacto.statusCode !== 308) fallar(`/contacto/: se esperaba 308 y llegó ${contacto.statusCode}`);
+  if (!ubicacionBien(encabezado(contacto, "location"), "/contacto", consulta)) {
+    fallar(`/contacto/: Location «${encabezado(contacto, "location")}» no quita la barra conservando la consulta`);
+  }
+  exigirSeguridad("/contacto/", contacto, seguridad);
+  exigirRobots("/contacto/", contacto, false);
 
   for (const host of ["x.vercel.app", "app.mentalcareclinic.com"]) {
     const vistaHost = await pedir(`/erpa${consulta}`, host);
@@ -102,8 +140,21 @@ try {
     if (!ubicacionBien(encabezado(vistaHost, "location"), "/residencia-puertas-abiertas", consulta)) {
       fallar(`Host ${host} /erpa no conserva el query string`);
     }
+    const barraHost = await pedir(`/contacto/${consulta}`, host);
+    if (barraHost.statusCode !== 308) fallar(`Host ${host} /contacto/: se esperaba 308 y llegó ${barraHost.statusCode}`);
+    exigirSeguridad(`${host} /contacto/`, barraHost, seguridad);
+    exigirRobots(`${host} /contacto/`, barraHost, true);
+    if (!ubicacionBien(encabezado(barraHost, "location"), "/contacto", consulta)) {
+      fallar(`Host ${host} /contacto/ no conserva el query string`);
+    }
     const inicioHost = await pedir("/", host);
+    if (inicioHost.statusCode !== 200) fallar(`Host ${host} /: se esperaba 200`);
     exigirRobots(`${host} /`, inicioHost, true);
+    exigirSeguridad(`${host} /`, inicioHost, seguridad);
+    const ausenteHost = await pedir("/no-existe", host);
+    if (ausenteHost.statusCode !== 404) fallar(`Host ${host} /no-existe: se esperaba 404`);
+    exigirRobots(`${host} /no-existe`, ausenteHost, true);
+    exigirSeguridad(`${host} /no-existe`, ausenteHost, seguridad);
   }
 
   for (const pagina of paginas) {
@@ -120,6 +171,10 @@ try {
 
   const ausente = await pedir("/no-existe");
   if (ausente.statusCode !== 404) fallar(`/no-existe: se esperaba 404 y llegó ${ausente.statusCode}`);
+  if (!cuerpoDe(ausente).includes("Esta página no existe")) {
+    fallar("/no-existe: no sirvió la página 404 de dist");
+  }
+  if (!cuerpoDe(ausente).includes("wa.me/")) fallar("/no-existe: la 404 no tiene el CTA de WhatsApp");
   exigirSeguridad("/no-existe", ausente, seguridad);
   exigirRobots("/no-existe", ausente, false);
   const ausentePreview = await pedir("/no-existe", "x.vercel.app");
@@ -135,4 +190,4 @@ if (errores.length) {
   process.exit(1);
 }
 
-console.log("Redirecciones correctas: 301 con utm, barra final en 308, 200 sin redirección, 404 y X-Robots-Tag en *.vercel.app y en app.mentalcareclinic.com.");
+console.log("Redirecciones correctas: 301 con utm y mayúsculas, 308 de barra final, 200, 404 propia y X-Robots-Tag en *.vercel.app y en app.mentalcareclinic.com.");
