@@ -99,7 +99,7 @@ export const residencia = {
       },
       {
         titulo: "Coordinación con psiquiatría",
-        texto: "Comunicación con el médico tratante, o valoración de la clínica cuando hace falta para dar continuidad.",
+        texto: "Comunicación con el médico o el profesional de salud que ya atiende a su familiar, con su consentimiento, o valoración del equipo de la clínica cuando hace falta para dar continuidad.",
       },
       {
         titulo: "Actividades",

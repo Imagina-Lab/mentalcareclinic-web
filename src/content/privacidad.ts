@@ -29,7 +29,7 @@ export const privacidad = {
       titulo: "2. Datos personales que tratamos",
       parrafos: [
         `Identificación y contacto: nombre, fecha de nacimiento, edad, sexo, domicilio, teléfono, correo, identificación oficial, ${pendientes.curp}. Del familiar o responsable: nombre, parentesco, identificación, domicilio y contacto.`,
-        `Datos de facturación y pago: ${pendientes.facturacion}.`,
+        "Datos de facturación y pago: nombre o razón social de quien paga, RFC, régimen fiscal, domicilio fiscal, uso de CFDI, correo para recibir facturas y referencias de pago. El pago de los servicios se hace en efectivo o por transferencia bancaria. No publicamos números de cuenta.",
         `Datos personales sensibles: estado de salud física y mental presente y pasado, diagnósticos, antecedentes clínicos y familiares, tratamientos y medicamentos, resultados de estudios, notas de evolución, valoraciones psiquiátricas y psicológicas, consumo de sustancias, y ${pendientes.otrosSensibles}. También podemos tratar imágenes de videovigilancia en las instalaciones. ${pendientes.videovigilancia}.`,
       ],
     },
