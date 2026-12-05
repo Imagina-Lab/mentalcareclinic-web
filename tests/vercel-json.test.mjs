@@ -24,7 +24,7 @@ test("las rutas viejas responden 301 en routes, sin redirects ni trailingSlash",
     assert.equal(regla.headers["Strict-Transport-Security"], "max-age=63072000");
   }
   const barra = rutas.find((regla) => regla.status === 308);
-  assert.equal(barra.src, "^/(.+)/$");
+  assert.equal(barra.src, "^/([^/\\\\].*)/$");
   assert.equal(barra.headers.Location, "/$1");
   assert.equal("X-Robots-Tag" in barra.headers, false);
   const indiceBarra = rutas.indexOf(barra);
@@ -61,7 +61,7 @@ test("los encabezados de seguridad y el noindex de vista previa están declarado
   assert.equal(new Set(csps).size, 1);
   const vistas = rutas.filter((regla) => regla.has?.some((item) => item.type === "host"));
   const hosts = vistas.map((regla) => regla.has[0].value);
-  assert.ok(hosts.includes("(?:.+\\.)?vercel\\.app"));
+  assert.ok(hosts.includes("(.+\\.)?vercel\\.app"));
   assert.ok(hosts.includes("app\\.mentalcareclinic\\.com"));
   for (const vista of vistas) {
     assert.equal(vista.headers["X-Robots-Tag"], "noindex");
@@ -97,8 +97,13 @@ test("la guarda falla si un src trae un modificador en línea como (?i)", () => 
     { src: "^/erpa/?$" },
     { handle: "filesystem" },
   ]);
-  assert.deepEqual(fallas, [
-    "routes[0]: src contiene un modificador en línea «(?» ((?i)^/inicio/?$)",
+  assert.deepEqual(fallas, ["routes[0]: src contiene «(?» ((?i)^/inicio/?$)"]);
+  assert.deepEqual(
+    fallasModificadorEnLinea([{ has: [{ type: "host", value: "(?:.+\\.)?vercel\\.app" }] }]),
+    ["routes[0]: has.value contiene «(?» ((?:.+\\.)?vercel\\.app)"],
+  );
+  assert.deepEqual(fallasModificadorEnLinea([{ missing: [{ type: "header", value: "(?i)no" }] }]), [
+    "routes[0]: missing.value contiene «(?» ((?i)no)",
   ]);
   assert.deepEqual(fallasModificadorEnLinea([{ src: "^/(.*)$" }]), []);
 });

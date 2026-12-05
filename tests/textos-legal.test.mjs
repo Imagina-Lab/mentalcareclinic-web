@@ -88,6 +88,25 @@ test("la guarda del borrador falla si medicina general aparece en el texto", () 
   assert.deepEqual(fallasMedicinaGeneral([{ ruta: "ejemplo", cuerpo: "psiquiatría y psicología clínica" }]), []);
 });
 
+const FACTURACION =
+  "Datos de facturación y pago: nombre o razón social de quien paga, RFC, régimen fiscal, domicilio fiscal, uso de CFDI, correo para recibir facturas y referencias de pago. El pago de los servicios se hace en efectivo o por transferencia bancaria. No publicamos números de cuenta.";
+
+const COORDINACION =
+  "Comunicación con el médico o el profesional de salud que ya atiende a su familiar, con su consentimiento, o valoración del equipo de la clínica cuando hace falta para dar continuidad.";
+
+const PSIQUIATRIA_EQUIPO =
+  "Psiquiatría: valoración, ajuste de la medicación y coordinación con el resto del equipo.";
+
+test("los textos de facturación y de residencia quedan fijos", () => {
+  const privacidad = readFileSync(new URL("../src/content/privacidad.ts", import.meta.url), "utf8").split("\n");
+  const residencia = readFileSync(new URL("../src/content/residencia.ts", import.meta.url), "utf8").split("\n");
+  assert.equal(privacidad[31].includes(FACTURACION), true);
+  assert.equal(residencia[101].includes(COORDINACION), true);
+  assert.equal(residencia[235].includes(PSIQUIATRIA_EQUIPO), true);
+  assert.equal(privacidad.join("\n").includes("pendientes.facturacion"), false);
+  assert.equal(residencia.join("\n").includes("médico tratante"), false);
+});
+
 test("los domicilios públicos siguen en CP 29037 e interior A", () => {
   const fuente = readFileSync(new URL("../src/config/site.ts", import.meta.url), "utf8");
   assert.match(

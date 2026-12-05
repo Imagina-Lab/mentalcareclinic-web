@@ -51,7 +51,7 @@
     },
     {
       "src": "/(.*)",
-      "has": [{ "type": "host", "value": "(?:.+\\.)?vercel\\.app" }],
+      "has": [{ "type": "host", "value": "(.+\\.)?vercel\\.app" }],
       "headers": { "X-Robots-Tag": "noindex" },
       "continue": true
     },
@@ -62,7 +62,7 @@
       "continue": true
     },
     {
-      "src": "^/(.+)/$",
+      "src": "^/([^/\\\\].*)/$",
       "status": 308,
       "headers": {
         "Location": "/$1",

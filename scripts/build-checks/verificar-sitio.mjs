@@ -3,12 +3,26 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { urlDelSitio } from "../sitio-url.mjs";
 
-/** Vercel rechaza `(?i)` y cualquier otro modificador en línea en `src`. */
+function valoresDeCondicion(lista) {
+  const valores = [];
+  for (const condicion of lista ?? []) {
+    if (typeof condicion?.value === "string") valores.push(condicion.value);
+  }
+  return valores;
+}
+
+/** Vercel rechaza `(?i)` y cualquier otro `(?` en `src`, `has` y `missing`. */
 export function fallasModificadorEnLinea(rutas) {
   const fallas = [];
   for (const [indice, regla] of (rutas ?? []).entries()) {
-    if (typeof regla?.src === "string" && regla.src.includes("(?") ) {
-      fallas.push(`routes[${indice}]: src contiene un modificador en línea «(?» (${regla.src})`);
+    const campos = [];
+    if (typeof regla?.src === "string") campos.push(["src", regla.src]);
+    for (const valor of valoresDeCondicion(regla?.has)) campos.push(["has.value", valor]);
+    for (const valor of valoresDeCondicion(regla?.missing)) campos.push(["missing.value", valor]);
+    for (const [campo, valor] of campos) {
+      if (valor.includes("(?") ) {
+        fallas.push(`routes[${indice}]: ${campo} contiene «(?» (${valor})`);
+      }
     }
   }
   return fallas;

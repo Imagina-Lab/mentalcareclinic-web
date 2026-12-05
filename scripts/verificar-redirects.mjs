@@ -55,15 +55,17 @@ function exigirRobots(ruta, res, vistaPrevia) {
   if (!vistaPrevia && robots) fallar(`${ruta}: este host no debe enviar X-Robots-Tag (${robots})`);
 }
 
-function ubicacionBien(location, pathname, search) {
+function ubicacionBien(location, pathname, search, origen = `http://127.0.0.1:${puerto}`) {
   if (!location) return false;
   let url;
+  let base;
   try {
-    url = new URL(location, "http://127.0.0.1");
+    base = new URL(origen);
+    url = new URL(location, base);
   } catch {
     return false;
   }
-  return url.pathname === pathname && url.search === search;
+  return url.origin === base.origin && url.pathname === pathname && url.search === search;
 }
 
 function cuerpoDe(res) {
@@ -132,19 +134,35 @@ try {
   exigirSeguridad("/contacto/", contacto, seguridad);
   exigirRobots("/contacto/", contacto, false);
 
+  const origenLocal = `http://127.0.0.1:${puerto}`;
+  for (const ruta of ["//evil.com/", "/\\evil.com/", "/%2Fevil.com/", "/%5Cevil.com/"]) {
+    const respuesta = await pedir(ruta);
+    const location = encabezado(respuesta, "location");
+    if (!location) continue;
+    let destino;
+    try {
+      destino = new URL(location, origenLocal);
+    } catch {
+      destino = null;
+    }
+    if (!destino || destino.origin !== new URL(origenLocal).origin) {
+      fallar(`${ruta}: Location «${location}» sale del origen`);
+    }
+  }
+
   for (const host of ["x.vercel.app", "app.mentalcareclinic.com"]) {
     const vistaHost = await pedir(`/erpa${consulta}`, host);
     if (vistaHost.statusCode !== 301) fallar(`Host ${host} /erpa: se esperaba 301 y llegó ${vistaHost.statusCode}`);
     exigirSeguridad(`${host} /erpa`, vistaHost, seguridad);
     exigirRobots(`${host} /erpa`, vistaHost, true);
-    if (!ubicacionBien(encabezado(vistaHost, "location"), "/residencia-puertas-abiertas", consulta)) {
+    if (!ubicacionBien(encabezado(vistaHost, "location"), "/residencia-puertas-abiertas", consulta, `http://${host}`)) {
       fallar(`Host ${host} /erpa no conserva el query string`);
     }
     const barraHost = await pedir(`/contacto/${consulta}`, host);
     if (barraHost.statusCode !== 308) fallar(`Host ${host} /contacto/: se esperaba 308 y llegó ${barraHost.statusCode}`);
     exigirSeguridad(`${host} /contacto/`, barraHost, seguridad);
     exigirRobots(`${host} /contacto/`, barraHost, true);
-    if (!ubicacionBien(encabezado(barraHost, "location"), "/contacto", consulta)) {
+    if (!ubicacionBien(encabezado(barraHost, "location"), "/contacto", consulta, `http://${host}`)) {
       fallar(`Host ${host} /contacto/ no conserva el query string`);
     }
     const inicioHost = await pedir("/", host);

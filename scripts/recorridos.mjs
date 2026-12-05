@@ -37,15 +37,17 @@ function header(respuesta, nombre) {
   return Array.isArray(valor) ? valor.join(", ") : (valor ?? "");
 }
 
-function destinoBien(location, pathname, search) {
+function destinoBien(location, pathname, search, origen = `http://127.0.0.1:${puerto}`) {
   if (!location) return false;
   let url;
+  let base;
   try {
-    url = new URL(location, "http://127.0.0.1");
+    base = new URL(origen);
+    url = new URL(location, base);
   } catch {
     return false;
   }
-  return url.pathname === pathname && url.search === search;
+  return url.origin === base.origin && url.pathname === pathname && url.search === search;
 }
 
 const claves = [

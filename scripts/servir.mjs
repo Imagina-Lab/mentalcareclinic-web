@@ -42,13 +42,9 @@ function hostCoincide(has, host) {
   return has.every((condicion) => condicionCumple(condicion, hostDe(host)));
 }
 
-/**
- * Con solo `routes`, Vercel compara `src` sin distinguir mayúsculas.
- * El validador de Vercel compila `src` con RegExp de JavaScript, que
- * rechaza el `(?i)` de PCRE, así que el archivo no lo lleva.
- */
+/** Con solo `routes`, Vercel compara `src` sin distinguir mayúsculas. */
 function compilarSrc(src) {
-  return new RegExp(String(src).replace(/^\(\?i\)/, ""), "i");
+  return new RegExp(String(src), "i");
 }
 
 function locationDe(plantilla, grupos, search) {
@@ -90,10 +86,15 @@ export async function servir(raiz, puerto) {
   const config = JSON.parse(await readFile(path.resolve("vercel.json"), "utf8"));
   const server = http.createServer(async (req, res) => {
     const host = req.headers.host ?? `127.0.0.1:${puerto}`;
-    const url = new URL(req.url ?? "/", `http://${host}`);
-    let ruta = url.pathname;
+    // La ruta se toma del request, sin que `new URL` convierta `//host/`
+    // en otro origen antes de aplicar `routes`.
+    const crudo = req.url ?? "/";
+    const corte = crudo.indexOf("?");
+    const pathCrudo = corte === -1 ? crudo : crudo.slice(0, corte);
+    const search = corte === -1 ? "" : crudo.slice(corte);
+    let ruta = pathCrudo;
     try {
-      ruta = decodeURIComponent(ruta);
+      ruta = decodeURIComponent(pathCrudo);
     } catch {
       /* La ruta ya venía sin un escape válido. */
     }
@@ -131,7 +132,7 @@ export async function servir(raiz, puerto) {
       }
       if (!regla.src || !compilarSrc(regla.src).test(ruta) || !hostCoincide(regla.has, host)) continue;
       const grupos = compilarSrc(regla.src).exec(ruta) ?? [];
-      aplicarEncabezados(acumulados, regla.headers, grupos, url.search);
+      aplicarEncabezados(acumulados, regla.headers, grupos, search);
       if (regla.continue) continue;
       if (regla.dest) {
         const archivo = archivoDestino(raiz, regla.dest);
