@@ -37,10 +37,17 @@ function header(respuesta, nombre) {
   return Array.isArray(valor) ? valor.join(", ") : (valor ?? "");
 }
 
-function destinoBien(location, pathname, search) {
+function destinoBien(location, pathname, search, origen = `http://127.0.0.1:${puerto}`) {
   if (!location) return false;
-  const url = new URL(location);
-  return url.pathname === pathname && url.search === search;
+  let url;
+  let base;
+  try {
+    base = new URL(origen);
+    url = new URL(location, base);
+  } catch {
+    return false;
+  }
+  return url.origin === base.origin && url.pathname === pathname && url.search === search;
 }
 
 const claves = [
@@ -71,9 +78,13 @@ try {
     const final = await pedir(`${destino === "/" ? "/" : destino}${consulta}`);
     if (final.status !== 200) fallar(`R6 ${destino}: el destino debe responder 200`);
     const conBarra = await pedir(`${ruta}/${consulta}`);
-    if (conBarra.status !== 308 || !destinoBien(header(conBarra, "location"), ruta, consulta)) {
-      fallar(`R6 ${ruta}/: se esperaba 308 a la ruta sin barra, conservando la consulta`);
+    if (conBarra.status !== 301 || !destinoBien(header(conBarra, "location"), destino, consulta)) {
+      fallar(`R6 ${ruta}/: se esperaba 301 directo a ${destino}, conservando la consulta`);
     }
+  }
+  const erpaMayus = await pedir(`/ERPA${consulta}`);
+  if (erpaMayus.status !== 301 || !destinoBien(header(erpaMayus, "location"), "/residencia-puertas-abiertas", consulta)) {
+    fallar("R6 /ERPA: se esperaba 301 directo a /residencia-puertas-abiertas, conservando la consulta");
   }
 
   const ausente = await pedir("/no-existe");

@@ -32,102 +32,129 @@ function hostDe(valor) {
   return String(valor ?? "").split(":")[0];
 }
 
-function fuenteCoincide(source, pathname) {
-  if (source === "/(.*)") return true;
-  return source === pathname;
-}
-
 function condicionCumple(condicion, host) {
   if (condicion.type !== "host") return false;
   return new RegExp(`^(?:${condicion.value})$`).test(host);
 }
 
-// Cada regla de headers de vercel.json, también Host *.vercel.app y app.mentalcareclinic.com.
-function encabezadosPara(config, pathname, host) {
-  const nombre = hostDe(host);
-  const salida = {};
-  for (const regla of config.headers ?? []) {
-    if (!fuenteCoincide(regla.source, pathname)) continue;
-    if (regla.has?.length && !regla.has.every((condicion) => condicionCumple(condicion, nombre))) continue;
-    for (const encabezado of regla.headers ?? []) salida[encabezado.key] = encabezado.value;
-  }
-  return salida;
+function hostCoincide(has, host) {
+  if (!has?.length) return true;
+  return has.every((condicion) => condicionCumple(condicion, hostDe(host)));
 }
 
-function absoluto(host, ruta) {
-  const base = `http://${host || "127.0.0.1"}`;
-  return new URL(ruta, base).href;
+/** Con solo `routes`, Vercel compara `src` sin distinguir mayúsculas. */
+function compilarSrc(src) {
+  return new RegExp(String(src), "i");
+}
+
+function locationDe(plantilla, grupos, search) {
+  const conGrupos = plantilla.replace(/\$(\d+)/g, (_, indice) => grupos[Number(indice)] ?? "");
+  const location = conGrupos.includes("?") || !search ? conGrupos : `${conGrupos}${search}`;
+  if (location.startsWith("//") || location.startsWith("/\\")) return "";
+  return location;
+}
+
+function aplicarEncabezados(destino, encabezados, grupos, search) {
+  for (const [clave, valor] of Object.entries(encabezados ?? {})) {
+    destino[clave] = clave === "Location" ? locationDe(valor, grupos, search) : valor;
+  }
+}
+
+async function archivoEstatico(raiz, ruta) {
+  const candidatos = [];
+  if (ruta.endsWith("/")) candidatos.push(path.join(raiz, ruta, "index.html"));
+  else {
+    candidatos.push(path.join(raiz, ruta));
+    candidatos.push(path.join(raiz, ruta, "index.html"));
+  }
+  for (const candidato of candidatos) {
+    const relativo = path.relative(raiz, candidato);
+    if (relativo.startsWith("..") || path.isAbsolute(relativo)) continue;
+    if (await existe(candidato)) return candidato;
+  }
+  return null;
+}
+
+function archivoDestino(raiz, dest) {
+  const limpio = String(dest).replace(/^\//, "");
+  const archivo = path.resolve(raiz, limpio);
+  const relativo = path.relative(raiz, archivo);
+  if (relativo.startsWith("..") || path.isAbsolute(relativo)) return null;
+  return archivo;
 }
 
 export async function servir(raiz, puerto) {
   const config = JSON.parse(await readFile(path.resolve("vercel.json"), "utf8"));
   const server = http.createServer(async (req, res) => {
     const host = req.headers.host ?? `127.0.0.1:${puerto}`;
-    const url = new URL(req.url ?? "/", `http://${host}`);
-    let ruta = url.pathname;
-    try {
-      ruta = decodeURIComponent(ruta);
-    } catch {
-      /* La ruta ya venía sin un escape válido. */
-    }
+    // La ruta se toma del request, sin que `new URL` convierta `//host/`
+    // en otro origen antes de aplicar `routes`.
+    const crudo = req.url ?? "/";
+    const corte = crudo.indexOf("?");
+    const pathCrudo = corte === -1 ? crudo : crudo.slice(0, corte);
+    const search = corte === -1 ? "" : crudo.slice(corte);
+    const ruta = pathCrudo;
     if (ruta.includes("\0") || ruta.includes("..")) {
       res.writeHead(400);
       res.end();
       return;
     }
 
-    const cabeceras = () => encabezadosPara(config, ruta, host);
-
-    if (config.trailingSlash === false && ruta.length > 1 && ruta.endsWith("/")) {
-      const destino = absoluto(host, `${ruta.slice(0, -1)}${url.search}`);
-      res.writeHead(308, { ...cabeceras(), Location: destino });
-      res.end();
-      return;
-    }
-
-    const redireccion = (config.redirects ?? []).find((regla) => regla.source === ruta);
-    if (redireccion) {
-      const destino = absoluto(host, `${redireccion.destination}${url.search}`);
-      res.writeHead(redireccion.statusCode ?? 307, { ...cabeceras(), Location: destino });
-      res.end();
-      return;
-    }
-
-    const candidatos = [];
-    if (ruta.endsWith("/")) candidatos.push(path.join(raiz, ruta, "index.html"));
-    else {
-      candidatos.push(path.join(raiz, ruta));
-      candidatos.push(path.join(raiz, ruta, "index.html"));
-    }
-    let archivo = null;
-    let estado = 200;
-    for (const candidato of candidatos) {
-      const relativo = path.relative(raiz, candidato);
-      if (relativo.startsWith("..") || path.isAbsolute(relativo)) continue;
-      if (await existe(candidato)) {
-        archivo = candidato;
-        break;
+    const acumulados = {};
+    const responderArchivo = (estado, archivo) => {
+      const cabecerasArchivo = {
+        "content-type": tipos.get(path.extname(archivo)) ?? "application/octet-stream",
+        ...acumulados,
+      };
+      res.writeHead(estado, cabecerasArchivo);
+      if (req.method === "HEAD") {
+        res.end();
+        return;
       }
-    }
-    if (!archivo) {
-      archivo = path.join(raiz, "404.html");
-      estado = 404;
-      if (!(await existe(archivo))) {
-        res.writeHead(404, cabeceras());
-        res.end("No encontrado");
+      createReadStream(archivo).pipe(res);
+    };
+
+    // Solo `routes`, en orden. Una regla con status termina.
+    // Si Location no trae "?", se le concatena el query: es lo que hay que
+    // confirmar en la vista previa. La documentación de routes no lo garantiza.
+    for (const regla of config.routes ?? []) {
+      if (regla.handle === "filesystem") {
+        const archivo = await archivoEstatico(raiz, ruta);
+        if (archivo) {
+          responderArchivo(200, archivo);
+          return;
+        }
+        continue;
+      }
+      if (!regla.src || !compilarSrc(regla.src).test(ruta) || !hostCoincide(regla.has, host)) continue;
+      const grupos = compilarSrc(regla.src).exec(ruta) ?? [];
+      aplicarEncabezados(acumulados, regla.headers, grupos, search);
+      if (regla.continue) continue;
+      if (regla.dest) {
+        const archivo = archivoDestino(raiz, regla.dest);
+        if (!archivo || !(await existe(archivo))) {
+          res.writeHead(regla.status ?? 404, acumulados);
+          res.end();
+          return;
+        }
+        responderArchivo(regla.status ?? 200, archivo);
+        return;
+      }
+      if (regla.status) {
+        if (acumulados.Location === "") {
+          delete acumulados.Location;
+          res.writeHead(404, acumulados);
+          res.end();
+          return;
+        }
+        res.writeHead(regla.status, acumulados);
+        res.end();
         return;
       }
     }
-    const cabecerasArchivo = {
-      "content-type": tipos.get(path.extname(archivo)) ?? "application/octet-stream",
-      ...cabeceras(),
-    };
-    res.writeHead(estado, cabecerasArchivo);
-    if (req.method === "HEAD") {
-      res.end();
-      return;
-    }
-    createReadStream(archivo).pipe(res);
+
+    res.writeHead(404, acumulados);
+    res.end();
   });
   await new Promise((resolve) => server.listen(puerto, "127.0.0.1", resolve));
   return server;

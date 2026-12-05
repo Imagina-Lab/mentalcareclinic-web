@@ -21,7 +21,6 @@ export const pendientes = {
   telefonoPrivacidad: "[POR CONFIRMAR: teléfono de privacidad]",
   responsableDatos: "[POR CONFIRMAR: persona o área responsable de datos personales]",
   curp: "[POR CONFIRMAR: si se pide CURP]",
-  facturacion: "[POR CONFIRMAR: RFC, datos de facturación y forma de pago]",
   otrosSensibles:
     "[POR CONFIRMAR: otros datos sensibles que se recaben, por ejemplo creencias religiosas o vida sexual]",
   videovigilancia: "[POR CONFIRMAR: si hay videovigilancia]",
