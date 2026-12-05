@@ -13,11 +13,11 @@ test("las rutas viejas responden 301 en routes, sin redirects ni trailingSlash",
   const porSrc = new Map(rutas.filter((regla) => regla.status === 301).map((regla) => [regla.src, regla]));
   assert.deepEqual(
     [...porSrc.keys()].sort(),
-    ["(?i)^/erep/?$", "(?i)^/erpa/?$", "(?i)^/inicio/?$"],
+    ["^/erep/?$", "^/erpa/?$", "^/inicio/?$"],
   );
-  assert.equal(porSrc.get("(?i)^/inicio/?$").headers.Location, "/");
-  assert.equal(porSrc.get("(?i)^/erpa/?$").headers.Location, "/residencia-puertas-abiertas");
-  assert.equal(porSrc.get("(?i)^/erep/?$").headers.Location, "/estabilizacion");
+  assert.equal(porSrc.get("^/inicio/?$").headers.Location, "/");
+  assert.equal(porSrc.get("^/erpa/?$").headers.Location, "/residencia-puertas-abiertas");
+  assert.equal(porSrc.get("^/erep/?$").headers.Location, "/estabilizacion");
   for (const regla of porSrc.values()) {
     assert.equal(regla.headers["X-Robots-Tag"], "noindex");
     assert.equal(regla.headers["Strict-Transport-Security"], "max-age=63072000");
@@ -33,8 +33,8 @@ test("las rutas viejas responden 301 en routes, sin redirects ni trailingSlash",
   const ultima = rutas.at(-1);
   assert.equal(ultima.status, 404);
   assert.equal(ultima.dest, "/404.html");
-  assert.equal(rutas.some((regla) => regla.src === "(?i)^/consulta-externa/?$"), false);
-  assert.equal(rutas.some((regla) => regla.src === "(?i)^/historia/?$"), false);
+  assert.equal(rutas.some((regla) => regla.src === "^/consulta-externa/?$"), false);
+  assert.equal(rutas.some((regla) => regla.src === "^/historia/?$"), false);
 });
 
 test("los encabezados de seguridad y el noindex de vista previa están declarados", () => {

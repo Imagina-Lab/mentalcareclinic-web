@@ -182,9 +182,9 @@ if ("redirects" in vercel) fail("vercel.json no debe declarar redirects");
 if ("headers" in vercel) fail("vercel.json no debe declarar headers");
 const rutasVercel = vercel.routes ?? [];
 const destinosViejos = {
-  "(?i)^/inicio/?$": "/",
-  "(?i)^/erpa/?$": "/residencia-puertas-abiertas",
-  "(?i)^/erep/?$": "/estabilizacion",
+  "^/inicio/?$": "/",
+  "^/erpa/?$": "/residencia-puertas-abiertas",
+  "^/erep/?$": "/estabilizacion",
 };
 for (const [src, destino] of Object.entries(destinosViejos)) {
   const regla = rutasVercel.find((item) => item.src === src && item.status === 301);

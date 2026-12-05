@@ -44,7 +44,8 @@ function hostCoincide(has, host) {
 
 /**
  * Con solo `routes`, Vercel compara `src` sin distinguir mayúsculas.
- * `(?i)` lo deja explícito; aquí se quita porque JavaScript no lo acepta.
+ * El validador de Vercel compila `src` con RegExp de JavaScript, que
+ * rechaza el `(?i)` de PCRE, así que el archivo no lo lleva.
  */
 function compilarSrc(src) {
   return new RegExp(String(src).replace(/^\(\?i\)/, ""), "i");

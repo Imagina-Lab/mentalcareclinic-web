@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "routes": [
     {
-      "src": "(?i)^/inicio/?$",
+      "src": "^/inicio/?$",
       "status": 301,
       "headers": {
         "Location": "/",
@@ -20,7 +20,7 @@
       }
     },
     {
-      "src": "(?i)^/erpa/?$",
+      "src": "^/erpa/?$",
       "status": 301,
       "headers": {
         "Location": "/residencia-puertas-abiertas",
@@ -35,7 +35,7 @@
       }
     },
     {
-      "src": "(?i)^/erep/?$",
+      "src": "^/erep/?$",
       "status": 301,
       "headers": {
         "Location": "/estabilizacion",
