@@ -49,8 +49,9 @@ function compilarSrc(src) {
 
 function locationDe(plantilla, grupos, search) {
   const conGrupos = plantilla.replace(/\$(\d+)/g, (_, indice) => grupos[Number(indice)] ?? "");
-  if (conGrupos.includes("?") || !search) return conGrupos;
-  return `${conGrupos}${search}`;
+  const location = conGrupos.includes("?") || !search ? conGrupos : `${conGrupos}${search}`;
+  if (location.startsWith("//") || location.startsWith("/\\")) return "";
+  return location;
 }
 
 function aplicarEncabezados(destino, encabezados, grupos, search) {
@@ -92,12 +93,7 @@ export async function servir(raiz, puerto) {
     const corte = crudo.indexOf("?");
     const pathCrudo = corte === -1 ? crudo : crudo.slice(0, corte);
     const search = corte === -1 ? "" : crudo.slice(corte);
-    let ruta = pathCrudo;
-    try {
-      ruta = decodeURIComponent(pathCrudo);
-    } catch {
-      /* La ruta ya venía sin un escape válido. */
-    }
+    const ruta = pathCrudo;
     if (ruta.includes("\0") || ruta.includes("..")) {
       res.writeHead(400);
       res.end();
@@ -145,6 +141,12 @@ export async function servir(raiz, puerto) {
         return;
       }
       if (regla.status) {
+        if (acumulados.Location === "") {
+          delete acumulados.Location;
+          res.writeHead(404, acumulados);
+          res.end();
+          return;
+        }
         res.writeHead(regla.status, acumulados);
         res.end();
         return;

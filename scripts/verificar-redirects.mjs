@@ -135,8 +135,19 @@ try {
   exigirRobots("/contacto/", contacto, false);
 
   const origenLocal = `http://127.0.0.1:${puerto}`;
-  for (const ruta of ["//evil.com/", "/\\evil.com/", "/%2Fevil.com/", "/%5Cevil.com/"]) {
+  for (const ruta of [
+    "//evil.com/",
+    "///evil.com/",
+    "/\\evil.com/",
+    "/%2Fevil.com/",
+    "/%5Cevil.com/",
+    "/\\/evil.com/",
+    "/\\\\evil.com/",
+  ]) {
     const respuesta = await pedir(ruta);
+    if (respuesta.statusCode !== 404) {
+      fallar(`${ruta}: se esperaba 404 y llegó ${respuesta.statusCode}`);
+    }
     const location = encabezado(respuesta, "location");
     if (!location) continue;
     let destino;

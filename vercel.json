@@ -62,7 +62,7 @@
       "continue": true
     },
     {
-      "src": "^/([^/\\\\].*)/$",
+      "src": "^/([^/\\\\%].*)/$",
       "status": 308,
       "headers": {
         "Location": "/$1",

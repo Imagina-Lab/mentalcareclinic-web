@@ -24,7 +24,7 @@ test("las rutas viejas responden 301 en routes, sin redirects ni trailingSlash",
     assert.equal(regla.headers["Strict-Transport-Security"], "max-age=63072000");
   }
   const barra = rutas.find((regla) => regla.status === 308);
-  assert.equal(barra.src, "^/([^/\\\\].*)/$");
+  assert.equal(barra.src, "^/([^/\\\\%].*)/$");
   assert.equal(barra.headers.Location, "/$1");
   assert.equal("X-Robots-Tag" in barra.headers, false);
   const indiceBarra = rutas.indexOf(barra);
