@@ -52,7 +52,7 @@ const consulta = pagina(
   "/consulta-externa",
   `<a href="https://wa.me/529613692795?text=Hola" data-track="whatsapp" data-unidad="consulta">WhatsApp</a>
    <a href="tel:+529613692795" data-unidad="consulta">Llame</a>
-   ${json([punto("MentalCareClinic - Consulta Externa", "529613692795")])}`,
+   ${json([punto("MentalCareClinic - Consulta Externa", "529611003707")])}`,
 );
 
 const residencia = pagina(
@@ -69,7 +69,7 @@ const ambas = pagina(
    <a href="https://wa.me/529611003707?text=Hola" data-track="whatsapp" data-unidad="residencial">WhatsApp</a>
    <a href="tel:+529611003707" data-unidad="residencial">Llame</a>
    ${json([
-     punto("MentalCareClinic - Consulta Externa", "529613692795"),
+     punto("MentalCareClinic - Consulta Externa", "529611003707"),
      punto("MentalCareClinic - Estancia Residencial", "529611003707"),
    ])}`,
 );

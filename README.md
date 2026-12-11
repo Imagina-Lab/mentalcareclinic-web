@@ -40,14 +40,14 @@ npm run preview
 | Fotos nuevas | `src/assets/images/` y el componente que las usa |
 | Rutas viejas (`/inicio`, `/erpa`, `/erep`) | `vercel.json` |
 
-Cada unidad tiene su número, en `src/config/site.ts` (`unidades`). Consulta Externa: `961 369 2795`, `https://wa.me/529613692795` y `tel:+529613692795`. Estancia Residencial y Medio Camino: `961 100 3707`, `https://wa.me/529611003707` y `tel:+529611003707`. Ese número recibe llamadas y WhatsApp. Los enlaces salen de `whatsappHref(unidad, mensaje)` y de `canalDe(unidad)`. En una página de una sola unidad no aparece el número de la otra. En pantallas de menos de 1080 px el enlace del pie es una barra de ancho completo, al final del documento y sin `position: fixed`. A partir de 1080 px esa barra se oculta; el encabezado ya muestra WhatsApp.
+El teléfono general de la clínica es `961 100 3707` (`tel:+529611003707`, WhatsApp `https://wa.me/529611003707`). Va en el encabezado, en el pie, en el `telephone` del JSON-LD y en el aviso de privacidad. Puede salir en cualquier página, también en Consulta Externa. El `961 369 2795` (`https://wa.me/529613692795`) solo se publica en `/consulta-externa`, con el rótulo visible «Agendar en Consulta Externa: 961 369 2795». «Cerca» quiere decir que la palabra «agendar» está en el mismo `<a>`, `<p>` o `<button>`, o a 120 caracteres del número. En pantallas de menos de 1080 px el enlace del pie es una barra de ancho completo, al final del documento y sin `position: fixed`. A partir de 1080 px esa barra se oculta y el encabezado muestra el `961 100 3707`.
 
 ## Vercel (sin desplegar sin AP)
 
 No hay credenciales en este repositorio y este cambio no conecta el proyecto a Vercel, no crea el subdominio y no toca el DNS. `vercel.json` es la única fuente de redirecciones y encabezados. No se despliega desde aquí: hace falta una AP de Pedro.
 
 1. Compilar: `npm run build`. La salida queda en `dist/`. El build solo usa Node. Chrome corre en `npm run test:e2e` y en GitHub Actions.
-2. La URL canónica sale de `PUBLIC_SITE_URL`. AP-2026-11-26-10 la fija en `https://app.mentalcareclinic.com` (está en `.env.example` y en el CI, en claro). En local, si la variable no llega al proceso, el build usa `http://127.0.0.1:43123`. Con `VERCEL_ENV=production` y sin URL, el build sale con error.
+2. La URL canónica sale de `PUBLIC_SITE_URL`. AP-2026-11-26-10 la fija en `https://app.mentalcareclinic.com` (está en `.env.example` y en el CI, en claro). En local y en una vista previa de Vercel (`VERCEL_ENV=preview`) sin esa variable, el build usa `https://mentalcareclinic.com` y sigue en noindex. No publica `127.0.0.1` ni `localhost`. Con `VERCEL_ENV=production` y sin URL, el build sale con error.
 3. Las rutas viejas responden 301 desde `routes` en `vercel.json`, sin distinguir mayúsculas y con o sin barra final. El simulador local concatena el query a `Location` si no trae `?`; la documentación de `routes` no garantiza ese paso y hay que confirmarlo en la vista previa. Así se mantienen `utm_source`, `utm_medium` y el resto de la consulta:
    - `/inicio` → `/`
    - `/erpa` → `/residencia-puertas-abiertas`
@@ -82,7 +82,7 @@ Los eventos, solo con consentimiento, son `contacto_whatsapp` (cualquier enlace 
 | `/residencia-puertas-abiertas` | Estancia Residencial de Puertas Abiertas |
 | `/estabilizacion` | Estabilización psiquiátrica (EREP) |
 | `/consulta-externa` | Consulta externa |
-| `/historia` | Historia, desde Clínica AT |
+| `/historia` | Nuestra historia. «Clínica AT» solo se publica aquí. |
 | `/contacto` | Teléfono, WhatsApp, dirección confirmada y mapa |
 | `/404` | Página no encontrada |
 
@@ -112,7 +112,7 @@ Están en `pendientes` de `src/config/site.ts`. No salen en el HTML ni en el JSO
 | Recorrido | Hay fotos de la casa, un consultorio y una habitación. Falta un recorrido. |
 | TikTok | No se publica. |
 | Casa de medio camino | No se usa. La historia menciona Medio Camino como otro dispositivo, no como nombre de la ERPA. |
-| alternateName (Clínica AT, Clínica para el Cuidado Mental) | No va en el JSON-LD hasta que Pedro lo confirme. |
+| alternateName (Clínica AT, Clínica para el Cuidado Mental) | Retirado. «Clínica AT» no es marca, enlace ni contacto. Solo se publica en `/historia`. |
 | Aviso de privacidad | El borrador no se publica y este texto no autoriza a publicarlo. El primer párrafo ya trae, sin revisión del abogado, el nombre de la asociación y el domicilio de Calzada al Sumidero. Se quitaron del aviso las frases de domicilio fiscal y de RFC; esos marcadores siguen en `pendientes` y no salen en el HTML. Siguen pendientes correo y teléfono de privacidad, responsable, CURP, facturación, videovigilancia, encargados, aseguradoras, plazos, NOM, PROFECO, menores, fecha y aviso simplificado. Tiene que revisarlo un abogado. |
 
 También faltan, y no viven en el sitio porque son accesos:

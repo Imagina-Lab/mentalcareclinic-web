@@ -303,10 +303,10 @@ if (joined.includes("no-publicar") || joined.includes("caras reconocibles")) {
   fail("Quedó texto que trata la foto grupal como no publicable");
 }
 
-if (!joined.includes("wa.me/529611003707")) fail("No aparece el WhatsApp de la estancia");
-if (!joined.includes("wa.me/529613692795")) fail("No aparece el WhatsApp de la consulta");
-if (!joined.includes("tel:+529611003707")) fail("No aparece la llamada de la estancia");
-if (!joined.includes("tel:+529613692795")) fail("No aparece la llamada de la consulta");
+if (!joined.includes("wa.me/529611003707")) fail("No aparece el WhatsApp general");
+if (!joined.includes("wa.me/529613692795")) fail("No aparece el WhatsApp de consulta externa");
+if (!joined.includes("tel:+529611003707")) fail("No aparece la llamada general");
+if (!joined.includes("Agendar en Consulta Externa:")) fail("Falta el rótulo para agendar en Consulta Externa");
 
 if (errors.length) {
   console.error(`Verificación fallida (${errors.length}):`);

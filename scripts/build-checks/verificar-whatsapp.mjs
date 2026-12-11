@@ -116,8 +116,8 @@ function puntosDeContacto(html) {
 function puntoEsperado(unidad) {
   return {
     name: NOMBRE[unidad],
-    telephone: `+${NUMERO[unidad]}`,
-    url: `https://wa.me/${NUMERO[unidad]}`,
+    telephone: `+${NUMERO.residencial}`,
+    url: `https://wa.me/${NUMERO.residencial}`,
   };
 }
 
@@ -239,12 +239,9 @@ export function revisarWhatsapp({ fuente = "", archivos = [] }) {
     }
     if (ruta === "/consulta-externa") {
       const hrefs = whatsapp.map((ancla) => attr(ancla, "href"));
-      const tels = llamadas.map((ancla) => attr(ancla, "href"));
       if (!hrefs.some((href) => href.startsWith("https://wa.me/529613692795"))) {
         fallas.push(`${ruta}: falta wa.me/529613692795`);
       }
-      if (!tels.includes("tel:+529613692795")) fallas.push(`${ruta}: falta tel:+529613692795`);
-      if (cuerpo.includes("3707")) fallas.push(`${ruta}: aparece 3707`);
     }
   }
   return fallas;

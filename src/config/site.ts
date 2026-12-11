@@ -18,7 +18,7 @@ export const pendientes = {
   rfc: "[POR CONFIRMAR: RFC]",
   domicilioFiscal: "[POR CONFIRMAR: domicilio fiscal]",
   correoPrivacidad: "info@mentalcareclinic.com",
-  telefonoPrivacidad: "[POR CONFIRMAR: teléfono de privacidad]",
+  telefonoPrivacidad: "961 100 3707",
   responsableDatos: "[POR CONFIRMAR: persona o área responsable de datos personales]",
   curp: "[POR CONFIRMAR: si se pide CURP]",
   otrosSensibles:
@@ -265,7 +265,7 @@ export function datosEstructurados(
         image: `${site.url}${site.ogImage}`,
         description: site.descripcionCorta,
         foundingDate: "2014",
-        telephone: `+${unidades[principal].whatsapp.waNumero}`,
+        telephone: `+${unidades.residencial.whatsapp.waNumero}`,
         email: site.email,
         medicalSpecialty: "Psychiatric",
         address: postal(principal),
@@ -282,8 +282,8 @@ export function datosEstructurados(
         contactPoint: visibles.map((id) => ({
           "@type": "ContactPoint",
           name: unidades[id].nombre,
-          telephone: `+${unidades[id].whatsapp.waNumero}`,
-          url: `https://wa.me/${unidades[id].whatsapp.waNumero}`,
+          telephone: `+${unidades.residencial.whatsapp.waNumero}`,
+          url: `https://wa.me/${unidades.residencial.whatsapp.waNumero}`,
           contactType: "customer service",
           availableLanguage: "es",
           areaServed: "MX",

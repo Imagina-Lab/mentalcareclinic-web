@@ -1,6 +1,6 @@
 ---
 import NavLinks from "./NavLinks.astro";
-import type { AlcancePagina, Unidad } from "../config/site";
+import { unidades, type AlcancePagina, type Unidad } from "../config/site";
 
 interface Props {
   message: string;
@@ -9,6 +9,7 @@ interface Props {
 }
 const { alcance } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const general = unidades.residencial;
 ---
 <header class="site-header">
   <div class="wrap header-bar">
@@ -28,6 +29,9 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
     <nav class="nav nav-bar" aria-label="Secciones">
       <NavLinks path={path} alcance={alcance} />
     </nav>
+    <a class="header-call" href={general.llamada.href} data-track="llamada" data-unidad="residencial">
+      <span class="sr-only">Llame al </span><span class="num">{general.llamada.display}</span>
+    </a>
     <details class="menu">
       <summary>
         <span class="menu-bars" aria-hidden="true"></span>
