@@ -86,7 +86,7 @@ Los eventos, solo con consentimiento, son `contacto_whatsapp` (cualquier enlace 
 | `/contacto` | Teléfono, WhatsApp, dirección confirmada y mapa |
 | `/404` | Página no encontrada |
 
-`/aviso-de-privacidad` no se publica. El borrador sigue en `src/content/privacidad.ts` y `src/borradores/aviso-de-privacidad.astro`, fuera de `src/pages`, del sitemap y de los enlaces, hasta que un abogado entregue el texto.
+`/avisodeprivacidad` no se publica. El borrador sigue en `src/content/privacidad.ts` y `src/borradores/aviso-de-privacidad.astro`, fuera de `src/pages`, del sitemap y de los enlaces, hasta que un abogado entregue el texto.
 
 El mapa de contacto no se incrusta hasta que usted pulsa «Mostrar mapa». Hay un mapa por unidad, con su domicilio y el CP 29034. Consulta Externa: Av. 15 Norte Oriente 539, interior A, col. La Pimienta, CP 29034, Tuxtla Gutiérrez. Estancia Residencial: Av. 15 Norte Oriente 539, interiores 2, 3, 4 y 5, col. La Pimienta, CP 29034, Tuxtla Gutiérrez. El iframe usa `https://www.google.com/maps/embed` con un pin compartido en 16.76675, -93.10910 (15 Norte Oriente 539, entre 4a y 5a Oriente) y zoom 18, sin API key. La CSP solo permite `frame-src https://www.google.com/maps/embed`. También hay un enlace para abrirlo en Google Maps.
 
