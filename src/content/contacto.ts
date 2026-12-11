@@ -1,11 +1,11 @@
-/** Textos de la página de contacto. */
+/** Textos de la página de contacto. AP-2026-12-10-05 y AP-2026-12-10-07: la cita informativa es gratuita. */
 
 export const contacto = {
   title: "Contacto en Tuxtla Gutiérrez | MentalCareClinic",
   description:
-    "Teléfono, WhatsApp y dirección de MentalCareClinic en Tuxtla Gutiérrez, Chiapas. Pida su cita informativa gratuita, virtual o presencial, sin compromiso.",
+    "Teléfono, WhatsApp y dirección de MentalCareClinic en Tuxtla Gutiérrez, Chiapas. Pida su cita informativa, virtual o presencial. La cita informativa no tiene costo.",
   h1: "Contacto en Tuxtla Gutiérrez",
-  lead: "Teléfono, WhatsApp y dirección de MentalCareClinic en Tuxtla Gutiérrez, Chiapas. Pida su cita informativa gratuita, virtual o presencial, sin compromiso.",
+  lead: "Teléfono, WhatsApp y dirección de MentalCareClinic en Tuxtla Gutiérrez, Chiapas. Pida su cita informativa, virtual o presencial. La cita informativa no tiene costo.",
   whatsappMessage:
     "Hola. Quiero información sobre la estancia residencial de MentalCareClinic en Tuxtla Gutiérrez.",
   whatsappConsulta:

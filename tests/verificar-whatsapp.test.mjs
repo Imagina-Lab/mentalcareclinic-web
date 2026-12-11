@@ -162,6 +162,37 @@ test("falla si un wa.me no lleva data-unidad, no lleva 52 o el waNumero de site.
   assert.ok(fuente.some((falla) => falla.includes("waNumero")));
 });
 
+test("data-unidad=general acepta el 3707 y no el 2795", () => {
+  const bien = revisarWhatsapp({
+    fuente: FUENTE,
+    archivos: [
+      pagina(
+        "/",
+        `<a href="https://wa.me/529611003707?text=Hola" data-track="whatsapp" data-unidad="general">WhatsApp</a>
+         <a href="tel:+529611003707" data-unidad="general">Llame</a>
+         ${json([
+           punto("MentalCareClinic - Consulta Externa", "529611003707"),
+           punto("MentalCareClinic - Estancia Residencial", "529611003707"),
+         ])}`,
+      ),
+    ],
+  });
+  assert.deepEqual(bien, []);
+
+  const mal = revisarWhatsapp({
+    fuente: FUENTE,
+    archivos: [
+      pagina(
+        "/consulta-externa",
+        `<a href="https://wa.me/529613692795?text=Hola" data-track="whatsapp" data-unidad="general">WhatsApp</a>
+         <a href="tel:+529611003707" data-unidad="general">Llame</a>
+         ${json([punto("MentalCareClinic - Consulta Externa", "529611003707")])}`,
+      ),
+    ],
+  });
+  assert.ok(mal.some((falla) => falla.includes("no coincide")));
+});
+
 function archivosDe(dir) {
   const archivos = [];
   for (const entrada of readdirSync(dir, { withFileTypes: true })) {
@@ -176,7 +207,8 @@ test("la excepción usa solo la ruta del borrador, que hoy no se publica", () =>
   const borrador = readFileSync(new URL("../src/borradores/aviso-de-privacidad.astro", import.meta.url), "utf8");
   const rutas = [...borrador.matchAll(/\bpath="([^"]+)"/g)].map((coincidencia) => coincidencia[1]);
   assert.deepEqual(rutas, [RUTA_AVISO]);
-  assert.equal(RUTA_AVISO, "/aviso-de-privacidad");
+  assert.equal(RUTA_AVISO, "/avisodeprivacidad");
+  assert.notEqual(RUTA_AVISO, "/aviso-de-privacidad");
   assert.notEqual(RUTA_AVISO, "/privacidad");
 
   const paginas = archivosDe(fileURLToPath(new URL("../src/pages/", import.meta.url)));
@@ -184,9 +216,19 @@ test("la excepción usa solo la ruta del borrador, que hoy no se publica", () =>
   for (const archivo of paginas) {
     const cuerpo = readFileSync(archivo, "utf8");
     assert.equal(cuerpo.includes("content/privacidad"), false, archivo);
+    assert.equal(cuerpo.includes("/avisodeprivacidad"), false, archivo);
     assert.equal(cuerpo.includes("/aviso-de-privacidad"), false, archivo);
     assert.equal(cuerpo.includes("/privacidad"), false, archivo);
   }
+});
+
+test("el sitio generado no puede enlazar /avisodeprivacidad ni /aviso-de-privacidad", async () => {
+  const { rutasDeAvisoEn } = await import("../scripts/build-checks/verificar-sitio.mjs");
+  assert.deepEqual(rutasDeAvisoEn("https://mentalcareclinic.com/avisodeprivacidad"), ["/avisodeprivacidad"]);
+  assert.deepEqual(rutasDeAvisoEn("https://mentalcareclinic.com/aviso-de-privacidad"), ["/aviso-de-privacidad"]);
+  assert.deepEqual(rutasDeAvisoEn("<a href=\"/avisodeprivacidad\">aviso</a>"), ["/avisodeprivacidad"]);
+  assert.deepEqual(rutasDeAvisoEn("<a href=\"/aviso-de-privacidad\">aviso</a>"), ["/aviso-de-privacidad"]);
+  assert.deepEqual(rutasDeAvisoEn("sin aviso"), []);
 });
 
 test("29010, Sumidero y Calzada solo pasan en el cuerpo de la ruta del aviso", () => {

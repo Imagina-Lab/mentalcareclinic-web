@@ -98,7 +98,7 @@ export const estabilizacion = {
     "El plan puede cambiar según la evolución: la intensidad del acompañamiento, los horarios, una valoración complementaria, otro tratamiento posterior o, si el caso rebasa esta estancia, la referencia a otro nivel de atención.",
   egreso: [
     "La persona y el equipo acuerdan que puede continuar su tratamiento fuera de la estancia.",
-    "Un plan para los momentos difíciles",
+    "Un plan para los momentos difíciles.",
     "Más estabilidad conductual y emocional.",
     "Mejor adherencia al tratamiento.",
     "Una ruta clara de lo que sigue.",

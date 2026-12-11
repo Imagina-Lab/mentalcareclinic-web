@@ -19,7 +19,7 @@ export const pendientes = {
   domicilioFiscal: "[POR CONFIRMAR: domicilio fiscal]",
   correoPrivacidad: "info@mentalcareclinic.com",
   telefonoPrivacidad: "961 100 3707",
-  responsableDatos: "[POR CONFIRMAR: persona o área responsable de datos personales]",
+  responsableDatos: "Director General de la A.C.",
   curp: "[POR CONFIRMAR: si se pide CURP]",
   otrosSensibles:
     "[POR CONFIRMAR: otros datos sensibles que se recaben, por ejemplo creencias religiosas o vida sexual]",
@@ -27,7 +27,7 @@ export const pendientes = {
   aseguradoras: "[POR CONFIRMAR: transferencias a aseguradoras, solo si aplica]",
   terceros: "[POR CONFIRMAR: terceros y finalidad de otras transferencias]",
   encargados: "[POR CONFIRMAR: sistema de expediente y otros encargados]",
-  horarioArco: "[POR CONFIRMAR: horario para presentar solicitudes ARCO]",
+  horarioArco: "de lunes a viernes, de 10:00 a 14:00",
   fechaAviso: "[POR CONFIRMAR: fecha de publicación del aviso revisado por un abogado]",
   plazoExpediente: "[POR CONFIRMAR CON ABOGADO: plazo de conservación del expediente clínico]",
   nom004: "[POR CONFIRMAR CON ABOGADO: NOM-004-SSA3-2012]",
@@ -182,6 +182,23 @@ export function whatsappHref(unidad: Unidad, mensaje: string): string {
   return `https://wa.me/${canalDe(unidad).whatsapp.waNumero}?text=${encodeURIComponent(mensaje)}`;
 }
 
+/** El nombre accesible repite el texto visible y el número del href. */
+export function rotuloLlamada(display: string) {
+  return `Llame al ${display}`;
+}
+
+export function rotuloWhatsapp(display: string) {
+  return `WhatsApp a MentalCareClinic al ${display} (se abre en otra pestaña)`;
+}
+
+export function rotuloAgendar(display: string) {
+  return `Agendar en Consulta Externa: ${display} (se abre en otra pestaña)`;
+}
+
+export function rotuloWhatsappUnidad(unidad: string, display: string) {
+  return `${unidad} WhatsApp al ${display} (se abre en otra pestaña)`;
+}
+
 /** En una página de las dos unidades, la estancia es la principal. */
 export function unidadPrincipal(alcance: AlcancePagina): Unidad {
   if (alcance === "ambas") return "residencial";
@@ -222,11 +239,7 @@ export function canonical(path: string): string {
   return `${site.url}${path}`;
 }
 
-/**
- * Pin compartido del 539, entre 4a y 5a Oriente.
- * Fuente: ficha de Google Maps «AT Clinical Mental Health Specialists»,
- * 15 norte oriente 539-Casa 1, teléfono +529613692795.
- */
+/** Pin del 539, entre 4a y 5a Oriente. */
 export const mapaPin = {
   lat: 16.76675,
   lng: -93.1091,

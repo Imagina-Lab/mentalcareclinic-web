@@ -2,6 +2,11 @@ import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { urlDelSitio } from "../sitio-url.mjs";
+import { RUTAS_AVISO_NO_PUBLICADAS } from "./verificar-whatsapp.mjs";
+
+export function rutasDeAvisoEn(texto) {
+  return RUTAS_AVISO_NO_PUBLICADAS.filter((ruta) => String(texto ?? "").includes(ruta));
+}
 
 function valoresDeCondicion(lista) {
   const valores = [];
@@ -120,7 +125,9 @@ for (const [file, html] of htmlFiles) {
   }
   if (!html.includes('"@type":"MedicalClinic"')) fail(`${file}: falta JSON-LD MedicalClinic`);
   if (html.includes("MedicalBusiness")) fail(`${file}: JSON-LD no debe incluir MedicalBusiness`);
-  if (html.includes("/aviso-de-privacidad")) fail(`${file}: el aviso de privacidad no se publica`);
+  for (const ruta of rutasDeAvisoEn(html)) {
+    fail(`${file}: el aviso de privacidad no se publica (${ruta})`);
+  }
   if (!html.includes('property="og:image:width" content="1200"')) {
     fail(`${file}: falta og:image:width 1200`);
   }
@@ -196,7 +203,7 @@ if (joined.includes("facebook.net") || joined.includes("fbq(") || joined.include
 if (joined.includes('id="consent"') || joined.includes("data-ga4=")) {
   fail("Sin PUBLIC_GA4_ID no debe haber aviso ni identificador de analítica");
 }
-if (joined.includes("/aviso-de-privacidad")) fail("Quedó un enlace al aviso de privacidad");
+for (const ruta of rutasDeAvisoEn(joined)) fail(`Quedó un enlace al aviso de privacidad (${ruta})`);
 
 const ejemplo = await readFile(".env.example", "utf8");
 const lineaIndexar = ejemplo.split("\n").find((linea) => linea.startsWith("PUBLIC_INDEXAR="));
@@ -250,7 +257,7 @@ else {
   if (locs.length !== rutasPublicas.length) {
     fail(`sitemap.xml tiene ${locs.length} URLs; rutasPublicas tiene ${rutasPublicas.length}`);
   }
-  if (sitemap.includes("aviso-de-privacidad")) fail("sitemap incluye el aviso de privacidad");
+  for (const ruta of rutasDeAvisoEn(sitemap)) fail(`sitemap incluye el aviso de privacidad (${ruta})`);
   for (const ruta of rutasPublicas) {
     const loc = canonicalDe(ruta);
     if (!locs.includes(loc)) fail(`sitemap no incluye ${loc}`);

@@ -7,6 +7,10 @@ import {
   site,
   unidades,
   unidadesDe,
+  rotuloAgendar,
+  rotuloLlamada,
+  rotuloWhatsapp,
+  rotuloWhatsappUnidad,
   whatsappHref,
   type AlcancePagina,
   type Unidad,
@@ -37,21 +41,23 @@ const whatsappGeneral = (mensaje: string) =>
               <p class="footer-label">{canal.nombre}</p>
               <p>{canal.para}</p>
               <p class="footer-links">
-                <a href={general.llamada.href} data-track="llamada" data-unidad="residencial">
+                <a
+                  href={general.llamada.href}
+                  data-track="llamada"
+                  data-unidad="general"
+                  aria-label={rotuloLlamada(general.llamada.display)}
+                >
                   Llame al <span class="num">{general.llamada.display}</span>
                 </a>
                 <a
                   href={whatsappGeneral(mensajes[id])}
                   data-track="whatsapp"
-                  data-unidad="residencial"
+                  data-unidad="general"
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label={rotuloWhatsapp(general.whatsapp.display)}
                 >
                   WhatsApp
-                  <span class="sr-only">
-                    {" "}
-                    de {general.nombre}: {general.whatsapp.display} (se abre en otra pestaña)
-                  </span>
                 </a>
               </p>
             </div>
@@ -70,9 +76,9 @@ const whatsappGeneral = (mensaje: string) =>
               data-unidad="consulta"
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={rotuloAgendar(unidades.consulta.whatsapp.display)}
             >
               Agendar en Consulta Externa: <span class="num">{unidades.consulta.whatsapp.display}</span>
-              <span class="sr-only"> (se abre en otra pestaña)</span>
             </a>
           </p>
         )
@@ -124,14 +130,14 @@ const whatsappGeneral = (mensaje: string) =>
           class="float"
           href={whatsappGeneral(mensajes[id])}
           data-track="whatsapp"
-          data-unidad="residencial"
+          data-unidad="general"
           target="_blank"
           rel="noopener noreferrer"
+          aria-label={rotuloWhatsappUnidad(canal.nombre, general.whatsapp.display)}
         >
           <Icon name="whatsapp" />
           <span class="float-unit">{canal.nombre}</span>
           WhatsApp
-          <span class="sr-only">: {general.whatsapp.display} (se abre en otra pestaña)</span>
         </a>
       );
     })

@@ -1,21 +1,20 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { decodificar } from "../decodificar.mjs";
 
 /**
  * «Cerca» de 961 369 2795: la palabra «agendar» (sin distinguir mayúsculas ni acentos)
  * está en el mismo `<a>`, `<p>` o `<button>`, o a 120 caracteres del número.
  * El 961 100 3707 es el número general y puede salir en cualquier página.
  * El 2795 solo en /consulta-externa y solo si está cerca de «agendar».
+ * Antes de buscar se decodifica el HTML, se quitan las etiquetas y se juntan
+ * los dígitos separados por espacios, guiones (también Unicode) o %20.
+ * El número local son 10 dígitos, con prefijo 52 o 521 opcional.
  */
 export const CERCA = 120;
-const PERMITIDOS = new Set(["9611003707", "529611003707", "9613692795", "529613692795"]);
-const BUSCA = [
-  /tel:\+?[\d][\d\s().-]{8,}/gi,
-  /wa\.me\/\d+/gi,
-  /\+52[\s.-]*\d[\d\s().-]{8,}/gi,
-  /\b961[\s.-]*\d{3}[\s.-]*\d{4}\b/g,
-];
+const LOCALES = new Set(["9611003707", "9613692795"]);
+const CONSULTA = "9613692795";
 
 export function plano(texto) {
   return texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -45,46 +44,92 @@ export function cercaDeAgendar(texto, indice) {
   return plano(elemento(texto, indice)).includes("agendar");
 }
 
+function compactar(texto) {
+  return texto.replace(/(?<=\d)[^\d\p{L}]+(?=\d)/gu, "");
+}
+
+function indiceEnOriginal(original, compacto, indiceCompacto) {
+  const antes = digitos(compacto.slice(0, indiceCompacto)).length;
+  let vistos = 0;
+  for (let i = 0; i < original.length; i += 1) {
+    if (/\d/.test(original[i])) {
+      if (vistos === antes) return i;
+      vistos += 1;
+    }
+  }
+  return 0;
+}
+
+function localesEn(texto) {
+  const compacto = compactar(texto);
+  const hallados = [];
+  for (const coincidencia of compacto.matchAll(/(?<!\d)(?:521|52)?(\d{10})(?!\d)/g)) {
+    hallados.push({
+      local: coincidencia[1],
+      indice: indiceEnOriginal(texto, compacto, coincidencia.index ?? 0),
+    });
+  }
+  return hallados;
+}
+
+function atributos(html) {
+  const valores = [];
+  for (const coincidencia of html.matchAll(/\b(?:href|content)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
+    valores.push({ valor: coincidencia[1] ?? coincidencia[2] ?? "", indice: coincidencia.index ?? 0 });
+  }
+  return valores;
+}
+
+function juzgar(ruta, local, contexto, indice) {
+  if (!LOCALES.has(local)) return `${ruta ?? "archivo"}: teléfono no permitido «${local}»`;
+  if (local !== CONSULTA) return "";
+  if (ruta !== "/consulta-externa") return `${ruta ?? "archivo"}: 961 369 2795 fuera de Consulta Externa`;
+  if (!cercaDeAgendar(contexto, indice)) return `${ruta}: 961 369 2795 sin «agendar» cerca`;
+  return "";
+}
+
 export function fallasDeTelefonos(archivos) {
   const fallas = [];
   for (const { ruta, cuerpo } of archivos) {
+    const decodificado = decodificar(cuerpo);
+    const planoHtml = decodificado.replace(/<[^>]*>/g, " ");
     const vistos = new Set();
-    for (const patron of BUSCA) {
-      patron.lastIndex = 0;
-      for (const coincidencia of cuerpo.matchAll(patron)) {
-        const crudo = coincidencia[0];
-        const numero = digitos(crudo);
-        if (numero.length < 10) continue;
-        const clave = `${ruta ?? ""}:${coincidencia.index}:${numero}`;
-        if (vistos.has(clave)) continue;
-        vistos.add(clave);
-        if (!PERMITIDOS.has(numero)) {
-          fallas.push(`${ruta ?? "archivo"}: teléfono no permitido «${crudo.trim()}»`);
-          continue;
-        }
-        const esConsulta = numero.endsWith("3692795");
-        if (!esConsulta) continue;
-        if (ruta !== "/consulta-externa") {
-          fallas.push(`${ruta ?? "archivo"}: 961 369 2795 fuera de Consulta Externa`);
-          continue;
-        }
-        if (!cercaDeAgendar(cuerpo, coincidencia.index ?? 0)) {
-          fallas.push(`${ruta}: 961 369 2795 sin «agendar» cerca`);
-        }
-      }
+    const candidatos = [
+      ...localesEn(planoHtml).map((item) => ({ ...item, contexto: planoHtml })),
+      ...atributos(decodificado).flatMap((atributo) =>
+        localesEn(atributo.valor).map((item) => ({
+          local: item.local,
+          indice: atributo.indice,
+          contexto: decodificado,
+        })),
+      ),
+    ];
+    for (const candidato of candidatos) {
+      const clave = `${ruta ?? ""}:${candidato.local}:${candidato.indice}`;
+      if (vistos.has(clave)) continue;
+      vistos.add(clave);
+      const falla = juzgar(ruta, candidato.local, candidato.contexto, candidato.indice);
+      if (falla) fallas.push(falla);
     }
   }
   return fallas;
 }
 
+const MARCA = /\bclinica[\s\u00a0._-]*a\.?t\b/;
+
+export function textoDeMarca(cuerpo) {
+  return plano(decodificar(cuerpo).replace(/<[^>]*>/g, " "));
+}
+
 export function fallasDeMarca(archivos) {
   const fallas = [];
   for (const { ruta, cuerpo } of archivos) {
-    if (/clinicaat\.com/i.test(cuerpo)) {
+    const marca = textoDeMarca(cuerpo);
+    if (marca.includes("clinicaat.com")) {
       fallas.push(`${ruta ?? "archivo"}: aparece clinicaat.com`);
     }
-    const sinDominio = plano(cuerpo).replace(/clinicaat\.com/g, "");
-    if (ruta !== "/historia" && /clinica\s*at/.test(sinDominio)) {
+    const sinDominio = marca.replace(/clinicaat\.com/g, "");
+    if (ruta !== "/historia" && MARCA.test(sinDominio)) {
       fallas.push(`${ruta ?? "archivo"}: «Clínica AT» fuera de /historia`);
     }
   }

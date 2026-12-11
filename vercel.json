@@ -15,7 +15,7 @@
         "X-Frame-Options": "DENY",
         "Cross-Origin-Opener-Policy": "same-origin",
         "Permissions-Policy": "accelerometer=(), browsing-topics=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-N4DS/+8aH+heopgkTgA304qjRlBDMR7snYqousoLmIQ='; style-src 'self' 'sha256-1ySdn1ihYga80BbvBqRfjgr0uqHEJLbrHyAeQAKVqxo='; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com; frame-src https://www.google.com/maps/embed; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-fBC9inqtEFiw6DS6vPZmodP593qc97oFQ2ErUni1Ufo='; style-src 'self' 'sha256-2xa11k2LRDu4JXFsEzan3YhW6LaR9OmNd5DI00kSY1s='; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com; frame-src https://www.google.com/maps/embed; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'",
         "X-Robots-Tag": "noindex"
       }
     },
@@ -30,7 +30,7 @@
         "X-Frame-Options": "DENY",
         "Cross-Origin-Opener-Policy": "same-origin",
         "Permissions-Policy": "accelerometer=(), browsing-topics=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-N4DS/+8aH+heopgkTgA304qjRlBDMR7snYqousoLmIQ='; style-src 'self' 'sha256-1ySdn1ihYga80BbvBqRfjgr0uqHEJLbrHyAeQAKVqxo='; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com; frame-src https://www.google.com/maps/embed; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-fBC9inqtEFiw6DS6vPZmodP593qc97oFQ2ErUni1Ufo='; style-src 'self' 'sha256-2xa11k2LRDu4JXFsEzan3YhW6LaR9OmNd5DI00kSY1s='; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com; frame-src https://www.google.com/maps/embed; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'",
         "X-Robots-Tag": "noindex"
       }
     },
@@ -45,7 +45,7 @@
         "X-Frame-Options": "DENY",
         "Cross-Origin-Opener-Policy": "same-origin",
         "Permissions-Policy": "accelerometer=(), browsing-topics=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-N4DS/+8aH+heopgkTgA304qjRlBDMR7snYqousoLmIQ='; style-src 'self' 'sha256-1ySdn1ihYga80BbvBqRfjgr0uqHEJLbrHyAeQAKVqxo='; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com; frame-src https://www.google.com/maps/embed; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-fBC9inqtEFiw6DS6vPZmodP593qc97oFQ2ErUni1Ufo='; style-src 'self' 'sha256-2xa11k2LRDu4JXFsEzan3YhW6LaR9OmNd5DI00kSY1s='; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com; frame-src https://www.google.com/maps/embed; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'",
         "X-Robots-Tag": "noindex"
       }
     },
@@ -86,7 +86,7 @@
         "X-Frame-Options": "DENY",
         "Cross-Origin-Opener-Policy": "same-origin",
         "Permissions-Policy": "accelerometer=(), browsing-topics=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-N4DS/+8aH+heopgkTgA304qjRlBDMR7snYqousoLmIQ='; style-src 'self' 'sha256-1ySdn1ihYga80BbvBqRfjgr0uqHEJLbrHyAeQAKVqxo='; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com; frame-src https://www.google.com/maps/embed; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'"
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-fBC9inqtEFiw6DS6vPZmodP593qc97oFQ2ErUni1Ufo='; style-src 'self' 'sha256-2xa11k2LRDu4JXFsEzan3YhW6LaR9OmNd5DI00kSY1s='; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com; frame-src https://www.google.com/maps/embed; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'"
       }
     },
     {
@@ -98,7 +98,7 @@
         "X-Frame-Options": "DENY",
         "Cross-Origin-Opener-Policy": "same-origin",
         "Permissions-Policy": "accelerometer=(), browsing-topics=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-N4DS/+8aH+heopgkTgA304qjRlBDMR7snYqousoLmIQ='; style-src 'self' 'sha256-1ySdn1ihYga80BbvBqRfjgr0uqHEJLbrHyAeQAKVqxo='; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com; frame-src https://www.google.com/maps/embed; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'"
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-fBC9inqtEFiw6DS6vPZmodP593qc97oFQ2ErUni1Ufo='; style-src 'self' 'sha256-2xa11k2LRDu4JXFsEzan3YhW6LaR9OmNd5DI00kSY1s='; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com; frame-src https://www.google.com/maps/embed; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'"
       },
       "continue": true
     },

@@ -1,5 +1,5 @@
 ---
-import { navegacion, unidades, type AlcancePagina } from "../config/site";
+import { navegacion, rotuloLlamada, unidades, type AlcancePagina } from "../config/site";
 
 interface Props {
   path: string;
@@ -18,7 +18,13 @@ const general = unidades.residencial;
 }
 {
   showCall && (
-    <a class="nav-call" href={general.llamada.href} data-track="llamada" data-unidad="residencial">
+    <a
+      class="nav-call"
+      href={general.llamada.href}
+      data-track="llamada"
+      data-unidad="general"
+      aria-label={rotuloLlamada(general.llamada.display)}
+    >
       Llame al <span class="num">{general.llamada.display}</span>
     </a>
   )

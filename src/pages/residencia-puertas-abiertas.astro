@@ -1,4 +1,5 @@
 ---
+// AP-2026-12-10-05 y AP-2026-12-10-07: la cita informativa de la Estancia Residencial también es gratuita.
 import Base from "../layouts/Base.astro";
 import CtaBand from "../components/CtaBand.astro";
 import CtaRow from "../components/CtaRow.astro";
@@ -28,7 +29,7 @@ import { alcanceDeRuta, copiaPublica } from "../config/site";
         <a href="/consulta-externa">consulta de psiquiatría y psicología</a>. Para pedir orientación, use la
         <a href="/contacto">página de contacto de la clínica</a>.
       </p>
-      <p class="fine">Gratuita, virtual o presencial. El ingreso siempre pasa por una valoración.</p>
+      <p class="fine">La cita informativa no tiene costo y puede ser virtual o presencial. El ingreso siempre pasa por una valoración.</p>
     </header>
 
     <section class="wrap block">
@@ -52,7 +53,9 @@ import { alcanceDeRuta, copiaPublica } from "../config/site";
         </ul>
       </article>
     </section>
-    <p class="wrap">{residencia.ingresoNota}</p>
+    <div class="wrap sigue-rejilla">
+      <p>{residencia.ingresoNota}</p>
+    </div>
 
     <section class="wrap block">
       <h2>{residencia.paraQuien.titulo}</h2>

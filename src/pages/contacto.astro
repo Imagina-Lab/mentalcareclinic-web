@@ -45,7 +45,7 @@ const mensajes: Record<Unidad, string> = {
             return (
               <section class="panel panel-accent">
                 <h3>{canal.nombre}</h3>
-                <CtaRow unidad={id} message={mensajes[id]} principal={id === "consulta"} />
+                <CtaRow unidad={id} message={mensajes[id]} principal={id === "consulta"} mostrarUnidad={false} />
                 <p>{canal.para}</p>
                 <p>
                   <Icon name="pin" />

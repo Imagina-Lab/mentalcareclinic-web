@@ -158,6 +158,6 @@ export const home = {
   cierre: {
     titulo: "Si busca el paso entre el hospital y la casa",
     texto:
-      "La cita informativa es gratuita. Puede escribir hoy por WhatsApp o llamar. Le decimos con claridad si la residencia de puertas abiertas es una opción, o si conviene otro servicio.",
+      "La cita informativa es gratuita. Puede escribirnos por WhatsApp o llamar. Le decimos con claridad si la residencia de puertas abiertas es una opción, o si conviene otro servicio.",
   },
 } as const;

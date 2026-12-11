@@ -9,7 +9,20 @@ const NUMERO = {
 const TEL = {
   consulta: "tel:+529613692795",
   residencial: "tel:+529611003707",
+  general: "tel:+529611003707",
 };
+
+function numeroDeUnidad(unidad) {
+  if (unidad === "consulta") return NUMERO.consulta;
+  if (unidad === "residencial" || unidad === "general") return NUMERO.residencial;
+  return "";
+}
+
+function telDeUnidad(unidad) {
+  if (unidad === "consulta") return TEL.consulta;
+  if (unidad === "residencial" || unidad === "general") return TEL.residencial;
+  return "";
+}
 const NOMBRE = {
   consulta: "MentalCareClinic - Consulta Externa",
   residencial: "MentalCareClinic - Estancia Residencial",
@@ -46,12 +59,13 @@ const PROHIBIDO = [
 
 /**
  * Domicilio de Calzada al Sumidero (C.P. 29010) y la razón social del aviso.
- * Solo pueden salir en el cuerpo de /aviso-de-privacidad, la ruta del borrador
+ * Solo pueden salir en el cuerpo de /avisodeprivacidad, la ruta del borrador
  * en src/borradores/aviso-de-privacidad.astro. Esa página no está en src/pages
  * y hoy no entra en dist. Siguen prohibidos en el pie, en /contacto, en
  * /privacidad y en cualquier otra salida. 29037 e «interior 1» no se exceptúan.
  */
-export const RUTA_AVISO = "/aviso-de-privacidad";
+export const RUTA_AVISO = "/avisodeprivacidad";
+export const RUTAS_AVISO_NO_PUBLICADAS = ["/avisodeprivacidad", "/aviso-de-privacidad"];
 
 const SOLO_EN_AVISO = new Set([
   "29010",
@@ -181,9 +195,10 @@ export function revisarWhatsapp({ fuente = "", archivos = [] }) {
         if (attr(ancla, "data-track") !== "whatsapp") {
           fallas.push(`${ruta}: wa.me sin data-track="whatsapp" (${href})`);
         }
-        if (unidad !== "consulta" && unidad !== "residencial") {
+        const numeroEsperado = numeroDeUnidad(unidad);
+        if (!numeroEsperado) {
           fallas.push(`${ruta}: wa.me sin data-unidad de una unidad (${href})`);
-        } else if (numero !== NUMERO[unidad] || !href.startsWith(`https://wa.me/${NUMERO[unidad]}`)) {
+        } else if (numero !== numeroEsperado || !href.startsWith(`https://wa.me/${numeroEsperado}`)) {
           fallas.push(`${ruta}: data-unidad=${unidad} no coincide con ${href}`);
         }
         if (!href.startsWith("https://wa.me/52")) {
@@ -193,9 +208,10 @@ export function revisarWhatsapp({ fuente = "", archivos = [] }) {
       if (href.startsWith("tel:")) {
         llamadas.push(ancla);
         const unidad = attr(ancla, "data-unidad");
-        if (unidad !== "consulta" && unidad !== "residencial") {
+        const telEsperado = telDeUnidad(unidad);
+        if (!telEsperado) {
           fallas.push(`${ruta}: tel sin data-unidad de una unidad (${href})`);
-        } else if (href !== TEL[unidad]) {
+        } else if (href !== telEsperado) {
           fallas.push(`${ruta}: data-unidad=${unidad} no coincide con ${href}`);
         }
       }

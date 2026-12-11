@@ -1,6 +1,6 @@
 ---
 import NavLinks from "./NavLinks.astro";
-import { unidades, type AlcancePagina, type Unidad } from "../config/site";
+import { rotuloLlamada, unidades, type AlcancePagina, type Unidad } from "../config/site";
 
 interface Props {
   message: string;
@@ -29,8 +29,14 @@ const general = unidades.residencial;
     <nav class="nav nav-bar" aria-label="Secciones">
       <NavLinks path={path} alcance={alcance} />
     </nav>
-    <a class="header-call" href={general.llamada.href} data-track="llamada" data-unidad="residencial">
-      <span class="sr-only">Llame al </span><span class="num">{general.llamada.display}</span>
+    <a
+      class="header-call"
+      href={general.llamada.href}
+      data-track="llamada"
+      data-unidad="general"
+      aria-label={rotuloLlamada(general.llamada.display)}
+    >
+      <span class="num">{general.llamada.display}</span>
     </a>
     <details class="menu">
       <summary>

@@ -1,4 +1,4 @@
-import { pendientes, site } from "../config/site";
+import { pendientes } from "../config/site";
 
 /**
  * Borrador del aviso de privacidad integral.
@@ -22,7 +22,7 @@ export const privacidad = {
       titulo: "1. Identidad y domicilio del responsable",
       parrafos: [
         "El amor lo-cura todo, A.C., asociación civil sin fines de lucro que opera con los nombres comerciales “MentalCareClinic - Consulta Externa” y “MentalCareClinic - Estancia Residencial”, con domicilio en Calzada al Sumidero núm. 2224, col. El Valle, C.P. 29010, Tuxtla Gutiérrez, Chiapas, México, es responsable del tratamiento de sus datos personales. Le atendemos en Av. 15 Norte Oriente núm. 539, col. La Pimienta, C.P. 29034, Tuxtla Gutiérrez, Chiapas: Consulta Externa en el interior A y Estancia Residencial en los interiores 2, 3, 4 y 5.",
-        `Contacto de privacidad: ${pendientes.correoPrivacidad}. Teléfono: ${pendientes.telefonoPrivacidad}. Persona o área de datos personales: ${pendientes.responsableDatos}. El correo de la clínica es ${site.email}.`,
+        "Correo para solicitudes de derechos ARCO, revocación y limitación: info@mentalcareclinic.com.",
       ],
     },
     {
@@ -77,8 +77,8 @@ export const privacidad = {
     {
       titulo: "9. Derechos ARCO",
       parrafos: [
-        `Puede solicitar acceso, rectificación, cancelación u oposición en ${pendientes.correoPrivacidad} o en persona en el domicilio del responsable, en horario ${pendientes.horarioArco}. La solicitud lleva: nombre y un medio para recibir la respuesta; documento que acredite su identidad o la de su representante; descripción clara de los datos y del derecho que quiere ejercer; y cualquier dato que ayude a localizar la información.`,
-        "Para rectificar, indique el cambio y anexe el soporte. El plazo de respuesta es de un máximo de 20 días desde que se recibe la solicitud y, si procede, se hace efectiva dentro de los 15 días siguientes. El trámite es gratuito; solo podrían cobrarse gastos de envío o de copias.",
+        `Puede solicitar acceso, rectificación, cancelación u oposición en ${pendientes.correoPrivacidad} o en persona en el domicilio del responsable o en la recepción de Consulta Externa, Av. 15 Norte Oriente 539, interior A, col. La Pimienta, C.P. 29034, en horario ${pendientes.horarioArco}. La solicitud lleva: nombre y un medio para recibir la respuesta; documento que acredite su identidad o la de su representante; descripción clara de los datos y del derecho que quiere ejercer; y cualquier dato que ayude a localizar la información.`,
+        "Para rectificar, indique el cambio y anexe el soporte. El plazo de respuesta es de un máximo de 20 días hábiles desde que se recibe la solicitud y, si procede, se hace efectiva dentro de los 15 días hábiles siguientes. El trámite es gratuito; solo podrían cobrarse gastos de envío o de copias.",
         `La cancelación puede no proceder cuando la ley obliga a conservar el expediente clínico. ${pendientes.plazoExpediente}.`,
       ],
     },
@@ -105,7 +105,7 @@ export const privacidad = {
     {
       titulo: "13. Cambios a este aviso",
       parrafos: [
-        "Cualquier cambio se publica en www.mentalcareclinic.com/aviso-de-privacidad, con la fecha de actualización, y se informa en recepción y por correo a pacientes activos cuando corresponda.",
+        "Cualquier cambio se publica en www.mentalcareclinic.com/avisodeprivacidad, con la fecha de actualización, y se informa en recepción y por correo a pacientes activos cuando corresponda.",
       ],
     },
     {

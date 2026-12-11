@@ -1,6 +1,6 @@
 ---
 import Icon from "./Icon.astro";
-import { canalDe, unidades, whatsappHref, type Unidad } from "../config/site";
+import { canalDe, rotuloAgendar, rotuloLlamada, rotuloWhatsapp, unidades, whatsappHref, type Unidad } from "../config/site";
 
 interface Props {
   message: string;
@@ -8,8 +8,10 @@ interface Props {
   principal?: boolean;
   /** Solo en /consulta-externa: publica el 2795 con el rótulo de agendar. */
   agendarConsulta?: boolean;
+  /** En /contacto el h3 de la tarjeta ya nombra la unidad. */
+  mostrarUnidad?: boolean;
 }
-const { message, unidad, principal = true, agendarConsulta = false } = Astro.props;
+const { message, unidad, principal = true, agendarConsulta = false, mostrarUnidad = true } = Astro.props;
 const general = unidades.residencial;
 const consulta = unidades.consulta;
 const canal = canalDe(unidad);
@@ -26,38 +28,49 @@ const whatsappGeneral = `https://wa.me/${general.whatsapp.waNumero}?text=${encod
           data-unidad="consulta"
           target="_blank"
           rel="noopener noreferrer"
+          aria-label={rotuloAgendar(consulta.whatsapp.display)}
         >
           <Icon name="whatsapp" />
-          Agendar en Consulta Externa: <span class="num">{consulta.whatsapp.display}</span>
-          <span class="sr-only"> (se abre en otra pestaña)</span>
+          <span class="btn-text">
+            Agendar en Consulta Externa: <span class="num">{consulta.whatsapp.display}</span>
+          </span>
         </a>
-        <a class="btn btn-ghost" href={general.llamada.href} data-track="llamada" data-unidad="residencial">
+        <a
+          class="btn btn-ghost"
+          href={general.llamada.href}
+          data-track="llamada"
+          data-unidad="general"
+          aria-label={rotuloLlamada(general.llamada.display)}
+        >
           <Icon name="phone" />
-          Llame al <span class="num">{general.llamada.display}</span>
+          <span class="btn-text">Llame al <span class="num">{general.llamada.display}</span></span>
         </a>
       </div>
     ) : (
       <>
-        <p class="cta-unit">{canal.nombre}</p>
+        {mostrarUnidad && <p class="cta-unit">{canal.nombre}</p>}
         <div class="cta-row">
           <a
             class:list={["btn", principal ? "btn-primary" : "btn-secondary"]}
             href={whatsappGeneral}
             data-track="whatsapp"
-            data-unidad="residencial"
+            data-unidad="general"
             target="_blank"
             rel="noopener noreferrer"
+            aria-label={rotuloWhatsapp(general.whatsapp.display)}
           >
             <Icon name="whatsapp" />
-            WhatsApp
-            <span class="sr-only">
-              {" "}
-              de {general.nombre}: {general.whatsapp.display} (se abre en otra pestaña)
-            </span>
+            <span class="btn-text">WhatsApp</span>
           </a>
-          <a class="btn btn-ghost" href={general.llamada.href} data-track="llamada" data-unidad="residencial">
+          <a
+            class="btn btn-ghost"
+            href={general.llamada.href}
+            data-track="llamada"
+            data-unidad="general"
+            aria-label={rotuloLlamada(general.llamada.display)}
+          >
             <Icon name="phone" />
-            Llame al <span class="num">{general.llamada.display}</span>
+            <span class="btn-text">Llame al <span class="num">{general.llamada.display}</span></span>
           </a>
         </div>
       </>

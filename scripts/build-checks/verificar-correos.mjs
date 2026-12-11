@@ -1,14 +1,16 @@
-import { readdir, readFile } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { decodificar } from "../decodificar.mjs";
 
 const PERMITIDO = "info@mentalcareclinic.com";
 const CORREO = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi;
 const TEXTO = new Set([".astro", ".css", ".html", ".js", ".json", ".md", ".mjs", ".svg", ".ts", ".txt", ".xml"]);
 
 export function correosAjenos(texto) {
+  const plano = decodificar(texto).replace(/<wbr\s*\/?>/gi, "").replace(/<[^>]*>/g, "");
   const hallados = new Set();
-  for (const coincidencia of texto.matchAll(CORREO)) {
+  for (const coincidencia of plano.matchAll(CORREO)) {
     const correo = coincidencia[0].toLowerCase();
     if (correo !== PERMITIDO) hallados.add(correo);
   }
@@ -32,7 +34,8 @@ export async function fallasDeCorreos(raices) {
   for (const raiz of raices) {
     let archivos;
     try {
-      archivos = await recorrer(raiz);
+      const info = await stat(raiz);
+      archivos = info.isFile() ? [raiz] : await recorrer(raiz);
     } catch {
       continue;
     }
@@ -47,7 +50,7 @@ export async function fallasDeCorreos(raices) {
 }
 
 async function main() {
-  const raices = [path.resolve("src")];
+  const raices = [path.resolve("src"), path.resolve("README.md"), path.resolve(".env.example")];
   try {
     await readFile(path.resolve("dist/index.html"));
     raices.push(path.resolve("dist"));

@@ -1,11 +1,11 @@
 /** Textos de la historia. Hechos tomados del sitio anterior, en menos palabras. */
 
 export const historia = {
-  title: "Antes Clínica AT: historia en Tuxtla | MentalCareClinic",
+  title: "Nuestra historia en Tuxtla Gutiérrez | MentalCareClinic",
   description:
-    "Desde 2014 en Tuxtla Gutiérrez: de Clínica AT a MentalCareClinic. Conozca cómo nació y cómo trabaja hoy nuestro equipo interdisciplinario de salud mental.",
-  h1: "Nuestra historia: de Clínica AT a MentalCareClinic",
-  lead: "Desde 2014 en Tuxtla Gutiérrez: de Clínica AT a MentalCareClinic. Conozca cómo nació y cómo trabaja hoy nuestro equipo interdisciplinario de salud mental.",
+    "Desde 2014 en Tuxtla Gutiérrez: conozca cómo nació MentalCareClinic y cómo trabaja hoy nuestro equipo interdisciplinario de salud mental.",
+  h1: "Nuestra historia",
+  lead: "Desde 2014 en Tuxtla Gutiérrez: conozca cómo nació MentalCareClinic y cómo trabaja hoy nuestro equipo interdisciplinario de salud mental.",
   whatsappMessage:
     "Hola. Quiero información sobre los servicios de MentalCareClinic en Tuxtla Gutiérrez.",
   eyebrow: "Tuxtla Gutiérrez, Chiapas",

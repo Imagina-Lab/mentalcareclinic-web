@@ -1,5 +1,4 @@
 /** URL canónica. AP-2026-11-26-10 fija https://app.mentalcareclinic.com en CI y en .env.example. */
-export const URL_LOCAL = "http://127.0.0.1:43123";
 export const URL_INDEXABLE = "https://www.mentalcareclinic.com";
 /** Vistas previas y cualquier build sin PUBLIC_SITE_URL. No es la de www: sigue en noindex. */
 export const URL_CANONICA_FIJA = "https://mentalcareclinic.com";
