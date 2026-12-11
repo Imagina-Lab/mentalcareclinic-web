@@ -3,9 +3,9 @@
 export const estabilizacion = {
   title: "Estancia psiquiátrica breve en Tuxtla | MentalCareClinic",
   description:
-    "Estancia psiquiátrica breve en Tuxtla Gutiérrez para estabilizarse con psiquiatría, enfermería y familia, sin hospitalización. Hable hoy con un asesor.",
+    "Estancia residencial en Tuxtla Gutiérrez para un periodo de estabilización con psiquiatría, enfermería y familia, sin hospitalización. Conversemos.",
   h1: "Estancia psiquiátrica breve en Tuxtla Gutiérrez",
-  lead: "Estancia psiquiátrica breve en Tuxtla Gutiérrez para estabilizarse con psiquiatría, enfermería y familia, sin hospitalización. Hable hoy con un asesor.",
+  lead: "Estancia residencial en Tuxtla Gutiérrez para un periodo de estabilización con psiquiatría, enfermería y familia, sin hospitalización. Conversemos.",
   whatsappMessage:
     "Hola. Quiero información sobre la estancia de estabilización psiquiátrica (EREP) de MentalCareClinic.",
   eyebrow: "Estancia Residencial de Estabilización Psiquiátrica · EREP",
@@ -97,8 +97,8 @@ export const estabilizacion = {
   ajustes:
     "El plan puede cambiar según la evolución: la intensidad del acompañamiento, los horarios, una valoración complementaria, otro tratamiento posterior o, si el caso rebasa esta estancia, la referencia a otro nivel de atención.",
   egreso: [
-    "Mejoría clínica suficiente para salir.",
-    "Menor riesgo inmediato.",
+    "La persona y el equipo acuerdan que puede continuar su tratamiento fuera de la estancia.",
+    "Un plan para los momentos difíciles",
     "Más estabilidad conductual y emocional.",
     "Mejor adherencia al tratamiento.",
     "Una ruta clara de lo que sigue.",
