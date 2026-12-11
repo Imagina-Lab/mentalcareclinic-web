@@ -126,8 +126,10 @@ export async function servir(raiz, puerto) {
         }
         continue;
       }
-      if (!regla.src || !compilarSrc(regla.src).test(ruta) || !hostCoincide(regla.has, host)) continue;
-      const grupos = compilarSrc(regla.src).exec(ruta) ?? [];
+      if (!regla.src || !hostCoincide(regla.has, host)) continue;
+      const srcCompilado = compilarSrc(regla.src);
+      const grupos = srcCompilado.exec(ruta);
+      if (!grupos) continue;
       aplicarEncabezados(acumulados, regla.headers, grupos, search);
       if (regla.continue) continue;
       if (regla.dest) {

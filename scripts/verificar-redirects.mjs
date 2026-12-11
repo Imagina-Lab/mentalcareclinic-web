@@ -149,16 +149,18 @@ try {
       fallar(`${ruta}: se esperaba 404 y llegó ${respuesta.statusCode}`);
     }
     const location = encabezado(respuesta, "location");
-    if (!location) continue;
-    let destino;
-    try {
-      destino = new URL(location, origenLocal);
-    } catch {
-      destino = null;
-    }
-    if (!destino || destino.origin !== new URL(origenLocal).origin) {
-      fallar(`${ruta}: Location «${location}» sale del origen`);
-    }
+    if (location) fallar(`${ruta}: el 404 no debe traer Location (llegó «${location}»)`);
+  }
+
+  const otroOrigin = "https://preview.example";
+  if (ubicacionBien("https://evil.example/contacto", "/contacto", "", otroOrigin)) {
+    fallar("ubicacionBien aceptó un Location de otro origin");
+  }
+  if (ubicacionBien("//evil.com/x", "/x", "", otroOrigin)) {
+    fallar("ubicacionBien aceptó un Location //evil.com/x");
+  }
+  if (!ubicacionBien("https://preview.example/contacto?a=1", "/contacto", "?a=1", otroOrigin)) {
+    fallar("ubicacionBien rechazó un Location del mismo origin cuando el origin no es el local");
   }
 
   for (const host of ["x.vercel.app", "app.mentalcareclinic.com"]) {

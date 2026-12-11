@@ -50,6 +50,17 @@ function destinoBien(location, pathname, search, origen = `http://127.0.0.1:${pu
   return url.origin === base.origin && url.pathname === pathname && url.search === search;
 }
 
+const otroOrigin = "https://preview.example";
+if (destinoBien("https://evil.example/contacto", "/contacto", "", otroOrigin)) {
+  fallar("destinoBien aceptó un Location de otro origin");
+}
+if (destinoBien("//evil.com/x", "/x", "", otroOrigin)) {
+  fallar("destinoBien aceptó un Location //evil.com/x");
+}
+if (!destinoBien("https://preview.example/contacto?a=1", "/contacto", "?a=1", otroOrigin)) {
+  fallar("destinoBien rechazó un Location del mismo origin cuando el origin no es el local");
+}
+
 const claves = [
   "strict-transport-security",
   "content-security-policy",

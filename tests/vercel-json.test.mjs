@@ -61,7 +61,7 @@ test("los encabezados de seguridad y el noindex de vista previa están declarado
   assert.equal(new Set(csps).size, 1);
   const vistas = rutas.filter((regla) => regla.has?.some((item) => item.type === "host"));
   const hosts = vistas.map((regla) => regla.has[0].value);
-  assert.ok(hosts.includes("(.+\\.)?vercel\\.app"));
+  assert.ok(hosts.includes("^(.+\\.)?vercel\\.app$"));
   assert.ok(hosts.includes("app\\.mentalcareclinic\\.com"));
   for (const vista of vistas) {
     assert.equal(vista.headers["X-Robots-Tag"], "noindex");
