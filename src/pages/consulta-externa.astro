@@ -41,7 +41,12 @@ const imagenes: Record<string, ImageMetadata> = {
           consulta.areas.map((area) => (
             <article class="card">
               <div class="frame">
-                <Photo src={imagenes[area.imagen]} alt={area.alt} sizes="(min-width: 720px) 480px, 100vw" />
+                <Photo
+                  src={imagenes[area.imagen]}
+                  alt={area.alt}
+                  sizes="(min-width: 1080px) 340px, (min-width: 720px) 46vw, 100vw"
+                  widths={[700, 1100]}
+                />
               </div>
               <h3>{area.titulo}</h3>
               <p>{area.texto}</p>

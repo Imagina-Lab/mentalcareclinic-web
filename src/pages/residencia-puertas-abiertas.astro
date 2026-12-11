@@ -19,6 +19,7 @@ import { alcanceDeRuta, copiaPublica } from "../config/site";
       <p class="eyebrow">{residencia.eyebrow}</p>
       <h1>{residencia.h1}</h1>
       <p class="lead">{residencia.lead}</p>
+      <CtaRow unidad="residencial" message={residencia.whatsappMessage} />
       <p class="position">{residencia.definicion}</p>
       <p>{residencia.paraFamilias}</p>
       <p>
@@ -27,7 +28,6 @@ import { alcanceDeRuta, copiaPublica } from "../config/site";
         <a href="/consulta-externa">consulta de psiquiatría y psicología</a>. Para pedir orientación, use la
         <a href="/contacto">página de contacto de la clínica</a>.
       </p>
-      <CtaRow unidad="residencial" message={residencia.whatsappMessage} />
       <p class="fine">Gratuita, virtual o presencial. El ingreso siempre pasa por una valoración.</p>
     </header>
 

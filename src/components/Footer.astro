@@ -34,7 +34,7 @@ const year = 2026;
               <p>{canal.para}</p>
               <p class="footer-links">
                 <a href={canal.llamada.href} data-track="llamada" data-unidad={id}>
-                  Llame al {canal.llamada.display}
+                  Llame al <span class="num">{canal.llamada.display}</span>
                 </a>
                 <a
                   href={whatsappHref(id, mensajes[id])}
@@ -43,7 +43,7 @@ const year = 2026;
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  WhatsApp de {canal.nombre}: {canal.whatsapp.display}
+                  WhatsApp de {canal.nombre}: <span class="num">{canal.whatsapp.display}</span>
                   <span class="sr-only"> (se abre en otra pestaña)</span>
                 </a>
               </p>
@@ -106,8 +106,9 @@ const year = 2026;
           rel="noopener noreferrer"
         >
           <Icon name="whatsapp" />
-          WhatsApp de {canal.nombre}: {canal.whatsapp.display}
-          <span class="sr-only"> (se abre en otra pestaña)</span>
+          <span class="float-unit">{canal.nombre}</span>
+          WhatsApp
+          <span class="sr-only">: {canal.whatsapp.display} (se abre en otra pestaña)</span>
         </a>
       );
     })

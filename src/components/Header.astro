@@ -1,16 +1,14 @@
 ---
-import Icon from "./Icon.astro";
 import NavLinks from "./NavLinks.astro";
-import { canalDe, unidadesDe, whatsappHref, type AlcancePagina, type Unidad } from "../config/site";
+import type { AlcancePagina, Unidad } from "../config/site";
 
 interface Props {
   message: string;
   mensajes: Record<Unidad, string>;
   alcance: AlcancePagina;
 }
-const { mensajes, alcance } = Astro.props;
+const { alcance } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
-const canales = unidadesDe(alcance);
 ---
 <header class="site-header">
   <div class="wrap header-bar">
@@ -39,33 +37,5 @@ const canales = unidadesDe(alcance);
         <NavLinks path={path} alcance={alcance} showCall />
       </nav>
     </details>
-    <div class="header-actions">
-      {
-        canales.map((id) => {
-          const canal = canalDe(id);
-          return (
-            <div class="header-pair">
-              <a
-                class="btn btn-primary btn-small"
-                href={whatsappHref(id, mensajes[id])}
-                data-track="whatsapp"
-                data-unidad={id}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Icon name="whatsapp" />
-                WhatsApp
-                <span class="sr-only"> de {canal.nombre}: {canal.whatsapp.display}</span>
-                <span class="sr-only"> (se abre en otra pestaña)</span>
-              </a>
-              <a class="btn btn-ghost btn-small header-call" href={canal.llamada.href} data-track="llamada" data-unidad={id}>
-                <Icon name="phone" />
-                <span class="sr-only">Llame a {canal.nombre}: </span>{canal.llamada.display}
-              </a>
-            </div>
-          );
-        })
-      }
-    </div>
   </div>
 </header>

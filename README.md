@@ -92,11 +92,11 @@ El mapa de contacto no se incrusta hasta que usted pulsa «Mostrar mapa». Hay u
 
 ## Fachada en el móvil
 
-En la portada, `sizes` es `(min-width: 1080px) 462px, calc(100vw - 2rem)` y el `srcset` ofrece 400, 480 y 600. A 390 px de CSS, `100vw - 2rem` son unos 358 px. Con DPR 3 el navegador necesita unos 1074 px de dispositivo, así que elige el candidato más grande: el AVIF de 600, unos 41 KB. Es la elección correcta: un archivo más ancho pesaría más, y 480 se vería blando a ese DPR. En escritorio, a partir de 1080 px, el hueco es de 462 px y se sirve el de 480.
+En la portada, `sizes` es `(min-width: 1080px) 462px, calc(100vw - 2rem)` y el `srcset` ofrece 700 y 1100. El navegador usa el de 700 como 1x de los huecos chicos y el de 1100 como 2x.
 
-## Sesión grupal en el patio
+## Fotos que no se publican
 
-La foto está en `src/assets/images/patio-grupal.jpg` y el build la optimiza con el pipeline de imágenes de Astro. Se muestra en `/residencia-puertas-abiertas` y en `/estabilizacion`. Es la foto publicitaria original, de 600×600, con los rostros de los residentes ya difuminados. El texto alternativo lo dice. No hay otra versión en el repositorio.
+No se publica la foto grupal del patio ni el dibujo del taller. La galería de la residencia y de la estancia muestra la fachada, el consultorio y una habitación.
 
 ## Datos que todavía no se publican
 
@@ -109,7 +109,7 @@ Están en `pendientes` de `src/config/site.ts`. No salen en el HTML ni en el JSO
 | Aviso o permiso COFEPRIS | No hay bloque de licencia en el pie ni en contacto. |
 | Precio desde | El texto dice que el tabulador se acuerda en la valoración. No hay cifra. |
 | Nombre, fotografía y cédula del equipo | Se usa el texto neutro del equipo. No hay nombres ni cédulas. La historia sigue nombrando a Pedro Luis Maldonado Gordillo; la cédula y la institución quedan pendientes. |
-| Recorrido | Hay fotos de la casa, un consultorio, una habitación, el taller y la sesión del patio. Falta un recorrido. |
+| Recorrido | Hay fotos de la casa, un consultorio y una habitación. Falta un recorrido. |
 | TikTok | No se publica. |
 | Casa de medio camino | No se usa. La historia menciona Medio Camino como otro dispositivo, no como nombre de la ERPA. |
 | alternateName (Clínica AT, Clínica para el Cuidado Mental) | No va en el JSON-LD hasta que Pedro lo confirme. |

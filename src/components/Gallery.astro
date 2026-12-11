@@ -4,15 +4,8 @@ import { copiaPublica } from "../config/site";
 import fachada from "../assets/images/fachada.png";
 import consultorio from "../assets/images/consultorio.jpg";
 import habitacion from "../assets/images/habitacion.png";
-import patio from "../assets/images/patio-grupal.jpg";
-import taller from "../assets/images/taller.jpg";
 
 const fotos = [
-  {
-    src: patio,
-    alt: "Sesión grupal en el patio de MentalCareClinic, con los rostros de los residentes difuminados",
-    quality: 58,
-  },
   {
     src: fachada,
     alt: "Estancia Residencial de Puertas Abiertas (ERPA): casa de MentalCareClinic en Tuxtla Gutiérrez",
@@ -24,10 +17,6 @@ const fotos = [
   {
     src: habitacion,
     alt: "Habitación individual de la estancia residencial de MentalCareClinic",
-  },
-  {
-    src: taller,
-    alt: "Pintura hecha en el taller de arte de la estancia residencial",
   },
 ];
 ---
@@ -41,8 +30,8 @@ const fotos = [
           <Photo
             src={foto.src}
             alt={foto.alt}
-            sizes="(min-width: 800px) 480px, 100vw"
-            quality={"quality" in foto ? foto.quality : undefined}
+            sizes="(min-width: 1080px) 360px, (min-width: 720px) 46vw, 100vw"
+            widths={[700, 1100]}
           />
         </figure>
       ))

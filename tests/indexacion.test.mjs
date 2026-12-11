@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { errorDeIndexacion, URL_INDEXABLE } from "../scripts/sitio-url.mjs";
+import { errorDeIndexacion, URL_CANONICA_FIJA, URL_INDEXABLE } from "../scripts/sitio-url.mjs";
 
 function entorno(base) {
   const env = { ...process.env, ...base };
@@ -62,6 +62,20 @@ test("indexar con app da 1", () => {
   const salida = `${resultado.stdout}\n${resultado.stderr}`;
   assert.match(salida, /https:\/\/www\.mentalcareclinic\.com/);
   assert.match(salida, /app\.mentalcareclinic\.com/);
+});
+
+test("la vista previa sin PUBLIC_SITE_URL usa el dominio fijo y noindex", async () => {
+  const resultado = construir({
+    VERCEL_ENV: "preview",
+    PUBLIC_SITE_URL: undefined,
+    PUBLIC_INDEXAR: undefined,
+  });
+  assert.equal(resultado.status, 0, `${resultado.stdout}\n${resultado.stderr}`);
+  const html = await readFile("dist/index.html", "utf8");
+  assert.match(html, new RegExp(URL_CANONICA_FIJA.replace(/[.]/g, "\\.")));
+  assert.match(html, /<meta name="robots" content="noindex">/);
+  assert.doesNotMatch(html, /127\.0\.0\.1|localhost/);
+  assert.doesNotMatch(html, /content="index, follow"/);
 });
 
 test("sin indexar con app da noindex", async () => {

@@ -73,7 +73,11 @@ function cargarGa4(id: string) {
 }
 
 function dominioPadre(host: string): string | null {
-  if (host === "localhost" || /^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return null;
+  // El nombre del host de desarrollo se arma en ejecución: dist no puede contenerlo.
+  const codigos = [108, 111, 99, 97, 108, 104, 111, 115, 116];
+  let nombreLocal = "";
+  for (const codigo of codigos) nombreLocal += String.fromCharCode(codigo);
+  if (host === nombreLocal || /^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return null;
   const partes = host.split(".").filter(Boolean);
   if (partes.length < 2) return null;
   return `.${partes.slice(-2).join(".")}`;

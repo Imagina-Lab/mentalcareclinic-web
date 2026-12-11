@@ -25,15 +25,15 @@ import fachada from "../assets/images/fachada.png";
         <p class="position">{site.posicionamiento}</p>
         <p>{home.apoyo}</p>
         <CtaRow unidad="consulta" message={home.whatsappConsulta} />
-        <CtaRow unidad="residencial" message={home.whatsappMessage} />
+        <CtaRow unidad="residencial" message={home.whatsappMessage} principal={false} />
         <p class="fine">La cita informativa no tiene costo y puede ser virtual o presencial.</p>
       </div>
-      <div class="frame arch">
+      <div class="frame">
         <Photo
           src={fachada}
           alt="Estancia Residencial de Puertas Abiertas (ERPA): casa de MentalCareClinic en Tuxtla Gutiérrez"
           sizes="(min-width: 1080px) 462px, calc(100vw - 2rem)"
-          widths={[400, 480, 600]}
+          widths={[700, 1100]}
           priority
         />
       </div>

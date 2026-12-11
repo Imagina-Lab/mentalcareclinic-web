@@ -13,10 +13,11 @@ import { alcanceDeRuta } from "../config/site";
   whatsappMessage={historia.whatsappMessage}
 >
   <div class="page">
-    <header class="wrap prose">
+    <header class="wrap">
       <p class="eyebrow">{historia.eyebrow}</p>
       <h1>{historia.h1}</h1>
       <p class="lead">{historia.lead}</p>
+      <CtaRow unidad="residencial" message={historia.whatsappMessage} />
       <p>{historia.intro}</p>
     </header>
 
@@ -45,9 +46,9 @@ import { alcanceDeRuta } from "../config/site";
 
     <div class="wrap">
       <p>
-        <a class="btn btn-primary" href="/residencia-puertas-abiertas">Conozca la residencia de puertas abiertas</a>
+        <a class="btn btn-secondary" href="/residencia-puertas-abiertas">Conozca la residencia de puertas abiertas</a>
       </p>
-      <CtaRow unidad="consulta" message={historia.whatsappMessage} />
+      <CtaRow unidad="consulta" message={historia.whatsappMessage} principal={false} />
       <CtaBand
         title="Conocer la residencia"
         text="Si llegó hasta aquí buscando un lugar para un familiar, empiece por la residencia de puertas abiertas."

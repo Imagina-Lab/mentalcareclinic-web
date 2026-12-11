@@ -296,7 +296,9 @@ if (!indexar) {
 
 const altPatio =
   "Sesión grupal en el patio de MentalCareClinic, con los rostros de los residentes difuminados";
-if (!joined.includes(altPatio)) fail("Falta la foto de la sesión grupal con rostros difuminados");
+const altTaller = "Pintura hecha en el taller de arte de la estancia residencial";
+if (joined.includes(altPatio)) fail("La foto de la sesión grupal no debe publicarse");
+if (joined.includes(altTaller)) fail("El dibujo del taller no debe publicarse");
 if (joined.includes("no-publicar") || joined.includes("caras reconocibles")) {
   fail("Quedó texto que trata la foto grupal como no publicable");
 }
