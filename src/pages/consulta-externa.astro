@@ -1,20 +1,31 @@
 ---
 import Base from "../layouts/Base.astro";
+import Cartel from "../components/Cartel.astro";
 import CtaBand from "../components/CtaBand.astro";
 import CtaRow from "../components/CtaRow.astro";
-import Photo from "../components/Photo.astro";
 import { consulta } from "../content/consulta";
 import { alcanceDeRuta, copiaPublica } from "../config/site";
-import psiquiatria from "../assets/images/psiquiatria.png";
-import psicologia from "../assets/images/psicologia.png";
-import psicoterapia from "../assets/images/psicoterapia.png";
-import type { ImageMetadata } from "astro";
 
-const imagenes: Record<string, ImageMetadata> = {
-  psiquiatria,
-  psicologia,
-  psicoterapia,
-};
+const carteles = {
+  psiquiatria: {
+    base: "psiquiatria",
+    titulo: "Psiquiatría",
+    linea: "Le orientamos sobre cómo solicitar su consulta de psiquiatría.",
+    alt: "Ilustración de una ventana en arco con luz natural y plantas, en tonos azules",
+  },
+  psicologia: {
+    base: "psicologia",
+    titulo: "Psicología",
+    linea: "Le orientamos sobre cómo solicitar su consulta de psicología.",
+    alt: "Ilustración de dos sillones frente a frente con una mesa baja y una planta, en tonos azules",
+  },
+  psicoterapia: {
+    base: "psicoterapia",
+    titulo: "Psicoterapia psicoanalítica",
+    linea: "Le orientamos sobre cómo solicitar su consulta de psicoterapia psicoanalítica.",
+    alt: "Ilustración de dos globos de diálogo vacíos, uno junto al otro, en tonos azules",
+  },
+} as const;
 ---
 <Base
   title={consulta.title}
@@ -40,15 +51,15 @@ const imagenes: Record<string, ImageMetadata> = {
         {
           consulta.areas.map((area) => (
             <article class="card">
-              <div class="frame">
-                <Photo
-                  src={imagenes[area.imagen]}
-                  alt={area.alt}
-                  sizes="(min-width: 1080px) 340px, (min-width: 720px) 46vw, 100vw"
-                  widths={[700, 1100]}
-                />
-              </div>
-              <h3>{area.titulo}</h3>
+              <Cartel
+                base={carteles[area.imagen].base}
+                alt={carteles[area.imagen].alt}
+                sizes="(min-width: 1080px) 340px, (min-width: 720px) 46vw, 100vw"
+                titulo={carteles[area.imagen].titulo}
+                linea={carteles[area.imagen].linea}
+                tituloEtiqueta="h3"
+                borrador
+              />
               <p>{area.texto}</p>
             </article>
           ))

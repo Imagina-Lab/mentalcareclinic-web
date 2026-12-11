@@ -1,12 +1,10 @@
 ---
 import Base from "../layouts/Base.astro";
+import Cartel from "../components/Cartel.astro";
 import CtaBand from "../components/CtaBand.astro";
-import CtaRow from "../components/CtaRow.astro";
 import FaqList from "../components/FaqList.astro";
-import Photo from "../components/Photo.astro";
 import { home } from "../content/home";
-import { alcanceDeRuta, site } from "../config/site";
-import fachada from "../assets/images/fachada.png";
+import { alcanceDeRuta, site, unidades, whatsappHref } from "../config/site";
 ---
 <Base
   title={home.title}
@@ -24,18 +22,31 @@ import fachada from "../assets/images/fachada.png";
         <p class="lead">{home.lead}</p>
         <p class="position">{site.posicionamiento}</p>
         <p>{home.apoyo}</p>
-        <CtaRow unidad="residencial" message={home.whatsappMessage} />
+        <p>
+          <a
+            class="btn btn-primary"
+            href={whatsappHref("residencial", home.whatsappMessage)}
+            data-track="whatsapp"
+            data-unidad="general"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Conversemos a MentalCareClinic al ${unidades.residencial.whatsapp.display} (se abre en otra pestaña)`}
+          >
+            Conversemos
+          </a>
+        </p>
         <p class="fine">La cita informativa no tiene costo y puede ser virtual o presencial.</p>
       </div>
-      <div class="frame">
-        <Photo
-          src={fachada}
-          alt="Estancia Residencial de Puertas Abiertas (ERPA): casa de MentalCareClinic en Tuxtla Gutiérrez"
-          sizes="(min-width: 1080px) 462px, calc(100vw - 2rem)"
-          widths={[700, 1100]}
-          priority
-        />
-      </div>
+      <Cartel
+        base="erpa-inicio"
+        alt="Ilustración de una casa de dos niveles con la puerta abierta, rodeada de plantas, en tonos azules"
+        sizes="(min-width: 1080px) 462px, calc(100vw - 2rem)"
+        titulo="ERPA · Estancia Residencial de Puertas Abiertas"
+        linea="Ingreso voluntario. Equipo profesional. [VERIFICAR ANTES DE PUBLICAR]"
+        verificar="T5"
+        arco
+        priority
+      />
     </section>
 
     <section class="wrap block">
