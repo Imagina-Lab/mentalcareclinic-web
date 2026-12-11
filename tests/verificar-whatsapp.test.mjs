@@ -6,8 +6,8 @@ import { fileURLToPath } from "node:url";
 import { RUTA_AVISO, revisarWhatsapp } from "../scripts/build-checks/verificar-whatsapp.mjs";
 
 const DOMICILIOS =
-  "Av. 15 Norte Oriente 539, interior A, col. La Pimienta, CP 29037, Tuxtla Gutiérrez " +
-  "Av. 15 Norte Oriente 539, interiores 2, 3, 4 y 5, col. La Pimienta, CP 29037, Tuxtla Gutiérrez";
+  "Av. 15 Norte Oriente 539, interior A, col. La Pimienta, CP 29034, Tuxtla Gutiérrez " +
+  "Av. 15 Norte Oriente 539, interiores 2, 3, 4 y 5, col. La Pimienta, CP 29034, Tuxtla Gutiérrez";
 
 const FUENTE = `
   whatsapp: { display: "961 369 2795", waNumero: "529613692795" },
@@ -97,7 +97,7 @@ test("falla si el HTML trae 593, otro domicilio, la razón social o el número d
     false,
   );
 
-  for (const texto of ["29034", "29010", "interior 1", "Sumidero", "Calzada"]) {
+  for (const texto of ["29037", "29010", "interior 1", "Sumidero", "Calzada"]) {
     const fallas = revisarWhatsapp({
       fuente: FUENTE,
       archivos: [{ ruta: "/consulta-externa", cuerpo: consulta.cuerpo + texto }],
@@ -239,8 +239,8 @@ test("29010, Sumidero y Calzada solo pasan en el cuerpo de la ruta del aviso", (
   assert.ok(otroProhibido.some((falla) => falla.includes("593")));
 });
 
-test("29034 e interior 1 fallan también en el cuerpo del aviso", () => {
-  for (const texto of ["29034", "interior 1"]) {
+test("29037 e interior 1 fallan también en el cuerpo del aviso", () => {
+  for (const texto of ["29037", "interior 1"]) {
     for (const ruta of [RUTA_AVISO, "/privacidad", "/contacto", "/consulta-externa"]) {
       const enCuerpo = revisarWhatsapp({
         fuente: FUENTE,

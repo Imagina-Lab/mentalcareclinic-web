@@ -7,7 +7,7 @@ const EXPECTATIVAS =
   "Cada proceso es distinto. La EREP es un periodo breve de estabilización y reorganización para continuar el tratamiento; en la valoración inicial el equipo le explica qué puede esperar en su caso y revisan juntos el avance.";
 
 const PARRAFO_LEGAL =
-  "El amor lo-cura todo, A.C., asociación civil sin fines de lucro que opera con los nombres comerciales “MentalCareClinic - Consulta Externa” y “MentalCareClinic - Estancia Residencial”, con domicilio en Calzada al Sumidero núm. 2224, col. El Valle, C.P. 29010, Tuxtla Gutiérrez, Chiapas, México, es responsable del tratamiento de sus datos personales. Le atendemos en Av. 15 Norte Oriente núm. 539, col. La Pimienta, C.P. 29037, Tuxtla Gutiérrez, Chiapas: Consulta Externa en el interior A y Estancia Residencial en los interiores 2, 3, 4 y 5.";
+  "El amor lo-cura todo, A.C., asociación civil sin fines de lucro que opera con los nombres comerciales “MentalCareClinic - Consulta Externa” y “MentalCareClinic - Estancia Residencial”, con domicilio en Calzada al Sumidero núm. 2224, col. El Valle, C.P. 29010, Tuxtla Gutiérrez, Chiapas, México, es responsable del tratamiento de sus datos personales. Le atendemos en Av. 15 Norte Oriente núm. 539, col. La Pimienta, C.P. 29034, Tuxtla Gutiérrez, Chiapas: Consulta Externa en el interior A y Estancia Residencial en los interiores 2, 3, 4 y 5.";
 
 const FINALIDADES =
   "b) prestar atención de psiquiatría, psicología, psicoterapia, enfermería y acompañamiento;";
@@ -107,15 +107,15 @@ test("los textos de facturación y de residencia quedan fijos", () => {
   assert.equal(residencia.join("\n").includes("médico tratante"), false);
 });
 
-test("los domicilios públicos siguen en CP 29037 e interior A", () => {
+test("los domicilios públicos siguen en CP 29034 e interior A", () => {
   const fuente = readFileSync(new URL("../src/config/site.ts", import.meta.url), "utf8");
   assert.match(
     fuente,
-    /consulta: "Av\. 15 Norte Oriente 539, interior A, col\. La Pimienta, CP 29037, Tuxtla Gutiérrez"/,
+    /consulta: "Av\. 15 Norte Oriente 539, interior A, col\. La Pimienta, CP 29034, Tuxtla Gutiérrez"/,
   );
   assert.match(
     fuente,
-    /"Av\. 15 Norte Oriente 539, interiores 2, 3, 4 y 5, col\. La Pimienta, CP 29037, Tuxtla Gutiérrez"/,
+    /"Av\. 15 Norte Oriente 539, interiores 2, 3, 4 y 5, col\. La Pimienta, CP 29034, Tuxtla Gutiérrez"/,
   );
-  assert.match(fuente, /export const codigoPostal = "29037"/);
+  assert.match(fuente, /export const codigoPostal = "29034"/);
 });

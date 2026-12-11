@@ -21,8 +21,8 @@ export const privacidad = {
     {
       titulo: "1. Identidad y domicilio del responsable",
       parrafos: [
-        "El amor lo-cura todo, A.C., asociación civil sin fines de lucro que opera con los nombres comerciales “MentalCareClinic - Consulta Externa” y “MentalCareClinic - Estancia Residencial”, con domicilio en Calzada al Sumidero núm. 2224, col. El Valle, C.P. 29010, Tuxtla Gutiérrez, Chiapas, México, es responsable del tratamiento de sus datos personales. Le atendemos en Av. 15 Norte Oriente núm. 539, col. La Pimienta, C.P. 29037, Tuxtla Gutiérrez, Chiapas: Consulta Externa en el interior A y Estancia Residencial en los interiores 2, 3, 4 y 5.",
-        `Contacto de privacidad: ${pendientes.correoPrivacidad}. Teléfono: ${pendientes.telefonoPrivacidad}. Persona o área de datos personales: ${pendientes.responsableDatos}. El correo general de la clínica, distinto del de privacidad, es ${site.email}.`,
+        "El amor lo-cura todo, A.C., asociación civil sin fines de lucro que opera con los nombres comerciales “MentalCareClinic - Consulta Externa” y “MentalCareClinic - Estancia Residencial”, con domicilio en Calzada al Sumidero núm. 2224, col. El Valle, C.P. 29010, Tuxtla Gutiérrez, Chiapas, México, es responsable del tratamiento de sus datos personales. Le atendemos en Av. 15 Norte Oriente núm. 539, col. La Pimienta, C.P. 29034, Tuxtla Gutiérrez, Chiapas: Consulta Externa en el interior A y Estancia Residencial en los interiores 2, 3, 4 y 5.",
+        `Contacto de privacidad: ${pendientes.correoPrivacidad}. Teléfono: ${pendientes.telefonoPrivacidad}. Persona o área de datos personales: ${pendientes.responsableDatos}. El correo de la clínica es ${site.email}.`,
       ],
     },
     {

@@ -17,7 +17,7 @@ export const pendientes = {
   razonSocial: "[POR CONFIRMAR: razón social o nombre de la persona física titular]",
   rfc: "[POR CONFIRMAR: RFC]",
   domicilioFiscal: "[POR CONFIRMAR: domicilio fiscal]",
-  correoPrivacidad: "[POR CONFIRMAR: correo de privacidad]",
+  correoPrivacidad: "info@mentalcareclinic.com",
   telefonoPrivacidad: "[POR CONFIRMAR: teléfono de privacidad]",
   responsableDatos: "[POR CONFIRMAR: persona o área responsable de datos personales]",
   curp: "[POR CONFIRMAR: si se pide CURP]",
@@ -68,14 +68,14 @@ export const unidades = {
   },
 } as const satisfies Record<Unidad, CanalUnidad>;
 
-/** Domicilios literales. El CP 29037 sí se publica. */
+/** Domicilios literales. El CP 29034 sí se publica. El 29010 es solo el del aviso. */
 export const domicilios = {
-  consulta: "Av. 15 Norte Oriente 539, interior A, col. La Pimienta, CP 29037, Tuxtla Gutiérrez",
+  consulta: "Av. 15 Norte Oriente 539, interior A, col. La Pimienta, CP 29034, Tuxtla Gutiérrez",
   residencial:
-    "Av. 15 Norte Oriente 539, interiores 2, 3, 4 y 5, col. La Pimienta, CP 29037, Tuxtla Gutiérrez",
+    "Av. 15 Norte Oriente 539, interiores 2, 3, 4 y 5, col. La Pimienta, CP 29034, Tuxtla Gutiérrez",
 } as const;
 
-export const codigoPostal = "29037";
+export const codigoPostal = "29034";
 
 export const site = {
   nombre: "MentalCareClinic",

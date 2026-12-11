@@ -15,9 +15,9 @@ const NOMBRE = {
   residencial: "MentalCareClinic - Estancia Residencial",
 };
 const DOMICILIO = {
-  consulta: "Av. 15 Norte Oriente 539, interior A, col. La Pimienta, CP 29037, Tuxtla Gutiérrez",
+  consulta: "Av. 15 Norte Oriente 539, interior A, col. La Pimienta, CP 29034, Tuxtla Gutiérrez",
   residencial:
-    "Av. 15 Norte Oriente 539, interiores 2, 3, 4 y 5, col. La Pimienta, CP 29037, Tuxtla Gutiérrez",
+    "Av. 15 Norte Oriente 539, interiores 2, 3, 4 y 5, col. La Pimienta, CP 29034, Tuxtla Gutiérrez",
 };
 
 const RESIDENCIALES = new Set([
@@ -30,7 +30,7 @@ const AMBAS = new Set(["/", "/historia", "/contacto", "/para-profesionales", "/p
 
 const PROHIBIDO = [
   "593",
-  "29034",
+  "29037",
   "29010",
   "interior 1",
   "Sumidero",
@@ -49,7 +49,7 @@ const PROHIBIDO = [
  * Solo pueden salir en el cuerpo de /aviso-de-privacidad, la ruta del borrador
  * en src/borradores/aviso-de-privacidad.astro. Esa página no está en src/pages
  * y hoy no entra en dist. Siguen prohibidos en el pie, en /contacto, en
- * /privacidad y en cualquier otra salida. 29034 e «interior 1» no se exceptúan.
+ * /privacidad y en cualquier otra salida. 29037 e «interior 1» no se exceptúan.
  */
 export const RUTA_AVISO = "/aviso-de-privacidad";
 
