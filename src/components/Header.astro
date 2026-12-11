@@ -1,0 +1,52 @@
+---
+import NavLinks from "./NavLinks.astro";
+import { rotuloLlamada, unidades, type AlcancePagina, type Unidad } from "../config/site";
+
+interface Props {
+  message: string;
+  mensajes: Record<Unidad, string>;
+  alcance: AlcancePagina;
+}
+const { alcance } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const general = unidades.residencial;
+---
+<header class="site-header">
+  <div class="wrap header-bar">
+    <a class="logo" href="/">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="32" height="32">
+          <rect width="32" height="32" rx="8" fill="currentColor"></rect>
+          <path d="M8 26V14.2C8 10.3 11.2 7.2 16 7.2s8 3.1 8 7V26" fill="none" stroke="#F7F3EC" stroke-width="1.8"></path>
+          <path d="M13.2 26v-6.2a2.8 2.8 0 0 1 5.6 0V26" fill="none" stroke="#E4C48A" stroke-width="1.8"></path>
+        </svg>
+      </span>
+      <span class="logo-text">
+        <span class="logo-name">MentalCareClinic</span>
+        <span class="logo-place">Tuxtla Gutiérrez</span>
+      </span>
+    </a>
+    <nav class="nav nav-bar" aria-label="Secciones">
+      <NavLinks path={path} alcance={alcance} />
+    </nav>
+    <a
+      class="header-call"
+      href={general.llamada.href}
+      data-track="llamada"
+      data-unidad="general"
+      aria-label={rotuloLlamada(general.llamada.display)}
+    >
+      <span class="num">{general.llamada.display}</span>
+    </a>
+    <details class="menu">
+      <summary>
+        <span class="menu-bars" aria-hidden="true"></span>
+        Menú
+      </summary>
+      <nav class="nav nav-panel" aria-label="Secciones">
+        <NavLinks path={path} alcance={alcance} showCall />
+      </nav>
+    </details>
+  </div>
+  <script src="/menu-movil.js" defer></script>
+</header>

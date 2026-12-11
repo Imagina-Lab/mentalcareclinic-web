@@ -1,0 +1,44 @@
+/** Textos de consulta externa. */
+
+export const consulta = {
+  title: "Psiquiatra y psicólogo en Tuxtla Gutiérrez | MentalCareClinic",
+  description:
+    "Consulta de psiquiatría, psicología clínica y psicoterapia en Tuxtla Gutiérrez para adolescentes, adultos, parejas y familias. Agende su cita por WhatsApp.",
+  h1: "Psiquiatra y psicólogo en Tuxtla Gutiérrez",
+  lead: "Consulta de psiquiatría, psicología clínica y psicoterapia en Tuxtla Gutiérrez para adolescentes, adultos, parejas y familias. Agende su cita por WhatsApp.",
+  whatsappMessage:
+    "Hola. Quiero agendar una cita de consulta externa en MentalCareClinic, en Tuxtla Gutiérrez.",
+  eyebrow: "Consulta externa",
+  intro:
+    "Cuidar la salud mental también es darse un espacio para comprender lo que se está viviendo y recibir la atención adecuada. La consulta es individualizada, para adolescentes y adultos, y hay acompañamiento psicológico para parejas y familias.",
+  enfoque:
+    "El trabajo no se queda solo en el síntoma. Cada caso se comprende de forma integral y, cuando hace falta, se coordinan distintas especialidades.",
+  espacio:
+    "El espacio es profesional, confidencial y humano, para evaluación, tratamiento y seguimiento, con un plan de acuerdo con lo que cada persona necesita.",
+  areas: [
+    {
+      titulo: "Psiquiatría",
+      texto: "Valoración, seguimiento clínico y tratamiento farmacológico cuando está indicado.",
+      imagen: "psiquiatria",
+      alt: "Psiquiatría en MentalCareClinic Tuxtla Gutiérrez: cuidado experto para su bienestar mental",
+    },
+    {
+      titulo: "Psicología clínica",
+      texto: "Evaluación, acompañamiento psicológico y procesos psicoterapéuticos.",
+      imagen: "psicologia",
+      alt: "Psicología clínica en MentalCareClinic: evaluación, orientación y acompañamiento psicológico",
+    },
+    {
+      titulo: "Psicoterapia psicoanalítica",
+      texto: "Forma parte del equipo de consulta externa, como un espacio de escucha y acompañamiento clínico.",
+      imagen: "psicoterapia",
+      alt: "Psicoterapia psicoanalítica en MentalCareClinic: espacio de escucha y acompañamiento clínico",
+    },
+  ],
+  residencia:
+    "Si el cuidado en casa ya no alcanza y no hay una urgencia hospitalaria, la residencia de puertas abiertas puede ser el paso que hay que valorar. La cita informativa sirve para distinguirlo.",
+  cierre: {
+    titulo: "Agende la cita por WhatsApp o por teléfono",
+    texto: "La cita informativa es gratuita y puede ser virtual o presencial.",
+  },
+} as const;

@@ -1,0 +1,145 @@
+---
+import Icon from "./Icon.astro";
+import {
+  canalDe,
+  domicilios,
+  hayAnalitica,
+  site,
+  unidades,
+  unidadesDe,
+  rotuloAgendar,
+  rotuloLlamada,
+  rotuloWhatsapp,
+  rotuloWhatsappUnidad,
+  whatsappHref,
+  type AlcancePagina,
+  type Unidad,
+} from "../config/site";
+
+interface Props {
+  message: string;
+  mensajes: Record<Unidad, string>;
+  alcance: AlcancePagina;
+}
+const { mensajes, alcance } = Astro.props;
+const canales = unidadesDe(alcance);
+const general = unidades.residencial;
+const year = 2026;
+const whatsappGeneral = (mensaje: string) =>
+  `https://wa.me/${general.whatsapp.waNumero}?text=${encodeURIComponent(mensaje)}`;
+---
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-name">MentalCareClinic</p>
+      <p>Consulta externa y estancia residencial en {site.direccion.ciudad}, {site.direccion.estado}.</p>
+      {
+        canales.map((id) => {
+          const canal = canalDe(id);
+          return (
+            <div>
+              <p class="footer-label">{canal.nombre}</p>
+              <p>{canal.para}</p>
+              <p class="footer-links">
+                <a
+                  href={general.llamada.href}
+                  data-track="llamada"
+                  data-unidad="general"
+                  aria-label={rotuloLlamada(general.llamada.display)}
+                >
+                  Llame al <span class="num">{general.llamada.display}</span>
+                </a>
+                <a
+                  href={whatsappGeneral(mensajes[id])}
+                  data-track="whatsapp"
+                  data-unidad="general"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={rotuloWhatsapp(general.whatsapp.display)}
+                >
+                  WhatsApp
+                </a>
+              </p>
+            </div>
+          );
+        })
+      }
+      <p class="footer-links">
+        <a href={site.emailHref}>{site.email}</a>
+      </p>
+      {
+        alcance === "consulta" && (
+          <p class="footer-links">
+            <a
+              href={whatsappHref("consulta", mensajes.consulta)}
+              data-track="whatsapp"
+              data-unidad="consulta"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={rotuloAgendar(unidades.consulta.whatsapp.display)}
+            >
+              Agendar en Consulta Externa: <span class="num">{unidades.consulta.whatsapp.display}</span>
+            </a>
+          </p>
+        )
+      }
+    </div>
+    <div>
+      <p class="footer-label">Dónde estamos</p>
+      <p>Consulta Externa: {domicilios.consulta}</p>
+      <p>Estancia Residencial: {domicilios.residencial}</p>
+      <p>{site.direccion.ciudad}, {site.direccion.estado}, {site.direccion.pais}</p>
+    </div>
+    <div>
+      <p class="footer-label">Enlaces</p>
+      <ul class="footer-list">
+        <li><a href="/residencia-puertas-abiertas">Residencia de puertas abiertas</a></li>
+        <li><a href="/estabilizacion">Estancia psiquiátrica breve</a></li>
+        <li><a href="/consulta-externa">Consulta de psiquiatría y psicología</a></li>
+        <li><a href="/historia">Nuestra historia</a></li>
+        <li><a href="/contacto">Contacto para una cita informativa</a></li>
+      </ul>
+      <p class="footer-social">
+        {
+          site.redes.map((red) => (
+            <a href={red.href} target="_blank" rel="noopener noreferrer">
+              {red.nombre}
+              <span class="sr-only"> de MentalCareClinic (se abre en otra pestaña)</span>
+            </a>
+          ))
+        }
+      </p>
+      {
+        hayAnalitica() && (
+          <p>
+            <button type="button" class="text-button" id="cookie-prefs">Cambiar la decisión de cookies</button>
+          </p>
+        )
+      }
+    </div>
+  </div>
+  <div class="wrap footer-base">
+    <p>© {year} MentalCareClinic. {site.direccion.ciudad}, {site.direccion.estado}.</p>
+    <p>La información del sitio no sustituye una valoración clínica.</p>
+  </div>
+  {
+    canales.map((id) => {
+      const canal = canalDe(id);
+      return (
+        <a
+          class="float"
+          href={whatsappGeneral(mensajes[id])}
+          data-track="whatsapp"
+          data-unidad="general"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={rotuloWhatsappUnidad(canal.nombre, general.whatsapp.display)}
+        >
+          <Icon name="whatsapp" />
+          <span class="float-unit">{canal.nombre}</span>
+          WhatsApp
+        </a>
+      );
+    })
+  }
+</footer>

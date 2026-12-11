@@ -1,0 +1,114 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "routes": [
+    {
+      "src": "^/inicio/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/",
+        "Strict-Transport-Security": "max-age=63072000",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "X-Frame-Options": "DENY",
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Permissions-Policy": "accelerometer=(), browsing-topics=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-fBC9inqtEFiw6DS6vPZmodP593qc97oFQ2ErUni1Ufo='; style-src 'self' 'sha256-PJDaqXvRVok6GY+HwG++oRUOf/YX1mxndnP0GJt97FY='; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com; frame-src https://www.google.com/maps/embed; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'",
+        "X-Robots-Tag": "noindex"
+      }
+    },
+    {
+      "src": "^/erpa/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/residencia-puertas-abiertas",
+        "Strict-Transport-Security": "max-age=63072000",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "X-Frame-Options": "DENY",
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Permissions-Policy": "accelerometer=(), browsing-topics=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-fBC9inqtEFiw6DS6vPZmodP593qc97oFQ2ErUni1Ufo='; style-src 'self' 'sha256-PJDaqXvRVok6GY+HwG++oRUOf/YX1mxndnP0GJt97FY='; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com; frame-src https://www.google.com/maps/embed; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'",
+        "X-Robots-Tag": "noindex"
+      }
+    },
+    {
+      "src": "^/erep/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/estabilizacion",
+        "Strict-Transport-Security": "max-age=63072000",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "X-Frame-Options": "DENY",
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Permissions-Policy": "accelerometer=(), browsing-topics=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-fBC9inqtEFiw6DS6vPZmodP593qc97oFQ2ErUni1Ufo='; style-src 'self' 'sha256-PJDaqXvRVok6GY+HwG++oRUOf/YX1mxndnP0GJt97FY='; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com; frame-src https://www.google.com/maps/embed; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'",
+        "X-Robots-Tag": "noindex"
+      }
+    },
+    {
+      "src": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(.+\\.)?vercel\\.app$"
+        }
+      ],
+      "headers": {
+        "X-Robots-Tag": "noindex"
+      },
+      "continue": true
+    },
+    {
+      "src": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "app\\.mentalcareclinic\\.com"
+        }
+      ],
+      "headers": {
+        "X-Robots-Tag": "noindex"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/([^/\\\\%].*)/$",
+      "status": 308,
+      "headers": {
+        "Location": "/$1",
+        "Strict-Transport-Security": "max-age=63072000",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "X-Frame-Options": "DENY",
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Permissions-Policy": "accelerometer=(), browsing-topics=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-fBC9inqtEFiw6DS6vPZmodP593qc97oFQ2ErUni1Ufo='; style-src 'self' 'sha256-PJDaqXvRVok6GY+HwG++oRUOf/YX1mxndnP0GJt97FY='; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com; frame-src https://www.google.com/maps/embed; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'"
+      }
+    },
+    {
+      "src": "/(.*)",
+      "headers": {
+        "Strict-Transport-Security": "max-age=63072000",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "X-Frame-Options": "DENY",
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Permissions-Policy": "accelerometer=(), browsing-topics=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://www.googletagmanager.com 'sha256-fBC9inqtEFiw6DS6vPZmodP593qc97oFQ2ErUni1Ufo='; style-src 'self' 'sha256-PJDaqXvRVok6GY+HwG++oRUOf/YX1mxndnP0GJt97FY='; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com; frame-src https://www.google.com/maps/embed; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'"
+      },
+      "continue": true
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "status": 404,
+      "dest": "/404.html"
+    }
+  ]
+}

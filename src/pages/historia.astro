@@ -1,0 +1,59 @@
+---
+import Base from "../layouts/Base.astro";
+import CtaBand from "../components/CtaBand.astro";
+import CtaRow from "../components/CtaRow.astro";
+import { historia } from "../content/historia";
+import { alcanceDeRuta } from "../config/site";
+---
+<Base
+  title={historia.title}
+  description={historia.description}
+  path="/historia"
+  alcance={alcanceDeRuta("/historia")}
+  whatsappMessage={historia.whatsappMessage}
+>
+  <div class="page">
+    <header class="wrap">
+      <p class="eyebrow">{historia.eyebrow}</p>
+      <h1>{historia.h1}</h1>
+      <p class="lead">{historia.lead}</p>
+      <CtaRow unidad="residencial" message={historia.whatsappMessage} />
+      <p>{historia.intro}</p>
+    </header>
+
+    <section class="wrap block">
+      <h2>Más de una década en Tuxtla Gutiérrez</h2>
+      <ol class="timeline">
+        {
+          historia.hitos.map((hito) => (
+            <li>
+              <h3>{hito.cuando}</h3>
+              <p>{hito.texto}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="wrap block prose">
+      <h2>Límites que también son cuidado</h2>
+      <p>{historia.limites}</p>
+      <h2>{historia.persona.titulo}</h2>
+      <p>{historia.persona.texto}</p>
+      <blockquote>{historia.cierrePregunta}</blockquote>
+      <p>{historia.cierreTexto}</p>
+    </section>
+
+    <div class="wrap">
+      <p>
+        <a class="btn btn-secondary" href="/residencia-puertas-abiertas">Conozca la residencia de puertas abiertas</a>
+      </p>
+      <CtaBand
+        title="Conocer la residencia"
+        text="Si llegó hasta aquí buscando un lugar para un familiar, empiece por la residencia de puertas abiertas."
+        message={historia.whatsappMessage}
+        unidad="residencial"
+      />
+    </div>
+  </div>
+</Base>

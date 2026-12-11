@@ -1,0 +1,31 @@
+---
+import { navegacion, rotuloLlamada, unidades, type AlcancePagina } from "../config/site";
+
+interface Props {
+  path: string;
+  alcance: AlcancePagina;
+  showCall?: boolean;
+}
+const { path, showCall = false } = Astro.props;
+const general = unidades.residencial;
+---
+{
+  navegacion.map((item) => (
+    <a href={item.href} aria-current={item.href === path ? "page" : undefined}>
+      {item.label}
+    </a>
+  ))
+}
+{
+  showCall && (
+    <a
+      class="nav-call"
+      href={general.llamada.href}
+      data-track="llamada"
+      data-unidad="general"
+      aria-label={rotuloLlamada(general.llamada.display)}
+    >
+      Llame al <span class="num">{general.llamada.display}</span>
+    </a>
+  )
+}

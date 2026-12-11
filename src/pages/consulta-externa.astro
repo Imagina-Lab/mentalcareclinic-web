@@ -1,0 +1,72 @@
+---
+import Base from "../layouts/Base.astro";
+import CtaBand from "../components/CtaBand.astro";
+import CtaRow from "../components/CtaRow.astro";
+import Photo from "../components/Photo.astro";
+import { consulta } from "../content/consulta";
+import { alcanceDeRuta, copiaPublica } from "../config/site";
+import psiquiatria from "../assets/images/psiquiatria.png";
+import psicologia from "../assets/images/psicologia.png";
+import psicoterapia from "../assets/images/psicoterapia.png";
+import type { ImageMetadata } from "astro";
+
+const imagenes: Record<string, ImageMetadata> = {
+  psiquiatria,
+  psicologia,
+  psicoterapia,
+};
+---
+<Base
+  title={consulta.title}
+  description={consulta.description}
+  path="/consulta-externa"
+  alcance={alcanceDeRuta("/consulta-externa")}
+  whatsappMessage={consulta.whatsappMessage}
+>
+  <div class="page">
+    <header class="wrap">
+      <p class="eyebrow">{consulta.eyebrow}</p>
+      <h1>{consulta.h1}</h1>
+      <p class="lead">{consulta.lead}</p>
+      <p>{consulta.intro}</p>
+      <CtaRow unidad="consulta" message={consulta.whatsappMessage} agendarConsulta />
+    </header>
+
+    <section class="wrap block">
+      <h2>El equipo de consulta</h2>
+      <p>{consulta.enfoque}</p>
+      <p>{consulta.espacio}</p>
+      <div class="areas">
+        {
+          consulta.areas.map((area) => (
+            <article class="card">
+              <div class="frame">
+                <Photo
+                  src={imagenes[area.imagen]}
+                  alt={area.alt}
+                  sizes="(min-width: 1080px) 340px, (min-width: 720px) 46vw, 100vw"
+                  widths={[700, 1100]}
+                />
+              </div>
+              <h3>{area.titulo}</h3>
+              <p>{area.texto}</p>
+            </article>
+          ))
+        }
+      </div>
+      <p>{copiaPublica.equipo}</p>
+    </section>
+
+    <section class="wrap block panel panel-accent">
+      <h2>Si hace falta más que una cita</h2>
+      <p>{consulta.residencia}</p>
+      <p>
+        <a href="/residencia-puertas-abiertas">Conozca la residencia de puertas abiertas</a>
+      </p>
+    </section>
+
+    <div class="wrap">
+      <CtaBand title={consulta.cierre.titulo} text={consulta.cierre.texto} message={consulta.whatsappMessage} unidad="consulta" />
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,17 @@
+---
+import CtaRow from "./CtaRow.astro";
+import type { Unidad } from "../config/site";
+
+interface Props {
+  title: string;
+  text: string;
+  message: string;
+  unidad: Unidad;
+}
+const { title, text, message, unidad } = Astro.props;
+---
+<aside class="cta-band">
+  <h2>{title}</h2>
+  <p>{text}</p>
+  <CtaRow message={message} unidad={unidad} />
+</aside>

@@ -1,0 +1,94 @@
+---
+import Base from "../layouts/Base.astro";
+import CtaRow from "../components/CtaRow.astro";
+import Icon from "../components/Icon.astro";
+import { contacto } from "../content/contacto";
+import {
+  alcanceDeRuta,
+  canalDe,
+  domicilios,
+  mapaExternoHref,
+  mapaPin,
+  site,
+  unidadesDe,
+  type Unidad,
+} from "../config/site";
+
+const alcance = alcanceDeRuta("/contacto");
+const mensajes: Record<Unidad, string> = {
+  consulta: contacto.whatsappConsulta,
+  residencial: contacto.whatsappMessage,
+};
+---
+<Base
+  title={contacto.title}
+  description={contacto.description}
+  path="/contacto"
+  alcance={alcance}
+  whatsappMessage={contacto.whatsappMessage}
+  whatsappMensajes={mensajes}
+>
+  <div class="page">
+    <header class="wrap">
+      <p class="eyebrow">{contacto.eyebrow}</p>
+      <h1>{contacto.h1}</h1>
+      <p class="lead">{contacto.lead}</p>
+      <p>{contacto.intro}</p>
+    </header>
+
+    <section class="wrap block">
+      <h2>Escribir o llamar</h2>
+      <div class="two">
+        {
+          unidadesDe(alcance).map((id) => {
+            const canal = canalDe(id);
+            return (
+              <section class="panel panel-accent">
+                <h3>{canal.nombre}</h3>
+                <CtaRow unidad={id} message={mensajes[id]} principal={id === "consulta"} mostrarUnidad={false} />
+                <p>{canal.para}</p>
+                <p>
+                  <Icon name="pin" />
+                  {domicilios[id]}
+                </p>
+              </section>
+            );
+          })
+        }
+      </div>
+      <p>
+        <a href={site.emailHref}>{site.email}</a>
+      </p>
+      <p>{contacto.cierre}</p>
+    </section>
+
+    {
+      unidadesDe(alcance).map((id) => {
+        const canal = canalDe(id);
+        return (
+          <section
+            class="wrap block map-panel"
+            data-map
+            data-map-query={domicilios[id]}
+            data-map-src={mapaPin.src}
+            data-map-title={`Mapa de ${canal.nombre} en Tuxtla Gutiérrez`}
+          >
+            <h2>Mapa de {canal.nombre}</h2>
+            <p>{domicilios[id]}</p>
+            <p>{contacto.mapaNota}</p>
+            <div class="cta-row">
+              <button type="button" class="btn btn-ghost" data-load-map aria-label={`Mostrar mapa de ${canal.nombre}`}>
+                Mostrar mapa
+              </button>
+              <a class="btn btn-ghost" href={mapaExternoHref(domicilios[id])} target="_blank" rel="noopener noreferrer">
+                Abrir en Google Maps
+                <span class="sr-only"> el mapa de {canal.nombre} (se abre en otra pestaña)</span>
+              </a>
+            </div>
+            <div data-map-slot hidden></div>
+          </section>
+        );
+      })
+    }
+  </div>
+</Base>

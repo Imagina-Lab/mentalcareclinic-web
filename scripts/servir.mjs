@@ -1,0 +1,175 @@
+import { createReadStream } from "node:fs";
+import { access, readFile, stat } from "node:fs/promises";
+import http from "node:http";
+import path from "node:path";
+
+const tipos = new Map([
+  [".html", "text/html; charset=utf-8"],
+  [".css", "text/css; charset=utf-8"],
+  [".js", "text/javascript; charset=utf-8"],
+  [".mjs", "text/javascript; charset=utf-8"],
+  [".svg", "image/svg+xml"],
+  [".png", "image/png"],
+  [".jpg", "image/jpeg"],
+  [".jpeg", "image/jpeg"],
+  [".webp", "image/webp"],
+  [".avif", "image/avif"],
+  [".xml", "application/xml"],
+  [".txt", "text/plain; charset=utf-8"],
+  [".ico", "image/x-icon"],
+]);
+
+async function existe(archivo) {
+  try {
+    const info = await stat(archivo);
+    return info.isFile();
+  } catch {
+    return false;
+  }
+}
+
+function hostDe(valor) {
+  return String(valor ?? "").split(":")[0];
+}
+
+function condicionCumple(condicion, host) {
+  if (condicion.type !== "host") return false;
+  return new RegExp(`^(?:${condicion.value})$`).test(host);
+}
+
+function hostCoincide(has, host) {
+  if (!has?.length) return true;
+  return has.every((condicion) => condicionCumple(condicion, hostDe(host)));
+}
+
+/** Con solo `routes`, Vercel compara `src` sin distinguir mayúsculas. */
+function compilarSrc(src) {
+  return new RegExp(String(src), "i");
+}
+
+function locationDe(plantilla, grupos, search) {
+  const conGrupos = plantilla.replace(/\$(\d+)/g, (_, indice) => grupos[Number(indice)] ?? "");
+  const location = conGrupos.includes("?") || !search ? conGrupos : `${conGrupos}${search}`;
+  if (location.startsWith("//") || location.startsWith("/\\")) return "";
+  return location;
+}
+
+function aplicarEncabezados(destino, encabezados, grupos, search) {
+  for (const [clave, valor] of Object.entries(encabezados ?? {})) {
+    destino[clave] = clave === "Location" ? locationDe(valor, grupos, search) : valor;
+  }
+}
+
+async function archivoEstatico(raiz, ruta) {
+  const candidatos = [];
+  if (ruta.endsWith("/")) candidatos.push(path.join(raiz, ruta, "index.html"));
+  else {
+    candidatos.push(path.join(raiz, ruta));
+    candidatos.push(path.join(raiz, ruta, "index.html"));
+  }
+  for (const candidato of candidatos) {
+    const relativo = path.relative(raiz, candidato);
+    if (relativo.startsWith("..") || path.isAbsolute(relativo)) continue;
+    if (await existe(candidato)) return candidato;
+  }
+  return null;
+}
+
+function archivoDestino(raiz, dest) {
+  const limpio = String(dest).replace(/^\//, "");
+  const archivo = path.resolve(raiz, limpio);
+  const relativo = path.relative(raiz, archivo);
+  if (relativo.startsWith("..") || path.isAbsolute(relativo)) return null;
+  return archivo;
+}
+
+export async function servir(raiz, puerto) {
+  const config = JSON.parse(await readFile(path.resolve("vercel.json"), "utf8"));
+  const server = http.createServer(async (req, res) => {
+    const host = req.headers.host ?? `127.0.0.1:${puerto}`;
+    // La ruta se toma del request, sin que `new URL` convierta `//host/`
+    // en otro origen antes de aplicar `routes`.
+    const crudo = req.url ?? "/";
+    const corte = crudo.indexOf("?");
+    const pathCrudo = corte === -1 ? crudo : crudo.slice(0, corte);
+    const search = corte === -1 ? "" : crudo.slice(corte);
+    const ruta = pathCrudo;
+    if (ruta.includes("\0") || ruta.includes("..")) {
+      res.writeHead(400);
+      res.end();
+      return;
+    }
+
+    const acumulados = {};
+    const responderArchivo = (estado, archivo) => {
+      const cabecerasArchivo = {
+        "content-type": tipos.get(path.extname(archivo)) ?? "application/octet-stream",
+        ...acumulados,
+      };
+      res.writeHead(estado, cabecerasArchivo);
+      if (req.method === "HEAD") {
+        res.end();
+        return;
+      }
+      createReadStream(archivo).pipe(res);
+    };
+
+    // Solo `routes`, en orden. Una regla con status termina.
+    // Si Location no trae "?", se le concatena el query: es lo que hay que
+    // confirmar en la vista previa. La documentación de routes no lo garantiza.
+    for (const regla of config.routes ?? []) {
+      if (regla.handle === "filesystem") {
+        const archivo = await archivoEstatico(raiz, ruta);
+        if (archivo) {
+          responderArchivo(200, archivo);
+          return;
+        }
+        continue;
+      }
+      if (!regla.src || !hostCoincide(regla.has, host)) continue;
+      const srcCompilado = compilarSrc(regla.src);
+      const grupos = srcCompilado.exec(ruta);
+      if (!grupos) continue;
+      aplicarEncabezados(acumulados, regla.headers, grupos, search);
+      if (regla.continue) continue;
+      if (regla.dest) {
+        const archivo = archivoDestino(raiz, regla.dest);
+        if (!archivo || !(await existe(archivo))) {
+          res.writeHead(regla.status ?? 404, acumulados);
+          res.end();
+          return;
+        }
+        responderArchivo(regla.status ?? 200, archivo);
+        return;
+      }
+      if (regla.status) {
+        if (acumulados.Location === "") {
+          delete acumulados.Location;
+          res.writeHead(404, acumulados);
+          res.end();
+          return;
+        }
+        res.writeHead(regla.status, acumulados);
+        res.end();
+        return;
+      }
+    }
+
+    res.writeHead(404, acumulados);
+    res.end();
+  });
+  await new Promise((resolve) => server.listen(puerto, "127.0.0.1", resolve));
+  return server;
+}
+
+export async function chromeEjecutable() {
+  for (const candidato of ["/usr/local/bin/google-chrome", "/usr/bin/google-chrome"]) {
+    try {
+      await access(candidato);
+      return candidato;
+    } catch {
+      /* sigue */
+    }
+  }
+  throw new Error("No está Google Chrome");
+}
