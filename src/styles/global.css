@@ -243,6 +243,16 @@ a:hover {
   display: none;
 }
 
+.nav.nav-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  background: #f7f3ec;
+  padding: 16px;
+}
+
 .nav {
   display: flex;
   flex-direction: column;
@@ -902,6 +912,18 @@ main :is(p, li, blockquote) {
 }
 
 @media (max-width: 1079px) {
+  .header-bar {
+    align-items: flex-start;
+  }
+
+  .header-bar > .logo {
+    align-self: center;
+  }
+
+  .menu {
+    margin-top: 0.5rem;
+  }
+
   .page > header p,
   .hero p {
     margin-bottom: 0.55rem;
