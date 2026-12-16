@@ -3,9 +3,9 @@
 export const home = {
   title: "Clínica de salud mental en Tuxtla Gutiérrez | MentalCareClinic",
   description:
-    "Psiquiatría, psicología y estancia residencial en Tuxtla Gutiérrez, Chiapas. Atención humana e interdisciplinaria. Agende su cita informativa gratuita.",
+    "Psiquiatría, psicología y estancia residencial en Tuxtla Gutiérrez, Chiapas. Atención humana e interdisciplinaria. Agende su cita de información sin costo.",
   h1: "Clínica de salud mental en Tuxtla Gutiérrez",
-  lead: "Psiquiatría, psicología y estancia residencial en Tuxtla Gutiérrez, Chiapas. Atención humana e interdisciplinaria. Agende su cita informativa gratuita.",
+  lead: "Psiquiatría, psicología y estancia residencial en Tuxtla Gutiérrez, Chiapas. Atención humana e interdisciplinaria. Agende su cita de información sin costo.",
   whatsappMessage:
     "Hola. Quiero información sobre la residencia de puertas abiertas de MentalCareClinic en Tuxtla Gutiérrez.",
   whatsappConsulta:
@@ -89,7 +89,7 @@ export const home = {
       },
       {
         titulo: "Cita informativa",
-        texto: "Es gratuita y puede ser virtual o presencial.",
+        texto: "Es una cita de información sin costo y puede ser virtual o presencial.",
       },
       {
         titulo: "Valoración",

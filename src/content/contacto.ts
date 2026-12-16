@@ -1,4 +1,4 @@
-/** Textos de la página de contacto. AP-2026-12-10-05 y AP-2026-12-10-07: la cita informativa es gratuita. */
+/** Textos de la página de contacto. AP-2026-12-10-05 y AP-2026-12-10-07: la cita de información es sin costo. */
 
 export const contacto = {
   title: "Contacto en Tuxtla Gutiérrez | MentalCareClinic",
@@ -10,7 +10,7 @@ export const contacto = {
     "Hola. Quiero información sobre la estancia residencial de MentalCareClinic en Tuxtla Gutiérrez.",
   whatsappConsulta:
     "Hola. Quiero agendar una cita de consulta externa en MentalCareClinic, en Tuxtla Gutiérrez.",
-  eyebrow: "Cita informativa gratuita",
+  eyebrow: "Cita de información sin costo",
   intro:
     "La primera conversación puede ser por WhatsApp, por teléfono o en una cita virtual o presencial. No hace falta enviar información clínica detallada por estos medios: eso se ve en la valoración.",
   mapaNota:
