@@ -3,9 +3,9 @@
 export const residencia = {
   title: "Residencia de salud mental en Tuxtla | MentalCareClinic",
   description:
-    "Residencia abierta y voluntaria en Tuxtla Gutiérrez: rutina, tratamiento y acompañamiento sin encierro ni hospital. Solicite su cita informativa gratuita.",
+    "Residencia abierta y voluntaria en Tuxtla Gutiérrez: rutina, tratamiento y acompañamiento sin encierro ni hospital. Solicite su cita de información sin costo.",
   h1: "Residencia de salud mental en Tuxtla Gutiérrez",
-  lead: "Residencia abierta y voluntaria en Tuxtla Gutiérrez: rutina, tratamiento y acompañamiento sin encierro ni hospital. Solicite su cita informativa gratuita.",
+  lead: "Residencia abierta y voluntaria en Tuxtla Gutiérrez: rutina, tratamiento y acompañamiento sin encierro ni hospital. Solicite su cita de información sin costo.",
   whatsappMessage:
     "Hola. Quiero una cita informativa sobre la Estancia Residencial de Puertas Abiertas de MentalCareClinic.",
   eyebrow: "Estancia Residencial de Puertas Abiertas · ERPA",
