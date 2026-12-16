@@ -160,31 +160,17 @@ a:hover {
 .logo {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
   color: var(--ink);
   text-decoration: none;
   margin-right: auto;
+  min-width: 0;
 }
 
-.logo-mark {
-  color: var(--forest);
-  display: flex;
-}
-
-.logo-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.1;
-}
-
-.logo-name {
-  font-family: var(--serif);
-  font-size: 1.15rem;
-}
-
-.logo-place {
-  color: var(--muted);
-  font-size: 0.85rem;
+.logo-img {
+  display: block;
+  width: auto;
+  height: 2.9rem;
+  max-width: 100%;
 }
 
 .menu > summary {
@@ -442,6 +428,23 @@ a:hover {
   display: block;
   width: 100%;
   height: auto;
+}
+
+.gallery-foto--patio {
+  max-width: 585px;
+}
+
+.gallery-foto--consultorio {
+  max-width: 440px;
+}
+
+.gallery-foto--dormitorio {
+  max-width: 800px;
+}
+
+.gallery figcaption {
+  margin-top: 0.45rem;
+  font-size: 0.95rem;
 }
 
 .cartel {

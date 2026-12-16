@@ -31,7 +31,15 @@ const whatsappGeneral = (mensaje: string) =>
 <footer class="site-footer">
   <div class="wrap footer-grid">
     <div>
-      <p class="footer-name">MentalCareClinic</p>
+      <p class="footer-name">
+        <img
+          class="logo-img"
+          src="/logo/mcc-logo-horizontal-oscuro.svg"
+          alt="MentalCareClinic"
+          width="161"
+          height="46"
+        />
+      </p>
       <p>Consulta externa y estancia residencial en {site.direccion.ciudad}, {site.direccion.estado}.</p>
       {
         canales.map((id) => {
