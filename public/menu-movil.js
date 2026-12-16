@@ -23,8 +23,7 @@
   menu.addEventListener("focusout", function (event) {
     if (!menu.open) return;
     var siguiente = event.relatedTarget;
-    if (siguiente && menu.contains(siguiente)) return;
-    if (!siguiente && menu.contains(document.activeElement)) return;
+    if (!siguiente || menu.contains(siguiente)) return;
     menu.open = false;
   });
 
