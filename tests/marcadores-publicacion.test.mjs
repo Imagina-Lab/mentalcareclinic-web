@@ -62,6 +62,31 @@ test("un texto sin marcadores no produce hallazgos", () => {
   assert.deepEqual(hallazgosEnTexto("<p>La cita de información es sin costo.</p>"), []);
 });
 
+const PATRONES = [
+  ["BORRADOR", "[BORRADOR: titularidad]"],
+  ["VERIFICAR", "[VERIFICAR antes de publicar]"],
+  ["POR CONFIRMAR", "[POR CONFIRMAR: número]"],
+  ["REVISAR", "[REVISAR con abogado]"],
+  ["PENDIENTE", "[PENDIENTE de dato]"],
+  ["TODO-PUBLICAR", "Nota TODO-PUBLICAR el horario"],
+];
+
+for (const [nombre, marca] of PATRONES) {
+  test(`el patrón ${nombre} detiene producción`, async () => {
+    const hallazgos = hallazgosEnTexto(`<p>${marca}</p>`);
+    assert.equal(hallazgos.length, 1, JSON.stringify(hallazgos));
+    assert.match(hallazgos[0].muestra, new RegExp(nombre.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"));
+    const resultado = await correrGuarda(marca, "production");
+    const salida = `${resultado.stdout}\n${resultado.stderr}`;
+    assert.notEqual(resultado.status, 0, salida);
+    assert.match(salida, /Marcadores de publicación/);
+  });
+}
+
+test("pendiente suelto y el horario no son marcadores", () => {
+  assert.deepEqual(hallazgosEnTexto("<p>queda pendiente el horario [HORARIO POR CONFIRMAR]</p>"), []);
+});
+
 const COFEPRIS = "[POR CONFIRMAR: número de aviso o permiso COFEPRIS]";
 
 async function correrGuarda(html, entorno) {

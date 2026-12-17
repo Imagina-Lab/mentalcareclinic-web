@@ -8,8 +8,9 @@ const LINEA_LARGA = 240;
 
 function expresiones() {
   return [
-    /(?:\[|&#0*91;|&#x0*5b;|\\u005b)\s*(?:verificar|borrador|por\s+confirmar|revisar)[^\]\n]{0,80}\]?/gi,
+    /(?:\[|&#0*91;|&#x0*5b;|\\u005b)\s*(?:verificar|borrador|por\s+confirmar|revisar|pendiente)[^\]\n]{0,80}\]?/gi,
     /data-verificar(?:\s*=\s*(?:"[^"]*"|'[^']*'))?/gi,
+    /TODO-PUBLICAR/gi,
   ];
 }
 
