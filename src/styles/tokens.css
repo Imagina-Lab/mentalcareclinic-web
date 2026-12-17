@@ -1,0 +1,29 @@
+/* Colores del sitio, mismos valores. El cambio de paleta no va en este archivo todavía. */
+:root {
+  --paper: #f7f3ec;
+  --paper-2: #efe8dc;
+  --card: #fffcf7;
+  --ink: #14241f;
+  --muted: #3a4a43;
+  --line: #e0d6c6;
+  --forest: #1b4332;
+  --forest-deep: #14362d;
+  --clay: #6b3a28;
+  --focus: #0b3a30;
+  --marker: #f8eed6;
+  --marker-ink: #3f2e12;
+  --grafito: #222d38;
+  --toast: #3d3422;
+  --rule: #8a6a32;
+  --toast-border: #c6a56a;
+  --panel-border: #c9ddd4;
+  --note-border: #e2c98a;
+  --mint-wash: #e5efe9;
+  --toast-muted: #e7d7b8;
+  --sand: #e7e0d4;
+  --niebla: #eef4f8;
+  --panel-fill: #f3f8f5;
+  --on-deep: #f4efe6;
+  --note: #fff8ea;
+  --white: #fff;
+}
