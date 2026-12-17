@@ -16,13 +16,13 @@ export const estabilizacion = {
   objetivo:
     "Ofrecer un entorno residencial breve, estructurado y protegido, para preparar una continuidad más segura al salir: observación, supervisión de la medicación, hábitos básicos, apoyo psicológico y participación de la familia.",
   busca: [
-    "Disminuir los síntomas agudos o la descompensación que motivaron el ingreso.",
+    "Trabajar la disminución de los síntomas agudos o de la descompensación que motivaron el ingreso.",
     "Favorecer estabilidad emocional, conductual y funcional.",
-    "Mejorar la adherencia al tratamiento indicado.",
-    "Regular sueño, higiene, alimentación y rutina.",
-    "Disminuir conductas de riesgo, impulsividad o desorganización importante.",
+    "Apoyar la adherencia al tratamiento indicado.",
+    "Trabajar la regulación del sueño, la higiene, la alimentación y la rutina.",
+    "Trabajar la disminución de conductas de riesgo, impulsividad o desorganización importante.",
     "Orientar a la familia sobre el estado de la persona y lo que sigue.",
-    "Preparar un egreso con más estabilidad y menos riesgo inmediato.",
+    "Preparar el egreso y la continuidad del tratamiento.",
   ],
   incluye: [
     {
@@ -99,8 +99,8 @@ export const estabilizacion = {
   egreso: [
     "La persona y el equipo acuerdan que puede continuar su tratamiento fuera de la estancia.",
     "Un plan para los momentos difíciles.",
-    "Más estabilidad conductual y emocional.",
-    "Mejor adherencia al tratamiento.",
+    "Trabajar una mayor estabilidad conductual y emocional.",
+    "Apoyar la adherencia al tratamiento.",
     "Una ruta clara de lo que sigue.",
   ],
   egresoTambien:

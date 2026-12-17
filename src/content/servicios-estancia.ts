@@ -21,7 +21,7 @@ export const serviciosEstancia = [
     id: "medio-camino",
     nombre: "Medio Camino",
     detalle:
-      "Asistir en horarios fijos, matutino, vespertino o ambos, a las actividades del cronograma de la clínica, sin pernocta.",
+      "Asistencia en horarios fijos (matutino, vespertino o ambos) a las actividades del cronograma de la clínica, sin pernocta.",
   },
 ] as const;
 
