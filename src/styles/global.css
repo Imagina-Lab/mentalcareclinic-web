@@ -1044,7 +1044,6 @@ main :is(p, li, blockquote) {
   }
 
   .cards:has(> :nth-child(3):last-child),
-  .areas:has(> :nth-child(3):last-child),
   .gallery:has(> :nth-child(3):last-child) {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -1080,6 +1079,12 @@ main :is(p, li, blockquote) {
   .consent {
     grid-template-columns: 1fr auto;
     align-items: center;
+  }
+}
+
+@media (min-width: 1120px) {
+  .areas:has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
