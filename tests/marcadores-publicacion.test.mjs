@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { access, mkdtemp, writeFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import { access, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -61,17 +62,31 @@ test("un texto sin marcadores no produce hallazgos", () => {
   assert.deepEqual(hallazgosEnTexto("<p>La cita de información es sin costo.</p>"), []);
 });
 
-test("el dist real conserva [BORRADOR] de consulta y ya no trae T5", async () => {
-  const dist = path.resolve("dist");
-  try {
-    await access(path.join(dist, "consulta-externa/index.html"));
-  } catch {
-    return;
+const COFEPRIS = "[POR CONFIRMAR: número de aviso o permiso COFEPRIS]";
+
+async function correrGuarda(html, entorno) {
+  const raiz = await mkdtemp(path.join(tmpdir(), "mcc-guarda-"));
+  await mkdir(path.join(raiz, "dist"));
+  await writeFile(path.join(raiz, "dist", "pagina.html"), html);
+  return spawnSync(process.execPath, [path.resolve("scripts/build-checks/verificar-marcadores.mjs")], {
+    cwd: raiz,
+    encoding: "utf8",
+    env: { ...process.env, VERCEL_ENV: entorno },
+  });
+}
+
+test("el fixture y el COFEPRIS real detienen producción y en preview solo avisan", async () => {
+  const fuente = await readFile(path.resolve("src/config/site.ts"), "utf8");
+  assert.match(fuente, /cofepris: "\[POR CONFIRMAR: número de aviso o permiso COFEPRIS\]"/);
+  assert.ok(hallazgosEnTexto(fuente).some((hallazgo) => hallazgo.muestra.includes("POR CONFIRMAR")));
+
+  for (const entorno of ["production", "preview"]) {
+    const resultado = await correrGuarda(COFEPRIS, entorno);
+    const salida = `${resultado.stdout}\n${resultado.stderr}`;
+    console.log(`\n--- COFEPRIS ${entorno} (exit ${resultado.status}) ---\n${salida.trim()}`);
+    if (entorno === "production") assert.notEqual(resultado.status, 0, salida);
+    else assert.equal(resultado.status, 0, salida);
+    assert.match(salida, /\[POR CONFIRMAR: número de aviso o permiso COFEPRIS\]/);
+    if (entorno === "preview") assert.match(salida, /se detendría/);
   }
-  const informe = (await buscarEnDirectorio(dist))
-    .map((hallazgo) => lineaDeInforme(hallazgo))
-    .join("\n");
-  assert.match(informe, /consulta-externa\/index\.html:.*\[BORRADOR/);
-  assert.doesNotMatch(informe, /data-verificar/);
-  assert.doesNotMatch(informe, /\[VERIFICAR/i);
 });

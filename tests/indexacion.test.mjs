@@ -36,17 +36,14 @@ test("PUBLIC_INDEXAR=1 solo acepta la URL de www", () => {
   assert.match(app, /Google Sites/);
 });
 
-test("indexar con www deja el HTML indexable y la guarda frena producción", async () => {
+test("indexar con www da 0", async () => {
   const resultado = construir({
     VERCEL_ENV: "production",
     PUBLIC_INDEXAR: "1",
     PUBLIC_SITE_URL: URL_INDEXABLE,
   });
   const salida = `${resultado.stdout}\n${resultado.stderr}`;
-  assert.notEqual(resultado.status, 0, salida);
-  assert.match(salida, /Marcadores de publicación/);
-  assert.match(salida, /consulta-externa\/index\.html/);
-  assert.match(salida, /\[BORRADOR/);
+  assert.equal(resultado.status, 0, salida);
   const html = await readFile("dist/index.html", "utf8");
   const robots = await readFile("dist/robots.txt", "utf8");
   assert.match(html, /<meta name="robots" content="index, follow">/);
@@ -82,17 +79,13 @@ test("la vista previa sin PUBLIC_SITE_URL usa el dominio fijo y noindex", async 
   assert.doesNotMatch(html, /content="index, follow"/);
 });
 
-test("sin indexar con app deja noindex y la guarda frena producción", async () => {
+test("sin indexar con app da noindex", async () => {
   const resultado = construir({
     VERCEL_ENV: "production",
     PUBLIC_INDEXAR: "0",
     PUBLIC_SITE_URL: "https://app.mentalcareclinic.com",
   });
-  const salida = `${resultado.stdout}\n${resultado.stderr}`;
-  assert.notEqual(resultado.status, 0, salida);
-  assert.match(salida, /Marcadores de publicación/);
-  assert.match(salida, /consulta-externa\/index\.html/);
-  assert.match(salida, /\[BORRADOR/);
+  assert.equal(resultado.status, 0, `${resultado.stdout}\n${resultado.stderr}`);
   const html = await readFile("dist/index.html", "utf8");
   const robots = await readFile("dist/robots.txt", "utf8");
   assert.match(html, /<meta name="robots" content="noindex">/);
