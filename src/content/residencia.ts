@@ -293,7 +293,7 @@ export const residencia = {
     },
     {
       q: "¿Cuánto dura?",
-      a: "La Estancia Residencial de Puertas Abiertas (ERPA) es de 6 meses mínimo. La Valoración Global dura de 2 a 3 días, la Estabilización Psiquiátrica (EREP) de 15 días a 1 mes según evolución, y Medio Camino es sin pernocta.",
+      a: "La Estancia Residencial de Puertas Abiertas (ERPA) es de 6 meses mínimo. La Valoración Global dura de 2 a 3 días, la Estancia Breve para Estabilización (EREP) de 15 días a 1 mes según evolución y Medio Camino es sin pernocta.",
     },
   ],
   precioTexto:

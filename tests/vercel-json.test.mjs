@@ -14,11 +14,12 @@ test("las rutas viejas responden 301 en routes, sin redirects ni trailingSlash",
   const porSrc = new Map(rutas.filter((regla) => regla.status === 301).map((regla) => [regla.src, regla]));
   assert.deepEqual(
     [...porSrc.keys()].sort(),
-    ["^/erep/?$", "^/erpa/?$", "^/inicio/?$"],
+    ["^/erep/?$", "^/erpa/?$", "^/inicio/?$", "^/privacidad/?$"],
   );
   assert.equal(porSrc.get("^/inicio/?$").headers.Location, "/");
   assert.equal(porSrc.get("^/erpa/?$").headers.Location, "/residencia-puertas-abiertas");
   assert.equal(porSrc.get("^/erep/?$").headers.Location, "/estabilizacion");
+  assert.equal(porSrc.get("^/privacidad/?$").headers.Location, "/avisodeprivacidad");
   for (const regla of porSrc.values()) {
     assert.equal(regla.headers["X-Robots-Tag"], "noindex");
     assert.equal(regla.headers["Strict-Transport-Security"], "max-age=63072000");

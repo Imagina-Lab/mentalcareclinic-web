@@ -12,7 +12,7 @@ export const home = {
     "Hola. Quiero agendar una cita de consulta externa en MentalCareClinic, en Tuxtla Gutiérrez.",
   eyebrow: "Más de una década cuidando la salud mental en Tuxtla Gutiérrez",
   intro:
-    "MentalCareClinic es una clínica psiquiátrica en Tuxtla Gutiérrez. Brindamos atención por consulta externa y por estancia residencial. El plan de cada persona se construye con su historia, sus necesidades, su familia y el momento que está viviendo.",
+    "MentalCareClinic, nombre comercial de «El amor lo-cura todo, A.C.», atiende en Tuxtla Gutiérrez a través de dos áreas independientes con objetivos y administración propios: Consulta Externa y Estancia Residencial. El plan de cada persona se construye con su historia, sus necesidades, su familia y el momento que está viviendo.",
   apoyo:
     "Para las familias, el camino que hoy queremos abrir es la Estancia Residencial de Puertas Abiertas: un lugar entre el hospital y la casa, sin encierro y con la aceptación de la persona.",
   residencia: {
@@ -29,9 +29,9 @@ export const home = {
     {
       titulo: "Estabilización breve",
       texto:
-        "La Estancia Residencial de Estabilización Psiquiátrica (EREP) dura de 15 días a 1 mes según evolución. Es para observación, medicamento y contención. No es un hospital.",
+        "La Estancia Breve para Estabilización (EREP) dura de 15 días a 1 mes según evolución. Es para observación, medicamento y contención. No es un hospital.",
       href: "/estabilizacion",
-      enlace: "Conozca la estancia psiquiátrica breve",
+      enlace: "Conozca la Estancia Breve para Estabilización",
     },
     {
       titulo: "Consulta externa",
@@ -90,7 +90,7 @@ export const home = {
       {
         titulo: "Cita",
         texto:
-          "Para Consulta Externa, agende su cita. Para las Estancias Residenciales, la cita de información no tiene costo: puede ser presencial en MentalCareClinic o en línea, y se agenda por WhatsApp al 961 100 3707.",
+          "Consulta Externa y la Estancia Residencial son áreas independientes. Para Consulta Externa, agende su cita. Para la Estancia Residencial, la cita de información no tiene costo: puede ser presencial en MentalCareClinic o en línea, y se agenda por WhatsApp al 961 100 3707.",
       },
       {
         titulo: "Valoración",
@@ -145,7 +145,7 @@ export const home = {
     },
     {
       q: "¿Cuánto dura una estancia?",
-      a: "La Valoración Global es de 2 a 3 días según dure la valoración. La Estabilización Psiquiátrica (EREP) dura de 15 días a 1 mes según evolución. La Residencia de Puertas Abiertas (ERPA) es de 6 meses mínimo. Medio Camino es en horarios fijos (matutino, vespertino o ambos), sin pernocta.",
+      a: "La Valoración Global es de 2 a 3 días según dure la valoración. La Estancia Breve para Estabilización (EREP) dura de 15 días a 1 mes según evolución. La Residencia de Puertas Abiertas (ERPA) es de 6 meses mínimo. Medio Camino es en horarios fijos (matutino, vespertino o ambos), sin pernocta.",
     },
     {
       q: "¿Se puede ingresar directamente?",

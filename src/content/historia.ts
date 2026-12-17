@@ -15,7 +15,7 @@ export const historia = {
     {
       cuando: "Finales de la década de 2000",
       texto:
-        "Pedro Luis Maldonado Gordillo se formaba entre la psicología, el psicoanálisis, la filosofía y el estudio de las adicciones, y trabajaba con instituciones y centros especializados.",
+        "Los orígenes de MentalCareClinic se remontan a la formación en psicología, psicoanálisis, filosofía y estudio de las adicciones, y al trabajo con instituciones y centros especializados. Hoy MentalCareClinic es el nombre comercial de «El amor lo-cura todo, A.C.».",
     },
     {
       cuando: "2011",
@@ -50,7 +50,7 @@ export const historia = {
     {
       cuando: "Hoy",
       texto:
-        "Esa historia es MentalCareClinic. Hay dos unidades en el mismo complejo, en Tuxtla Gutiérrez: Consulta Externa y Estancia Residencial. La Estancia presenta la Valoración Global, la Estabilización Psiquiátrica (EREP), la Residencia de Puertas Abiertas (ERPA) y Medio Camino, en horarios fijos y sin pernocta.",
+        "Esa historia es MentalCareClinic. En el mismo complejo de Tuxtla Gutiérrez funcionan dos áreas independientes, con objetivos y administración propios: Consulta Externa y Estancia Residencial. La Estancia Residencial ofrece la Valoración Global, la Estancia Breve para Estabilización (EREP), la Residencia de Puertas Abiertas (ERPA) y Medio Camino, en horarios fijos y sin pernocta.",
     },
   ],
   limites:

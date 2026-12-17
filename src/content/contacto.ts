@@ -3,9 +3,9 @@
 export const contacto = {
   title: "Contacto en Tuxtla Gutiérrez | MentalCareClinic",
   description:
-    "Teléfono, WhatsApp y dirección de MentalCareClinic en Tuxtla Gutiérrez, Chiapas. Para Consulta Externa puede agendar su cita. La cita de información de las Estancias Residenciales no tiene costo y puede ser presencial o en línea.",
+    "Contacto de MentalCareClinic en Tuxtla Gutiérrez. Consulta Externa y Estancia Residencial son áreas independientes; cita de información residencial sin costo.",
   h1: "Contacto en Tuxtla Gutiérrez",
-  lead: "Teléfono, WhatsApp y dirección de MentalCareClinic en Tuxtla Gutiérrez, Chiapas. Para Consulta Externa puede agendar su cita. La cita de información de las Estancias Residenciales no tiene costo y puede ser presencial o en línea.",
+  lead: "Teléfono, WhatsApp y dirección de MentalCareClinic en Tuxtla Gutiérrez, Chiapas. Consulta Externa y la Estancia Residencial son áreas independientes. Para Consulta Externa puede agendar su cita. La cita de información de la Estancia Residencial no tiene costo y puede ser presencial o en línea.",
   whatsappMessage:
     "Hola. Quiero información sobre la estancia residencial de MentalCareClinic en Tuxtla Gutiérrez.",
   whatsappConsulta:

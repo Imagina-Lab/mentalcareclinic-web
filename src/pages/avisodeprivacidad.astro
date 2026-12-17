@@ -1,0 +1,37 @@
+---
+import Base from "../layouts/Base.astro";
+import { alcanceDeRuta } from "../config/site";
+import { avisoPrivacidad, htmlDelAviso } from "../content/privacidad";
+---
+<Base
+  title={avisoPrivacidad.title}
+  description={avisoPrivacidad.description}
+  path="/avisodeprivacidad"
+  alcance={alcanceDeRuta("/avisodeprivacidad")}
+  whatsappMessage={avisoPrivacidad.whatsappMessage}
+>
+  <div class="page">
+    <article class="wrap prose aviso">
+      <h1>{avisoPrivacidad.h1}</h1>
+      <p set:html={htmlDelAviso(avisoPrivacidad.actualizacion)} />
+      {
+        avisoPrivacidad.secciones.map((seccion) => (
+          <section>
+            <h2>{seccion.titulo}</h2>
+            {seccion.bloques.map((bloque) => {
+              if (bloque.tipo === "p") return <p set:html={htmlDelAviso(bloque.texto)} />;
+              const Lista = bloque.tipo === "ol" ? "ol" : "ul";
+              return (
+                <Lista>
+                  {bloque.items.map((item) => (
+                    <li set:html={htmlDelAviso(item)} />
+                  ))}
+                </Lista>
+              );
+            })}
+          </section>
+        ))
+      }
+    </article>
+  </div>
+</Base>

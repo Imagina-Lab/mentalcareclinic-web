@@ -84,6 +84,7 @@ try {
     ["/inicio", "/"],
     ["/erpa", "/residencia-puertas-abiertas"],
     ["/erep", "/estabilizacion"],
+    ["/privacidad", "/avisodeprivacidad"],
   ];
   for (const search of [consulta, consultaX]) {
     for (const [origen, destino] of reglas) {

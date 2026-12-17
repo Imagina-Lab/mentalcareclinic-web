@@ -9,7 +9,7 @@ export const serviciosEstancia = [
   },
   {
     id: "erep",
-    nombre: "Estancia Residencial de Estabilización Psiquiátrica (EREP)",
+    nombre: "Estancia Breve para Estabilización (EREP)",
     detalle: "De 15 días a 1 mes según evolución.",
   },
   {
