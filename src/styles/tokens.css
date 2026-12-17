@@ -1,0 +1,48 @@
+/* Paleta web v2.2, opción B. Los alias son los nombres que ya usa el CSS. */
+:root {
+  --mcc-fondo-pagina: #ffffff;
+  --mcc-fondo-seccion: #eef4f8;
+  /* Solo sobre Grafito. No es texto ni relleno junto a Blanco, Niebla o Lino. */
+  --mcc-acento-banda: #80d2fc;
+  /* Solo el motivo de ventana de 4 cuadros. El sitio no tiene ese gráfico. */
+  --mcc-acento-motivo: #98c0da;
+  --mcc-texto-cuerpo: #222d38;
+  --mcc-texto-secundario: #49687c;
+  --mcc-borde-componente: #49687c;
+  --mcc-borde-decorativo: #d5e0e8;
+  --mcc-texto-sobre-primario: #ffffff;
+  --mcc-texto-destacado: #222d38;
+  --mcc-boton-primario: #1e6c93;
+  --mcc-boton-primario-hover: #0b5394;
+  --mcc-boton-secundario: #1e6c93;
+  --mcc-enlace: #0b5394;
+  --mcc-enlace-hover: #222d38;
+  --mcc-foco: #0b5394;
+
+  --paper: var(--mcc-fondo-pagina);
+  --paper-2: var(--mcc-fondo-seccion);
+  --card: var(--mcc-fondo-pagina);
+  --ink: var(--mcc-texto-cuerpo);
+  --muted: var(--mcc-texto-secundario);
+  --line: var(--mcc-borde-decorativo);
+  --forest: var(--mcc-boton-primario);
+  --forest-deep: var(--mcc-boton-primario-hover);
+  --clay: var(--mcc-texto-secundario);
+  --focus: var(--mcc-foco);
+  --marker: var(--mcc-fondo-seccion);
+  --marker-ink: var(--mcc-texto-cuerpo);
+  --grafito: var(--mcc-texto-cuerpo);
+  --toast: var(--mcc-fondo-pagina);
+  --rule: var(--mcc-borde-componente);
+  --toast-border: var(--mcc-borde-componente);
+  --panel-border: var(--mcc-borde-decorativo);
+  --note-border: var(--mcc-borde-decorativo);
+  --mint-wash: var(--mcc-fondo-seccion);
+  --toast-muted: var(--mcc-texto-secundario);
+  --sand: var(--mcc-fondo-seccion);
+  --niebla: var(--mcc-fondo-seccion);
+  --panel-fill: var(--mcc-fondo-seccion);
+  --on-deep: var(--mcc-texto-cuerpo);
+  --note: var(--mcc-fondo-seccion);
+  --white: var(--mcc-texto-sobre-primario);
+}
