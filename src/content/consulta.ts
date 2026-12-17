@@ -20,7 +20,7 @@ export const consulta = {
       titulo: "Psiquiatría",
       texto: "Valoración, seguimiento clínico y tratamiento farmacológico cuando está indicado.",
       imagen: "psiquiatria",
-      alt: "Psiquiatría en MentalCareClinic Tuxtla Gutiérrez: cuidado experto para su bienestar mental",
+      alt: "Psiquiatría en MentalCareClinic Tuxtla Gutiérrez: valoración y seguimiento psiquiátrico",
     },
     {
       titulo: "Psicología clínica",

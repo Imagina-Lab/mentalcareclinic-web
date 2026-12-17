@@ -90,7 +90,7 @@ export const home = {
       {
         titulo: "Cita",
         texto:
-          "Para Consulta Externa, agende su cita. Para las Estancias Residenciales, la cita de información es sin costo: puede ser presencial en MentalCareClinic o en línea, y se agenda por WhatsApp al 961 100 3707.",
+          "Para Consulta Externa, agende su cita. Para las Estancias Residenciales, la cita de información no tiene costo: puede ser presencial en MentalCareClinic o en línea, y se agenda por WhatsApp al 961 100 3707.",
       },
       {
         titulo: "Valoración",
@@ -145,7 +145,7 @@ export const home = {
     },
     {
       q: "¿Cuánto dura una estancia?",
-      a: "La Valoración Global dura de 2 a 3 días, según dure la valoración. La Estabilización Psiquiátrica (EREP) dura de 15 días a 1 mes según evolución. La Residencia de Puertas Abiertas (ERPA) es de 6 meses mínimo. Medio Camino es de día, sin pernocta.",
+      a: "La Valoración Global es de 2 a 3 días según dure la valoración. La Estabilización Psiquiátrica (EREP) dura de 15 días a 1 mes según evolución. La Residencia de Puertas Abiertas (ERPA) es de 6 meses mínimo. Medio Camino es en horarios fijos (matutino, vespertino o ambos), sin pernocta.",
     },
     {
       q: "¿Se puede ingresar directamente?",
@@ -159,6 +159,6 @@ export const home = {
   cierre: {
     titulo: "Si busca el paso entre el hospital y la casa",
     texto:
-      "La cita de información de las Estancias Residenciales es sin costo. Puede ser presencial en MentalCareClinic o en línea, y se agenda por WhatsApp al 961 100 3707. Le decimos con claridad si la residencia de puertas abiertas es una opción, o si conviene otro servicio.",
+      "La cita de información de las Estancias Residenciales no tiene costo. Puede ser presencial en MentalCareClinic o en línea, y se agenda por WhatsApp al 961 100 3707. Le decimos con claridad si la residencia de puertas abiertas es una opción, o si conviene otro servicio.",
   },
 } as const;
