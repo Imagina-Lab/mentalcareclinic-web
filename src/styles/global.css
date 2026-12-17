@@ -115,6 +115,11 @@ a:hover {
   outline-offset: 2px;
 }
 
+.nav a:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
 .skip {
   position: absolute;
   left: 1rem;
@@ -335,9 +340,6 @@ a:hover {
 .btn-primary:hover {
   background: var(--mcc-boton-primario-hover);
   color: var(--mcc-texto-sobre-primario);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
 }
 
 .btn-ghost {
