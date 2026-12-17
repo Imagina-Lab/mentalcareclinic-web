@@ -1,3 +1,35 @@
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/manrope-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/manrope-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("/fonts/atkinson-hyperlegible-next-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("/fonts/atkinson-hyperlegible-next-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --paper: #f7f3ec;
   --paper-2: #efe8dc;
@@ -160,31 +192,17 @@ a:hover {
 .logo {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
   color: var(--ink);
   text-decoration: none;
   margin-right: auto;
+  min-width: 0;
 }
 
-.logo-mark {
-  color: var(--forest);
-  display: flex;
-}
-
-.logo-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.1;
-}
-
-.logo-name {
-  font-family: var(--serif);
-  font-size: 1.15rem;
-}
-
-.logo-place {
-  color: var(--muted);
-  font-size: 0.85rem;
+.logo-img {
+  display: block;
+  width: auto;
+  height: 2.9rem;
+  max-width: 100%;
 }
 
 .menu > summary {
@@ -249,8 +267,15 @@ a:hover {
   left: 0;
   right: 0;
   z-index: 40;
+  gap: 0;
   background: #f7f3ec;
   padding: 16px;
+}
+
+.nav.nav-panel a {
+  margin: 0;
+  min-height: 44px;
+  padding: 0.7rem 0.7rem;
 }
 
 .nav {
@@ -444,12 +469,47 @@ a:hover {
   height: auto;
 }
 
+.gallery-foto--patio {
+  max-width: 585px;
+}
+
+.gallery-foto--consultorio {
+  max-width: 440px;
+}
+
+.gallery-foto--dormitorio {
+  max-width: 800px;
+}
+
+@media (min-width: 720px) {
+  .gallery-foto {
+    max-width: none;
+  }
+
+  .gallery-foto picture {
+    display: block;
+    aspect-ratio: 1;
+  }
+
+  .gallery-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .gallery-foto--consultorio img {
+    object-position: center 62%;
+  }
+}
+
 .cartel {
   margin: 0;
   overflow: hidden;
   border-radius: 1.25rem;
   background: #222d38;
   color: #fff;
+  box-shadow:0 16px 40px rgba(34,45,56,.10);
 }
 
 .cartel--arco {
@@ -470,6 +530,7 @@ a:hover {
 
 .cartel__titulo {
   margin: 0;
+  font-family: "Manrope", system-ui, sans-serif;
   font-weight: 700;
   font-size: 1.25rem;
   line-height: 1.25;
@@ -480,21 +541,14 @@ a:hover {
 .cartel__linea {
   margin: 0.4rem 0 0;
   max-width: none;
+  font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  font-weight: 400;
   font-size: 1.0625rem;
   line-height: 1.45;
   color: #eef4f8;
 }
 
-.cartel__pendiente {
-  margin: 0.5rem 0 0;
-  padding: 0.45rem 0.6rem;
-  border: 2px dashed #8dc8ef;
-  border-radius: 0.6rem;
-  background: #eef4f8;
-  color: #222d38;
-  font-size: 1rem;
-  line-height: 1.4;
-}
+@media (min-width:720px){.cartel__titulo{font-size:1.4rem}.cartel__linea{font-size:1.125rem}}
 
 .block {
   margin-top: 1.4rem;

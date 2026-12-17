@@ -1,0 +1,35 @@
+---
+import { cierreServiciosEstancia, serviciosEstancia } from "../content/servicios-estancia";
+import { unidades, whatsappHref } from "../config/site";
+
+const display = unidades.residencial.whatsapp.display;
+const enlace = `WhatsApp al ${display}`;
+const [antes, despues] = cierreServiciosEstancia.split(enlace);
+const href = whatsappHref(
+  "residencial",
+  "Hola. Quiero información sobre los servicios de la Estancia Residencial de MentalCareClinic.",
+);
+---
+<section class="wrap block" aria-labelledby="servicios-estancia">
+  <h2 id="servicios-estancia">Servicios de la Estancia Residencial</h2>
+  <div class="cards">
+    {
+      serviciosEstancia.map((servicio) => (
+        <article class="card" id={servicio.id}>
+          <h3>{servicio.nombre}</h3>
+          <p>{servicio.detalle}</p>
+        </article>
+      ))
+    }
+  </div>
+  <p>
+    {antes}<a
+      href={href}
+      data-track="whatsapp"
+      data-unidad="residencial"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`WhatsApp al ${display} (se abre en otra pestaña)`}
+    >{enlace}</a>{despues}
+  </p>
+</section>

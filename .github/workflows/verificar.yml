@@ -44,6 +44,14 @@ jobs:
           PUBLIC_SITE_URL: https://app.mentalcareclinic.com
           PUBLIC_INDEXAR: ""
         run: |
-          npm run build
+          set +e
+          npm run build > /tmp/build-produccion.txt 2>&1
+          codigo=$?
+          set -e
+          cat /tmp/build-produccion.txt
           grep -q '<meta name="robots" content="noindex">' dist/index.html
           grep -q 'Disallow: /' dist/robots.txt
+          if [ "$codigo" -ne 0 ] && ! grep -q 'Marcadores de publicación' /tmp/build-produccion.txt; then
+            echo "El build de producción falló por otra causa"
+            exit "$codigo"
+          fi

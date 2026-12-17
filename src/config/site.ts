@@ -62,7 +62,7 @@ export const unidades = {
   residencial: {
     unidad: "residencial",
     nombre: "MentalCareClinic - Estancia Residencial",
-    para: "orientación residencial y Medio Camino",
+    para: "orientación de la Estancia Residencial",
     whatsapp: { display: "961 100 3707", waNumero: "529611003707" },
     llamada: { display: "961 100 3707", href: "tel:+529611003707" },
   },
@@ -119,7 +119,7 @@ export const copiaPublica = {
   equipo:
     "Nuestro equipo de psiquiatría, psicología, enfermería y acompañamiento le atiende de forma coordinada.",
   fotos:
-    "Estas son algunas áreas de la casa. Puede conocerlas en persona en la cita informativa.",
+    "Estas son algunas áreas de la casa. Puede conocerlas en persona en la cita de información de la Estancia Residencial.",
 } as const;
 
 export const navegacion = [
@@ -304,13 +304,23 @@ export function datosEstructurados(
         availableService: [
           {
             "@type": "MedicalTherapy",
-            name: "Estancia Residencial de Puertas Abiertas (ERPA)",
-            url: canonical("/residencia-puertas-abiertas"),
+            name: "Estancia Residencial Breve para Valoración Global",
+            url: canonical("/residencia-puertas-abiertas#valoracion-global"),
           },
           {
             "@type": "MedicalTherapy",
             name: "Estancia Residencial de Estabilización Psiquiátrica (EREP)",
             url: canonical("/estabilizacion"),
+          },
+          {
+            "@type": "MedicalTherapy",
+            name: "Estancia Residencial de Puertas Abiertas (ERPA)",
+            url: canonical("/residencia-puertas-abiertas#erpa"),
+          },
+          {
+            "@type": "MedicalTherapy",
+            name: "Medio Camino",
+            url: canonical("/residencia-puertas-abiertas#medio-camino"),
           },
           {
             "@type": "MedicalTherapy",

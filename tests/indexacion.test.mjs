@@ -42,7 +42,8 @@ test("indexar con www da 0", async () => {
     PUBLIC_INDEXAR: "1",
     PUBLIC_SITE_URL: URL_INDEXABLE,
   });
-  assert.equal(resultado.status, 0, `${resultado.stdout}\n${resultado.stderr}`);
+  const salida = `${resultado.stdout}\n${resultado.stderr}`;
+  assert.equal(resultado.status, 0, salida);
   const html = await readFile("dist/index.html", "utf8");
   const robots = await readFile("dist/robots.txt", "utf8");
   assert.match(html, /<meta name="robots" content="index, follow">/);

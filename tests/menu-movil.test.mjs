@@ -159,3 +159,68 @@ test("el menú móvil no se cierra al pulsar dentro del panel", async () => {
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+const htmlContiguo = `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/global.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-bar">
+      <details class="menu" open>
+        <summary>Menú</summary>
+        <nav class="nav nav-panel" aria-label="Secciones">
+          <a href="#inicio">Inicio</a>
+          <a href="#residencia">Residencia</a>
+          <a href="#estabilizacion">Estabilización</a>
+          <a href="#consulta">Consulta</a>
+          <a href="#historia">Historia</a>
+          <a href="#contacto">Contacto</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+</body>
+</html>`;
+
+test("los enlaces del panel móvil miden al menos 44 px y quedan pegados", async () => {
+  const server = createServer(async (req, res) => {
+    if (req.url === "/global.css") {
+      const css = await readFile(new URL("../src/styles/global.css", import.meta.url), "utf8");
+      res.writeHead(200, { "content-type": "text/css; charset=utf-8" });
+      res.end(css);
+      return;
+    }
+    res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+    res.end(htmlContiguo);
+  });
+  const origen = await new Promise((resolve) => {
+    server.listen(0, "127.0.0.1", () => resolve(`http://127.0.0.1:${server.address().port}/`));
+  });
+  const navegador = await chromium.launch({
+    executablePath: await chromeEjecutable(),
+    headless: true,
+    args: ["--no-sandbox", "--disable-dev-shm-usage"],
+  });
+  try {
+    const pagina = await navegador.newPage({ viewport: { width: 375, height: 812 } });
+    await pagina.goto(origen, { waitUntil: "load" });
+    const cajas = await pagina.locator("nav.nav-panel a").evaluateAll((nodos) =>
+      nodos.map((nodo) => {
+        const caja = nodo.getBoundingClientRect();
+        return { top: caja.top, bottom: caja.bottom, height: caja.height };
+      }),
+    );
+    assert.ok(cajas.length >= 2);
+    for (let i = 0; i < cajas.length; i += 1) {
+      assert.ok(cajas[i].height >= 44, `altura ${cajas[i].height}`);
+      if (i > 0) assert.ok(Math.abs(cajas[i].top - cajas[i - 1].bottom) < 0.5);
+    }
+  } finally {
+    await navegador.close();
+    await new Promise((resolve) => server.close(resolve));
+  }
+});

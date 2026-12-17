@@ -3,9 +3,9 @@
 export const home = {
   title: "Clínica de salud mental en Tuxtla Gutiérrez | MentalCareClinic",
   description:
-    "Psiquiatría, psicología y estancia residencial en Tuxtla Gutiérrez, Chiapas. Atención humana e interdisciplinaria. Agende su cita informativa gratuita.",
+    "Psiquiatría, psicología y estancia residencial en Tuxtla Gutiérrez, Chiapas. Atención humana e interdisciplinaria. Para las Estancias Residenciales, agende su cita de información sin costo.",
   h1: "Clínica de salud mental en Tuxtla Gutiérrez",
-  lead: "Psiquiatría, psicología y estancia residencial en Tuxtla Gutiérrez, Chiapas. Atención humana e interdisciplinaria. Agende su cita informativa gratuita.",
+  lead: "Psiquiatría, psicología y estancia residencial en Tuxtla Gutiérrez, Chiapas. Atención humana e interdisciplinaria. Para las Estancias Residenciales, agende su cita de información sin costo.",
   whatsappMessage:
     "Hola. Quiero información sobre la residencia de puertas abiertas de MentalCareClinic en Tuxtla Gutiérrez.",
   whatsappConsulta:
@@ -18,7 +18,7 @@ export const home = {
   residencia: {
     titulo: "Residencia de puertas abiertas",
     texto:
-      "La Estancia Residencial de Puertas Abiertas (ERPA) es una residencia abierta, voluntaria y no hospitalaria. Sirve cuando la persona ya no necesita hospitalización, pero en casa no se sostienen la rutina, el tratamiento o la convivencia.",
+      "La Estancia Residencial de Puertas Abiertas (ERPA) es una residencia abierta, voluntaria y no hospitalaria, de 6 meses mínimo. Sirve cuando la persona ya no necesita hospitalización, pero en casa no se sostienen la rutina, el tratamiento o la convivencia.",
     puntos: [
       "La persona acepta estar. No es internamiento forzoso ni privación de la libertad.",
       "La familia no se desentiende: hay un responsable, visitas y acuerdos claros.",
@@ -29,7 +29,7 @@ export const home = {
     {
       titulo: "Estabilización breve",
       texto:
-        "La Estancia Residencial de Estabilización Psiquiátrica (EREP) es un periodo corto, en general de 15 días a un mes, para observación, medicamento y contención. No es un hospital.",
+        "La Estancia Residencial de Estabilización Psiquiátrica (EREP) dura de 15 días a 1 mes según evolución. Es para observación, medicamento y contención. No es un hospital.",
       href: "/estabilizacion",
       enlace: "Conozca la estancia psiquiátrica breve",
     },
@@ -44,7 +44,7 @@ export const home = {
   paraQuien: {
     titulo: "Cuándo podemos orientarles",
     intro:
-      "Cada situación se valora por separado. Una cita informativa sirve para ver qué servicio conviene revisar.",
+      "Cada situación se valora por separado. Agendar su cita sirve para ver qué servicio conviene revisar.",
     items: [
       "Dificultades emocionales o psicológicas que requieren atención especializada.",
       "Necesidad de valoración o seguimiento psiquiátrico.",
@@ -88,8 +88,9 @@ export const home = {
         texto: "Por WhatsApp o con una llamada. Cuéntenos, en pocas líneas, qué está pasando.",
       },
       {
-        titulo: "Cita informativa",
-        texto: "Es gratuita y puede ser virtual o presencial.",
+        titulo: "Cita",
+        texto:
+          "Para Consulta Externa, agende su cita. Para las Estancias Residenciales, la cita de información no tiene costo: puede ser presencial en MentalCareClinic o en línea, y se agenda por WhatsApp al 961 100 3707.",
       },
       {
         titulo: "Valoración",
@@ -131,8 +132,8 @@ export const home = {
   },
   faqs: [
     {
-      q: "¿La cita informativa tiene costo?",
-      a: "No. Puede hacerse de manera virtual o presencial.",
+      q: "¿La cita de información de la Estancia Residencial tiene costo?",
+      a: "No. Es para pedir información de las Estancias Residenciales. Puede ser presencial en MentalCareClinic o en línea, y se agenda por WhatsApp al 961 100 3707.",
     },
     {
       q: "¿Cómo saber si hace falta consulta externa o estancia residencial?",
@@ -144,7 +145,7 @@ export const home = {
     },
     {
       q: "¿Cuánto dura una estancia?",
-      a: "Depende de la modalidad. La estabilización (EREP) suele ser breve. La residencia de puertas abiertas (ERPA) está pensada para procesos más largos y no tiene una duración única.",
+      a: "La Valoración Global es de 2 a 3 días según dure la valoración. La Estabilización Psiquiátrica (EREP) dura de 15 días a 1 mes según evolución. La Residencia de Puertas Abiertas (ERPA) es de 6 meses mínimo. Medio Camino es en horarios fijos (matutino, vespertino o ambos), sin pernocta.",
     },
     {
       q: "¿Se puede ingresar directamente?",
@@ -158,6 +159,6 @@ export const home = {
   cierre: {
     titulo: "Si busca el paso entre el hospital y la casa",
     texto:
-      "La cita informativa es gratuita. Puede escribirnos por WhatsApp o llamar. Le decimos con claridad si la residencia de puertas abiertas es una opción, o si conviene otro servicio.",
+      "La cita de información de las Estancias Residenciales no tiene costo. Puede ser presencial en MentalCareClinic o en línea, y se agenda por WhatsApp al 961 100 3707. Le decimos con claridad si la residencia de puertas abiertas es una opción, o si conviene otro servicio.",
   },
 } as const;
