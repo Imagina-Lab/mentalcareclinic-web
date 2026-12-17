@@ -3,6 +3,7 @@ import Base from "../layouts/Base.astro";
 import Cartel from "../components/Cartel.astro";
 import CtaBand from "../components/CtaBand.astro";
 import FaqList from "../components/FaqList.astro";
+import ServiciosEstancia from "../components/ServiciosEstancia.astro";
 import { home } from "../content/home";
 import { alcanceDeRuta, site, unidades, whatsappHref } from "../config/site";
 ---
@@ -76,6 +77,8 @@ import { alcanceDeRuta, site, unidades, whatsappHref } from "../config/site";
         </div>
       </div>
     </section>
+
+    <ServiciosEstancia />
 
     <section class="wrap block">
       <h2>{home.paraQuien.titulo}</h2>

@@ -4,6 +4,7 @@ import CtaBand from "../components/CtaBand.astro";
 import CtaRow from "../components/CtaRow.astro";
 import FaqList from "../components/FaqList.astro";
 import Gallery from "../components/Gallery.astro";
+import ServiciosEstancia from "../components/ServiciosEstancia.astro";
 import { estabilizacion } from "../content/estabilizacion";
 import { alcanceDeRuta, copiaPublica } from "../config/site";
 ---
@@ -23,6 +24,8 @@ import { alcanceDeRuta, copiaPublica } from "../config/site";
       <p>{estabilizacion.definicion}</p>
       <p><strong>{estabilizacion.duracion}</strong></p>
     </header>
+
+    <ServiciosEstancia />
 
     <section class="wrap block prose">
       <h2>Para qué sirve</h2>

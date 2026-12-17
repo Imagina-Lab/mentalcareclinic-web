@@ -50,7 +50,7 @@ export const historia = {
     {
       cuando: "Hoy",
       texto:
-        "Esa historia es MentalCareClinic. Hay dos unidades en el mismo complejo, en Tuxtla Gutiérrez: Consulta Externa, y Estancia Residencial. Dentro de la estancia están la Residencia de Puertas Abiertas (ERPA) y la Estabilización Psiquiátrica (EREP), además de dispositivos de transición y Medio Camino.",
+        "Esa historia es MentalCareClinic. Hay dos unidades en el mismo complejo, en Tuxtla Gutiérrez: Consulta Externa, y Estancia Residencial. La Estancia presenta la Valoración Global, la Estabilización Psiquiátrica (EREP), la Residencia de Puertas Abiertas (ERPA) y Medio Camino, de día y sin pernocta.",
     },
   ],
   limites:

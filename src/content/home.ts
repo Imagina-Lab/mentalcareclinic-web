@@ -18,7 +18,7 @@ export const home = {
   residencia: {
     titulo: "Residencia de puertas abiertas",
     texto:
-      "La Estancia Residencial de Puertas Abiertas (ERPA) es una residencia abierta, voluntaria y no hospitalaria. Sirve cuando la persona ya no necesita hospitalización, pero en casa no se sostienen la rutina, el tratamiento o la convivencia.",
+      "La Estancia Residencial de Puertas Abiertas (ERPA) es una residencia abierta, voluntaria y no hospitalaria, de 6 meses mínimo. Sirve cuando la persona ya no necesita hospitalización, pero en casa no se sostienen la rutina, el tratamiento o la convivencia.",
     puntos: [
       "La persona acepta estar. No es internamiento forzoso ni privación de la libertad.",
       "La familia no se desentiende: hay un responsable, visitas y acuerdos claros.",
@@ -29,7 +29,7 @@ export const home = {
     {
       titulo: "Estabilización breve",
       texto:
-        "La Estancia Residencial de Estabilización Psiquiátrica (EREP) es un periodo corto, en general de 15 días a un mes, para observación, medicamento y contención. No es un hospital.",
+        "La Estancia Residencial de Estabilización Psiquiátrica (EREP) dura de 15 días a 1 mes según evolución. Es para observación, medicamento y contención. No es un hospital.",
       href: "/estabilizacion",
       enlace: "Conozca la estancia psiquiátrica breve",
     },
@@ -145,7 +145,7 @@ export const home = {
     },
     {
       q: "¿Cuánto dura una estancia?",
-      a: "Depende de la modalidad. La estabilización (EREP) suele ser breve. La residencia de puertas abiertas (ERPA) está pensada para procesos más largos y no tiene una duración única.",
+      a: "La Valoración Global dura de 2 a 3 días, según dure la valoración. La Estabilización Psiquiátrica (EREP) dura de 15 días a 1 mes según evolución. La Residencia de Puertas Abiertas (ERPA) es de 6 meses mínimo. Medio Camino es de día, sin pernocta.",
     },
     {
       q: "¿Se puede ingresar directamente?",

@@ -12,7 +12,7 @@ export const estabilizacion = {
   definicion:
     "La EREP es una estancia residencial temporal para personas que necesitan un periodo breve de mayor contención, observación clínica, supervisión de la medicación, cuidados básicos y acompañamiento profesional. Busca favorecer la estabilización psiquiátrica. No es una hospitalización.",
   duracion:
-    "La estancia suele durar de 15 días a 1 mes, y hasta 3 meses cuando así lo indiquen el psiquiatra tratante, la valoración del equipo y los objetivos alcanzados.",
+    "De 15 días a 1 mes según evolución.",
   objetivo:
     "Ofrecer un entorno residencial breve, estructurado y protegido, para preparar una continuidad más segura al salir: observación, supervisión de la medicación, hábitos básicos, apoyo psicológico y participación de la familia.",
   busca: [
@@ -124,7 +124,7 @@ export const estabilizacion = {
     },
     {
       q: "¿Cuánto tiempo es?",
-      a: "En general, de 15 días a un mes, y hasta tres meses si así lo indican el psiquiatra tratante, el equipo y los objetivos.",
+      a: "De 15 días a 1 mes según evolución.",
     },
     {
       q: "¿Se puede llegar e ingresar el mismo día?",

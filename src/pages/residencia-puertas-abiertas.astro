@@ -5,6 +5,7 @@ import CtaBand from "../components/CtaBand.astro";
 import CtaRow from "../components/CtaRow.astro";
 import FaqList from "../components/FaqList.astro";
 import Gallery from "../components/Gallery.astro";
+import ServiciosEstancia from "../components/ServiciosEstancia.astro";
 import { residencia } from "../content/residencia";
 import { alcanceDeRuta, copiaPublica } from "../config/site";
 ---
@@ -33,6 +34,8 @@ import { alcanceDeRuta, copiaPublica } from "../config/site";
         La cita de información de la Estancia Residencial no tiene costo. Puede ser presencial en MentalCareClinic o en línea, y se agenda por WhatsApp al 961 100 3707. El ingreso siempre pasa por una valoración.
       </p>
     </header>
+
+    <ServiciosEstancia />
 
     <section class="wrap block">
       <h2>{residencia.familiaRecibe.titulo}</h2>
