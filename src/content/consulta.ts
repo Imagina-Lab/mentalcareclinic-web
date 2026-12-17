@@ -36,9 +36,9 @@ export const consulta = {
     },
   ],
   residencia:
-    "Si el cuidado en casa ya no alcanza y no hay una urgencia hospitalaria, la residencia de puertas abiertas puede ser el paso que hay que valorar. La cita informativa sirve para distinguirlo.",
+    "Si el cuidado en casa ya no alcanza y no hay una urgencia hospitalaria, la residencia de puertas abiertas puede ser el paso que hay que valorar. La cita de información de la Estancia Residencial, sin costo, sirve para distinguirlo. Puede ser presencial en MentalCareClinic o en línea, y se agenda por WhatsApp al 961 100 3707.",
   cierre: {
     titulo: "Agende la cita por WhatsApp o por teléfono",
-    texto: "La cita informativa es gratuita y puede ser virtual o presencial.",
+    texto: "Puede agendar su cita por WhatsApp o por teléfono.",
   },
 } as const;

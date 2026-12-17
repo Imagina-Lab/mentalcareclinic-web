@@ -36,7 +36,7 @@ export const privacidad = {
     {
       titulo: "3. Finalidades necesarias",
       parrafos: [
-        "Estas finalidades dan origen al servicio y no requieren un consentimiento aparte: a) agendar la cita informativa, la prevaloración y la valoración; b) prestar atención de psiquiatría, psicología, psicoterapia, enfermería y acompañamiento; c) integrar y conservar el expediente clínico conforme a la normativa sanitaria; d) administrar la estancia residencial: ingreso, plan individual, medicación, visitas, salidas y egreso; e) comunicarnos con el familiar o responsable designado; f) referir a otro nivel de atención o a urgencias cuando sea necesario; g) facturar y cobrar; h) cumplir obligaciones legales y requerimientos de autoridad.",
+        "Estas finalidades dan origen al servicio y no requieren un consentimiento aparte: a) agendar su cita, la cita de información de las Estancias Residenciales, la prevaloración y la valoración; b) prestar atención de psiquiatría, psicología, psicoterapia, enfermería y acompañamiento; c) integrar y conservar el expediente clínico conforme a la normativa sanitaria; d) administrar la estancia residencial: ingreso, plan individual, medicación, visitas, salidas y egreso; e) comunicarnos con el familiar o responsable designado; f) referir a otro nivel de atención o a urgencias cuando sea necesario; g) facturar y cobrar; h) cumplir obligaciones legales y requerimientos de autoridad.",
         `Norma de expediente clínico señalada en el borrador: ${pendientes.nom004}.`,
       ],
     },

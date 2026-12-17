@@ -119,7 +119,7 @@ export const copiaPublica = {
   equipo:
     "Nuestro equipo de psiquiatría, psicología, enfermería y acompañamiento le atiende de forma coordinada.",
   fotos:
-    "Estas son algunas áreas de la casa. Puede conocerlas en persona en la cita informativa.",
+    "Estas son algunas áreas de la casa. Puede conocerlas en persona en la cita de información de la Estancia Residencial.",
 } as const;
 
 export const navegacion = [

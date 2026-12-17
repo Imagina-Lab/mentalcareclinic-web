@@ -94,7 +94,7 @@ try {
       }
 
       const pedidos = {
-        "/": ["Conocer la residencia", "Pida una cita informativa"],
+        "/": ["Conocer la residencia", "Agende su cita"],
         "/consulta-externa": ["Conozca la residencia"],
       };
       for (const texto of pedidos[ruta] ?? []) {

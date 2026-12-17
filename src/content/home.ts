@@ -3,9 +3,9 @@
 export const home = {
   title: "Clínica de salud mental en Tuxtla Gutiérrez | MentalCareClinic",
   description:
-    "Psiquiatría, psicología y estancia residencial en Tuxtla Gutiérrez, Chiapas. Atención humana e interdisciplinaria. Agende su cita de información sin costo.",
+    "Psiquiatría, psicología y estancia residencial en Tuxtla Gutiérrez, Chiapas. Atención humana e interdisciplinaria. Para las Estancias Residenciales, agende su cita de información sin costo.",
   h1: "Clínica de salud mental en Tuxtla Gutiérrez",
-  lead: "Psiquiatría, psicología y estancia residencial en Tuxtla Gutiérrez, Chiapas. Atención humana e interdisciplinaria. Agende su cita de información sin costo.",
+  lead: "Psiquiatría, psicología y estancia residencial en Tuxtla Gutiérrez, Chiapas. Atención humana e interdisciplinaria. Para las Estancias Residenciales, agende su cita de información sin costo.",
   whatsappMessage:
     "Hola. Quiero información sobre la residencia de puertas abiertas de MentalCareClinic en Tuxtla Gutiérrez.",
   whatsappConsulta:
@@ -44,7 +44,7 @@ export const home = {
   paraQuien: {
     titulo: "Cuándo podemos orientarles",
     intro:
-      "Cada situación se valora por separado. Una cita informativa sirve para ver qué servicio conviene revisar.",
+      "Cada situación se valora por separado. Agendar su cita sirve para ver qué servicio conviene revisar.",
     items: [
       "Dificultades emocionales o psicológicas que requieren atención especializada.",
       "Necesidad de valoración o seguimiento psiquiátrico.",
@@ -88,8 +88,9 @@ export const home = {
         texto: "Por WhatsApp o con una llamada. Cuéntenos, en pocas líneas, qué está pasando.",
       },
       {
-        titulo: "Cita informativa",
-        texto: "Es una cita de información sin costo y puede ser virtual o presencial.",
+        titulo: "Cita",
+        texto:
+          "Para Consulta Externa, agende su cita. Para las Estancias Residenciales, la cita de información es sin costo: puede ser presencial en MentalCareClinic o en línea, y se agenda por WhatsApp al 961 100 3707.",
       },
       {
         titulo: "Valoración",
@@ -131,8 +132,8 @@ export const home = {
   },
   faqs: [
     {
-      q: "¿La cita informativa tiene costo?",
-      a: "No. Puede hacerse de manera virtual o presencial.",
+      q: "¿La cita de información de la Estancia Residencial tiene costo?",
+      a: "No. Es para pedir información de las Estancias Residenciales. Puede ser presencial en MentalCareClinic o en línea, y se agenda por WhatsApp al 961 100 3707.",
     },
     {
       q: "¿Cómo saber si hace falta consulta externa o estancia residencial?",
@@ -158,6 +159,6 @@ export const home = {
   cierre: {
     titulo: "Si busca el paso entre el hospital y la casa",
     texto:
-      "La cita de información es sin costo. Puede escribirnos por WhatsApp o llamar. Le decimos con claridad si la residencia de puertas abiertas es una opción, o si conviene otro servicio.",
+      "La cita de información de las Estancias Residenciales es sin costo. Puede ser presencial en MentalCareClinic o en línea, y se agenda por WhatsApp al 961 100 3707. Le decimos con claridad si la residencia de puertas abiertas es una opción, o si conviene otro servicio.",
   },
 } as const;
