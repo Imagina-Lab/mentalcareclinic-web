@@ -203,7 +203,8 @@ if (joined.includes("facebook.net") || joined.includes("fbq(") || joined.include
 if (joined.includes('id="consent"') || joined.includes("data-ga4=")) {
   fail("Sin PUBLIC_GA4_ID no debe haber aviso ni identificador de analítica");
 }
-for (const ruta of rutasDeAvisoEn(joined)) fail(`Quedó un enlace al aviso de privacidad (${ruta})`);
+for (const ruta of rutasDeAvisoEn(joined)) fail(`Quedó un enlace a una ruta de aviso no publicada (${ruta})`);
+if (!joined.includes('href="/avisodeprivacidad"')) fail("Falta el enlace público a /avisodeprivacidad");
 
 const ejemplo = await readFile(".env.example", "utf8");
 const lineaIndexar = ejemplo.split("\n").find((linea) => linea.startsWith("PUBLIC_INDEXAR="));
@@ -257,7 +258,10 @@ else {
   if (locs.length !== rutasPublicas.length) {
     fail(`sitemap.xml tiene ${locs.length} URLs; rutasPublicas tiene ${rutasPublicas.length}`);
   }
-  for (const ruta of rutasDeAvisoEn(sitemap)) fail(`sitemap incluye el aviso de privacidad (${ruta})`);
+  for (const ruta of rutasDeAvisoEn(sitemap)) fail(`sitemap incluye una ruta de aviso no publicada (${ruta})`);
+  if (!locs.includes(canonicalDe("/avisodeprivacidad"))) {
+    fail("sitemap no incluye /avisodeprivacidad");
+  }
   for (const ruta of rutasPublicas) {
     const loc = canonicalDe(ruta);
     if (!locs.includes(loc)) fail(`sitemap no incluye ${loc}`);

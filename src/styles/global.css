@@ -995,6 +995,10 @@ main :is(p, li, blockquote) {
   margin-top: 2rem;
 }
 
+.aviso a {
+  overflow-wrap: anywhere;
+}
+
 @media (min-width: 768px) {
   h1 {
     font-size: 2.4rem;

@@ -35,7 +35,7 @@ npm run preview
 | Consulta externa | `src/content/consulta.ts` |
 | Historia | `src/content/historia.ts` |
 | Contacto | `src/content/contacto.ts` |
-| Aviso de privacidad | `src/content/privacidad.ts` |
+| Aviso de privacidad | `src/pages/avisodeprivacidad.astro` |
 | Colores y tipografía | `src/styles/global.css` |
 | Fotos nuevas | `src/assets/images/` y el componente que las usa |
 | Rutas viejas (`/inicio`, `/erpa`, `/erep`) | `vercel.json` |
@@ -72,7 +72,7 @@ Para activarla, el build tiene que recibir `PUBLIC_GA4_ID` con forma `G-XXXXXXXX
 
 Si el ID es válido, un aviso de cookies ofrece Aceptar y Rechazar con el mismo peso visual. La decisión se guarda en el navegador y el pie tiene «Cambiar la decisión de cookies». Antes de aceptar no se pide nada a Google. Consent Mode v2 arranca con todo en `denied`. `ad_storage`, `ad_user_data` y `ad_personalization` se quedan en `denied`. `allow_google_signals` queda en `false`. Tras aceptar, solo `analytics_storage` pasa a `granted`. Al revocar, el sitio borra `_ga` y `_ga_*` en el host actual y en el dominio padre (`.mentalcareclinic.com`), con `path=/`.
 
-Los eventos, solo con consentimiento, son `contacto_whatsapp` (cualquier enlace a wa.me) y `contacto_llamada` (cualquier enlace `tel:`). No se envía el texto del mensaje ni información clínica. El aviso no enlaza al aviso de privacidad, que sigue sin publicarse.
+Los eventos, solo con consentimiento, son `contacto_whatsapp` (cualquier enlace a wa.me) y `contacto_llamada` (cualquier enlace `tel:`). No se envía el texto del mensaje ni información clínica. El aviso de cookies no enlaza al aviso de privacidad. El pie sí enlaza a `/avisodeprivacidad`.
 
 ## Rutas
 
@@ -80,13 +80,13 @@ Los eventos, solo con consentimiento, son `contacto_whatsapp` (cualquier enlace 
 | --- | --- |
 | `/` | Inicio, empujando a la residencia |
 | `/residencia-puertas-abiertas` | Estancia Residencial de Puertas Abiertas |
-| `/estabilizacion` | Estabilización psiquiátrica (EREP) |
+| `/estabilizacion` | Estancia Breve para Estabilización (EREP) |
 | `/consulta-externa` | Consulta externa |
 | `/historia` | Nuestra historia. «Clínica AT» solo se publica aquí. |
 | `/contacto` | Teléfono, WhatsApp, dirección confirmada y mapa |
 | `/404` | Página no encontrada |
 
-`/avisodeprivacidad` no se publica. El borrador sigue en `src/content/privacidad.ts` y `src/borradores/aviso-de-privacidad.astro`, fuera de `src/pages`, del sitemap y de los enlaces, hasta que un abogado entregue el texto.
+`/avisodeprivacidad` publica el aviso provisional del 17 de diciembre de 2026. `/privacidad` redirige ahí con 301. El sitio sigue en `noindex` hasta que se autorice la publicación.
 
 El mapa de contacto no se incrusta hasta que usted pulsa «Mostrar mapa». Hay un mapa por unidad, con su domicilio y el CP 29034. Consulta Externa: Av. 15 Norte Oriente 539, interior A, col. La Pimienta, CP 29034, Tuxtla Gutiérrez. Estancia Residencial: Av. 15 Norte Oriente 539, interiores 2, 3, 4 y 5, col. La Pimienta, CP 29034, Tuxtla Gutiérrez. El iframe usa `https://www.google.com/maps/embed` con un pin compartido en 16.76675, -93.10910 (15 Norte Oriente 539, entre 4a y 5a Oriente) y zoom 18, sin API key. La CSP solo permite `frame-src https://www.google.com/maps/embed`. También hay un enlace para abrirlo en Google Maps.
 
@@ -108,12 +108,12 @@ Están en `pendientes` de `src/config/site.ts`. No salen en el HTML ni en el JSO
 | Coordenadas | El mapa se abre con la calle confirmada. No hay latitud ni longitud. |
 | Aviso o permiso COFEPRIS | No hay bloque de licencia en el pie ni en contacto. |
 | Precio desde | El texto dice que el tabulador se acuerda en la valoración. No hay cifra. |
-| Nombre, fotografía y cédula del equipo | Se usa el texto neutro del equipo. No hay nombres ni cédulas. La historia sigue nombrando a Pedro Luis Maldonado Gordillo; la cédula y la institución quedan pendientes. |
+| Nombre, fotografía y cédula del equipo | Se usa el texto neutro del equipo. No hay nombres ni cédulas. El origen de la historia no nombra a una persona física. |
 | Recorrido | Hay fotos de la casa, un consultorio y una habitación. Falta un recorrido. |
 | TikTok | No se publica. |
 | Casa de medio camino | No se usa. La historia menciona Medio Camino como otro dispositivo, no como nombre de la ERPA. |
 | alternateName (Clínica AT, Clínica para el Cuidado Mental) | Retirado. «Clínica AT» no es marca, enlace ni contacto. Solo se publica en `/historia`. |
-| Aviso de privacidad | El borrador no se publica y este texto no autoriza a publicarlo. El primer párrafo ya trae, sin revisión del abogado, el nombre de la asociación y el domicilio de Calzada al Sumidero. Se quitaron del aviso las frases de domicilio fiscal y de RFC; esos marcadores siguen en `pendientes` y no salen en el HTML. Siguen pendientes correo y teléfono de privacidad, responsable, CURP, facturación, videovigilancia, encargados, aseguradoras, plazos, NOM, PROFECO, menores, fecha y aviso simplificado. Tiene que revisarlo un abogado. |
+| Aviso de privacidad | El texto provisional del 17 de diciembre de 2026 se publica en `/avisodeprivacidad`. `/privacidad` redirige con 301. El sitio sigue en `noindex`. |
 
 También faltan, y no viven en el sitio porque son accesos:
 

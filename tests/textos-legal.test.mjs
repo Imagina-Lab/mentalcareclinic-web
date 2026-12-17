@@ -7,10 +7,10 @@ const EXPECTATIVAS =
   "Cada proceso es distinto. La EREP es un periodo breve de estabilización y reorganización para continuar el tratamiento; en la valoración inicial el equipo le explica qué puede esperar en su caso y revisan juntos el avance.";
 
 const PARRAFO_LEGAL =
-  "El amor lo-cura todo, A.C., asociación civil sin fines de lucro que opera con los nombres comerciales “MentalCareClinic - Consulta Externa” y “MentalCareClinic - Estancia Residencial”, con domicilio en Calzada al Sumidero núm. 2224, col. El Valle, C.P. 29010, Tuxtla Gutiérrez, Chiapas, México, es responsable del tratamiento de sus datos personales. Le atendemos en Av. 15 Norte Oriente núm. 539, col. La Pimienta, C.P. 29034, Tuxtla Gutiérrez, Chiapas: Consulta Externa en el interior A y Estancia Residencial en los interiores 2, 3, 4 y 5.";
+  "El amor lo-cura todo, A.C., asociación civil sin fines de lucro, que opera bajo los nombres comerciales «MentalCareClinic - Consulta Externa» y «MentalCareClinic - Estancia Residencial» (en adelante, «MentalCareClinic» o «el responsable»), con domicilio legal en Calzada al Sumidero núm. 2224, col. El Valle, C.P. 29010, Tuxtla Gutiérrez, Chiapas, México, es responsable del tratamiento de sus datos personales conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP).";
 
 const FINALIDADES =
-  "b) prestar atención de psiquiatría, psicología, psicoterapia, enfermería y acompañamiento;";
+  "Valorar la pertinencia de un ingreso y prestar los servicios de la Estancia Residencial: la Valoración Global, la Estancia Breve para Estabilización (EREP), la Residencia de Puertas Abiertas (ERPA) y Medio Camino, en horarios fijos y sin pernocta.";
 
 function plano(texto) {
   return texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -38,21 +38,21 @@ test("las expectativas de la EREP no contienen cura ni garantiza", () => {
 
 test("el aviso trae el párrafo legal y ya no publica domicilio fiscal ni RFC", () => {
   const fuente = readFileSync(new URL("../src/content/privacidad.ts", import.meta.url), "utf8");
-  const borrador = readFileSync(new URL("../src/borradores/aviso-de-privacidad.astro", import.meta.url), "utf8");
-  assert.equal(fuente.includes(PARRAFO_LEGAL), true);
-  assert.equal(fuente.includes(FINALIDADES), true);
+  const publico = fuente.replaceAll("**", "");
+  const pagina = readFileSync(new URL("../src/pages/avisodeprivacidad.astro", import.meta.url), "utf8");
+  assert.equal(publico.includes(PARRAFO_LEGAL), true);
+  assert.equal(publico.includes(FINALIDADES), true);
+  assert.equal(fuente.includes("Última actualización: 17 de diciembre de 2026"), true);
   assert.equal(fuente.includes("Domicilio fiscal:"), false);
   assert.equal(fuente.includes("RFC:"), false);
-  assert.equal(fuente.includes("pendientes.domicilioFiscal"), false);
-  assert.equal(fuente.includes("pendientes.rfc"), false);
-  assert.match(fuente, /\$\{pendientes\.correoPrivacidad\}/);
-  assert.match(fuente, /\[REVISAR CON ABOGADO/);
+  assert.equal(fuente.includes("pendientes."), false);
+  assert.doesNotMatch(fuente, /\[(PENDIENTE|ABOGADO|VER ACTA|POR CONFIRMAR|BORRADOR|VERIFICAR|REVISAR)/);
+  assert.doesNotMatch(pagina, /<form\b/i);
+  assert.doesNotMatch(fuente, /<form\b/i);
   const sitio = readFileSync(new URL("../src/config/site.ts", import.meta.url), "utf8");
   assert.match(sitio, /\[POR CONFIRMAR: RFC\]/);
   assert.match(sitio, /\[POR CONFIRMAR: domicilio fiscal\]/);
   assert.match(sitio, /\[POR CONFIRMAR: razón social o nombre de la persona física titular\]/);
-  assert.doesNotMatch(borrador, /<form\b/i);
-  assert.doesNotMatch(fuente, /<form\b/i);
 });
 
 /**
@@ -68,13 +68,13 @@ function fallasMedicinaGeneral(textos) {
   return fallas;
 }
 
-test("el borrador del aviso y privacidad.ts no contienen medicina general", () => {
+test("el aviso público no contiene medicina general", () => {
   const fuente = readFileSync(new URL("../src/content/privacidad.ts", import.meta.url), "utf8");
-  const borrador = readFileSync(new URL("../src/borradores/aviso-de-privacidad.astro", import.meta.url), "utf8");
+  const pagina = readFileSync(new URL("../src/pages/avisodeprivacidad.astro", import.meta.url), "utf8");
   assert.deepEqual(
     fallasMedicinaGeneral([
       { ruta: "src/content/privacidad.ts", cuerpo: fuente },
-      { ruta: "src/borradores/aviso-de-privacidad.astro", cuerpo: borrador },
+      { ruta: "src/pages/avisodeprivacidad.astro", cuerpo: pagina },
     ]),
     [],
   );
@@ -89,7 +89,7 @@ test("la guarda del borrador falla si medicina general aparece en el texto", () 
 });
 
 const FACTURACION =
-  "Datos de facturación y pago: nombre o razón social de quien paga, RFC, régimen fiscal, domicilio fiscal, uso de CFDI, correo para recibir facturas y referencias de pago. El pago de los servicios se hace en efectivo o por transferencia bancaria. No publicamos números de cuenta.";
+  "Datos de facturación y pago: nombre o razón social de quien paga, RFC, régimen fiscal, domicilio fiscal, uso de CFDI y correo para recibir facturas. El pago se hace en efectivo o por transferencia bancaria a la cuenta de la A.C.";
 
 const COORDINACION =
   "Comunicación con el médico o el profesional de salud que ya atiende a su familiar, con su consentimiento, o valoración del equipo de la clínica cuando hace falta para dar continuidad.";
@@ -100,7 +100,7 @@ const PSIQUIATRIA_EQUIPO =
 test("los textos de facturación y de residencia quedan fijos", () => {
   const privacidad = readFileSync(new URL("../src/content/privacidad.ts", import.meta.url), "utf8").split("\n");
   const residencia = readFileSync(new URL("../src/content/residencia.ts", import.meta.url), "utf8").split("\n");
-  assert.equal(privacidad[31].includes(FACTURACION), true);
+  assert.equal(privacidad.join("\n").replaceAll("**", "").includes(FACTURACION), true);
   assert.equal(residencia[101].includes(COORDINACION), true);
   assert.equal(residencia[235].includes(PSIQUIATRIA_EQUIPO), true);
   assert.equal(privacidad.join("\n").includes("pendientes.facturacion"), false);

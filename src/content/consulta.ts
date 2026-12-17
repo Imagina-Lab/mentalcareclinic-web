@@ -10,7 +10,7 @@ export const consulta = {
     "Hola. Quiero agendar una cita de consulta externa en MentalCareClinic, en Tuxtla Gutiérrez.",
   eyebrow: "Consulta externa",
   intro:
-    "Cuidar la salud mental también es darse un espacio para comprender lo que se está viviendo y recibir la atención adecuada. La consulta es individualizada, para adolescentes y adultos, y hay acompañamiento psicológico para parejas y familias.",
+    "MentalCareClinic - Consulta Externa es un área independiente de la Estancia Residencial, con objetivos y administración propios. Cuidar la salud mental también es darse un espacio para comprender lo que se está viviendo y recibir la atención adecuada. La consulta es individualizada, para adolescentes y adultos, y hay acompañamiento psicológico para parejas y familias.",
   enfoque:
     "El trabajo no se queda solo en el síntoma. Cada caso se comprende de forma integral y, cuando hace falta, se coordinan distintas especialidades.",
   espacio:

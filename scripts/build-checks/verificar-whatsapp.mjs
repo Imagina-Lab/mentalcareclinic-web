@@ -58,22 +58,17 @@ const PROHIBIDO = [
 ];
 
 /**
- * Domicilio de Calzada al Sumidero (C.P. 29010) y la razón social del aviso.
- * Solo pueden salir en el cuerpo de /avisodeprivacidad, la ruta del borrador
- * en src/borradores/aviso-de-privacidad.astro. Esa página no está en src/pages
- * y hoy no entra en dist. Siguen prohibidos en el pie, en /contacto, en
- * /privacidad y en cualquier otra salida. 29037 e «interior 1» no se exceptúan.
+ * Calzada al Sumidero (C.P. 29010) solo puede salir en el cuerpo de
+ * /avisodeprivacidad, ya publicada. Sigue prohibido en el pie y en el resto
+ * del sitio. 29037 e «interior 1» no se exceptúan.
+ * «El amor lo-cura todo» y «A.C.» ya son texto público (portada, historia,
+ * carteles y aviso). Siguen prohibidos en el pie.
  */
 export const RUTA_AVISO = "/avisodeprivacidad";
-export const RUTAS_AVISO_NO_PUBLICADAS = ["/avisodeprivacidad", "/aviso-de-privacidad"];
+export const RUTAS_AVISO_NO_PUBLICADAS = ["/aviso-de-privacidad"];
 
-const SOLO_EN_AVISO = new Set([
-  "29010",
-  "Sumidero",
-  "Calzada",
-  "El amor lo-cura todo",
-  "A.C.",
-]);
+const SOLO_EN_AVISO = new Set(["29010", "Sumidero", "Calzada"]);
+const MARCA_PUBLICA = new Set(["El amor lo-cura todo", "A.C."]);
 
 function aparece(texto, cuerpo) {
   return texto === "593" ? /\b593\b/.test(cuerpo) : cuerpo.includes(texto);
@@ -153,8 +148,14 @@ export function revisarWhatsapp({ fuente = "", archivos = [] }) {
     const pie = cuerpo.match(/<footer\b[\s\S]*<\/footer>/i)?.[0] ?? "";
     const sinPie = pie ? cuerpo.replace(pie, "") : cuerpo;
     for (const texto of PROHIBIDO) {
-      if (SOLO_EN_AVISO.has(texto)) {
+      if (MARCA_PUBLICA.has(texto) || SOLO_EN_AVISO.has(texto)) {
         if (pie && aparece(texto, pie)) fallas.push(`${donde}: aparece «${texto}» en el pie`);
+      }
+      if (MARCA_PUBLICA.has(texto)) {
+        if (!ruta && aparece(texto, cuerpo)) fallas.push(`${donde}: aparece «${texto}»`);
+        continue;
+      }
+      if (SOLO_EN_AVISO.has(texto)) {
         if (aparece(texto, sinPie) && rutaPublica(ruta) !== RUTA_AVISO) {
           fallas.push(`${donde}: aparece «${texto}»`);
         }

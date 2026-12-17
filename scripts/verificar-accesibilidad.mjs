@@ -4,7 +4,7 @@ import { chromeEjecutable, servir } from "./servir.mjs";
 
 const puerto = 8794;
 const origen = `http://127.0.0.1:${puerto}`;
-const paginas = ["/", "/estabilizacion", "/contacto"];
+const paginas = ["/", "/estabilizacion", "/contacto", "/consulta-externa", "/avisodeprivacidad"];
 const paginasPublicas = [
   "/",
   "/residencia-puertas-abiertas",

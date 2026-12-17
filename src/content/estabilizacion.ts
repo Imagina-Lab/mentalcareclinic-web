@@ -1,14 +1,14 @@
-/** Textos de la Estancia Residencial de Estabilización Psiquiátrica (antes /erep). */
+/** Textos de la Estancia Breve para Estabilización (EREP; antes /erep). */
 
 export const estabilizacion = {
-  title: "Estancia psiquiátrica breve en Tuxtla | MentalCareClinic",
+  title: "Estancia Breve para Estabilización en Tuxtla | MentalCareClinic",
   description:
     "Estancia residencial en Tuxtla Gutiérrez para un periodo de estabilización con psiquiatría, enfermería y familia, sin hospitalización. Conversemos.",
-  h1: "Estancia psiquiátrica breve en Tuxtla Gutiérrez",
+  h1: "Estancia Breve para Estabilización en Tuxtla Gutiérrez",
   lead: "Estancia residencial en Tuxtla Gutiérrez para un periodo de estabilización con psiquiatría, enfermería y familia, sin hospitalización. Conversemos.",
   whatsappMessage:
-    "Hola. Quiero información sobre la estancia de estabilización psiquiátrica (EREP) de MentalCareClinic.",
-  eyebrow: "Estancia Residencial de Estabilización Psiquiátrica · EREP",
+    "Hola. Quiero información sobre la Estancia Breve para Estabilización (EREP) de MentalCareClinic.",
+  eyebrow: "Estancia Breve para Estabilización · EREP",
   definicion:
     "La EREP es una estancia residencial temporal para personas que necesitan un periodo breve de mayor contención, observación clínica, supervisión de la medicación, cuidados básicos y acompañamiento profesional. Busca favorecer la estabilización psiquiátrica. No es una hospitalización.",
   duracion:

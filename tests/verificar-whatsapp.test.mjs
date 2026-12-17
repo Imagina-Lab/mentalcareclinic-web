@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
-import path from "node:path";
+import { readFileSync } from "node:fs";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
 import { RUTA_AVISO, revisarWhatsapp } from "../scripts/build-checks/verificar-whatsapp.mjs";
 
 const DOMICILIOS =
@@ -43,9 +41,9 @@ function paginaCon(ruta, { principal = "", pie = "" } = {}) {
 
 function parrafoLegal() {
   const fuente = readFileSync(new URL("../src/content/privacidad.ts", import.meta.url), "utf8");
-  const coincidencia = fuente.match(/"(El amor lo-cura todo, A\.C\..*)"/);
+  const coincidencia = fuente.match(/"(\*\*El amor lo-cura todo, A\.C\.\*\*[^"]*)"/);
   assert.ok(coincidencia, "falta el párrafo del domicilio legal");
-  return coincidencia[1];
+  return coincidencia[1].replaceAll("**", "");
 }
 
 const consulta = pagina(
@@ -193,40 +191,21 @@ test("data-unidad=general acepta el 3707 y no el 2795", () => {
   assert.ok(mal.some((falla) => falla.includes("no coincide")));
 });
 
-function archivosDe(dir) {
-  const archivos = [];
-  for (const entrada of readdirSync(dir, { withFileTypes: true })) {
-    const completo = path.join(dir, entrada.name);
-    if (entrada.isDirectory()) archivos.push(...archivosDe(completo));
-    else archivos.push(completo);
-  }
-  return archivos;
-}
-
-test("la excepción usa solo la ruta del borrador, que hoy no se publica", () => {
-  const borrador = readFileSync(new URL("../src/borradores/aviso-de-privacidad.astro", import.meta.url), "utf8");
-  const rutas = [...borrador.matchAll(/\bpath="([^"]+)"/g)].map((coincidencia) => coincidencia[1]);
-  assert.deepEqual(rutas, [RUTA_AVISO]);
+test("el aviso público vive en /avisodeprivacidad y el alias viejo no se publica", () => {
+  const pagina = readFileSync(new URL("../src/pages/avisodeprivacidad.astro", import.meta.url), "utf8");
+  assert.match(pagina, /path="\/avisodeprivacidad"/);
   assert.equal(RUTA_AVISO, "/avisodeprivacidad");
   assert.notEqual(RUTA_AVISO, "/aviso-de-privacidad");
   assert.notEqual(RUTA_AVISO, "/privacidad");
-
-  const paginas = archivosDe(fileURLToPath(new URL("../src/pages/", import.meta.url)));
-  assert.ok(paginas.length > 0);
-  for (const archivo of paginas) {
-    const cuerpo = readFileSync(archivo, "utf8");
-    assert.equal(cuerpo.includes("content/privacidad"), false, archivo);
-    assert.equal(cuerpo.includes("/avisodeprivacidad"), false, archivo);
-    assert.equal(cuerpo.includes("/aviso-de-privacidad"), false, archivo);
-    assert.equal(cuerpo.includes("/privacidad"), false, archivo);
-  }
+  assert.equal(pagina.includes("/aviso-de-privacidad"), false);
+  assert.equal(pagina.includes('href="/privacidad"'), false);
 });
 
-test("el sitio generado no puede enlazar /avisodeprivacidad ni /aviso-de-privacidad", async () => {
+test("solo el alias no publicado cuenta como enlace prohibido", async () => {
   const { rutasDeAvisoEn } = await import("../scripts/build-checks/verificar-sitio.mjs");
-  assert.deepEqual(rutasDeAvisoEn("https://mentalcareclinic.com/avisodeprivacidad"), ["/avisodeprivacidad"]);
+  assert.deepEqual(rutasDeAvisoEn("https://mentalcareclinic.com/avisodeprivacidad"), []);
   assert.deepEqual(rutasDeAvisoEn("https://mentalcareclinic.com/aviso-de-privacidad"), ["/aviso-de-privacidad"]);
-  assert.deepEqual(rutasDeAvisoEn("<a href=\"/avisodeprivacidad\">aviso</a>"), ["/avisodeprivacidad"]);
+  assert.deepEqual(rutasDeAvisoEn("<a href=\"/avisodeprivacidad\">aviso</a>"), []);
   assert.deepEqual(rutasDeAvisoEn("<a href=\"/aviso-de-privacidad\">aviso</a>"), ["/aviso-de-privacidad"]);
   assert.deepEqual(rutasDeAvisoEn("sin aviso"), []);
 });
@@ -320,8 +299,15 @@ test("el párrafo legal del aviso solo pasa en el cuerpo de la ruta del aviso", 
     });
     assert.ok(fallas.some((falla) => falla.includes("Sumidero")), ruta);
     assert.ok(fallas.some((falla) => falla.includes("29010")), ruta);
-    assert.ok(fallas.some((falla) => falla.includes("El amor lo-cura todo")), ruta);
-    assert.ok(fallas.some((falla) => falla.includes("A.C.")), ruta);
+  }
+
+  for (const ruta of ["/", "/historia", "/consulta-externa"]) {
+    const marca = revisarWhatsapp({
+      fuente: FUENTE,
+      archivos: [paginaCon(ruta, { principal: "El amor lo-cura todo, A.C." })],
+    });
+    assert.equal(marca.some((falla) => falla.includes("El amor lo-cura todo")), false, ruta);
+    assert.equal(marca.some((falla) => falla.includes("A.C.")), false, ruta);
   }
 
   const enPie = revisarWhatsapp({

@@ -35,8 +35,6 @@ export const pendientes = {
   menores: "[POR CONFIRMAR CON ABOGADO: reglas para menores y personas que no pueden consentir]",
   tiktok: "[POR CONFIRMAR: cuenta de TikTok, si existe]",
   coordenadas: "[POR CONFIRMAR: coordenadas para el mapa]",
-  casaDeMedioCamino:
-    "[POR CONFIRMAR: si la residencia debe presentarse también como casa de medio camino]",
   avisoSimplificado: "[POR CONFIRMAR CON ABOGADO: texto del aviso de privacidad simplificado]",
 } as const;
 
@@ -85,7 +83,7 @@ export const site = {
   email: "info@mentalcareclinic.com",
   emailHref: "mailto:info@mentalcareclinic.com",
   descripcionCorta:
-    "Clínica de salud mental en Tuxtla Gutiérrez, Chiapas. Consulta externa y estancia residencial.",
+    "Clínica de salud mental en Tuxtla Gutiérrez, Chiapas. Consulta Externa y Estancia Residencial, áreas independientes.",
   posicionamiento:
     "Una residencia abierta y voluntaria de salud mental en Tuxtla Gutiérrez: el paso entre el hospital y la casa.",
   direccion: {
@@ -138,6 +136,7 @@ export const rutasPublicas = [
   "/consulta-externa",
   "/historia",
   "/contacto",
+  "/avisodeprivacidad",
 ] as const;
 
 const GA4_RE = /^G-[A-Z0-9]+$/i;
@@ -216,6 +215,7 @@ export function alcanceDeRuta(path: string): AlcancePagina {
     "/",
     "/historia",
     "/contacto",
+    "/avisodeprivacidad",
     "/para-profesionales",
     "/preguntas-frecuentes",
     "/404",
@@ -309,7 +309,7 @@ export function datosEstructurados(
           },
           {
             "@type": "MedicalTherapy",
-            name: "Estancia Residencial de Estabilización Psiquiátrica (EREP)",
+            name: "Estancia Breve para Estabilización (EREP)",
             url: canonical("/estabilizacion"),
           },
           {
