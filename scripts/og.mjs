@@ -26,5 +26,5 @@ const compuesto = await sharp(base)
 
 await sharp(compuesto)
   .resize(1200, 630)
-  .jpeg({ quality: 82, mozjpeg: true })
+  .jpeg({ quality: 90, chromaSubsampling: "4:4:4", mozjpeg: true })
   .toFile("public/og.jpg");
