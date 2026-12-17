@@ -111,7 +111,7 @@ export const site = {
   ogImageWidth: 1200,
   ogImageHeight: 630,
   ogImageAlt:
-    "Estancia Residencial de Puertas Abiertas (ERPA): casa de MentalCareClinic en Tuxtla Gutiérrez",
+    "Ilustración de una casa blanca de dos pisos con la puerta abierta y el logotipo de MentalCareClinic, en tonos azules",
 } as const;
 
 /** Textos visibles mientras faltan datos que no deben publicarse. */
