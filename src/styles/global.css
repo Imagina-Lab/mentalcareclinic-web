@@ -444,6 +444,58 @@ a:hover {
   height: auto;
 }
 
+.cartel {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: #222d38;
+  color: #fff;
+}
+
+.cartel--arco {
+  border-radius: 12rem 12rem 1.25rem 1.25rem;
+}
+
+.cartel picture,
+.cartel img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cartel__texto {
+  padding: 1rem 1.25rem 1.15rem;
+  background: #222d38;
+}
+
+.cartel__titulo {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  color: #fff;
+  text-wrap: balance;
+}
+
+.cartel__linea {
+  margin: 0.4rem 0 0;
+  max-width: none;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  color: #eef4f8;
+}
+
+.cartel__pendiente {
+  margin: 0.5rem 0 0;
+  padding: 0.45rem 0.6rem;
+  border: 2px dashed #8dc8ef;
+  border-radius: 0.6rem;
+  background: #eef4f8;
+  color: #222d38;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
 .block {
   margin-top: 1.4rem;
 }

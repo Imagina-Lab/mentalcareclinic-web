@@ -1,0 +1,56 @@
+---
+interface Props {
+  base: string;
+  alt: string;
+  sizes: string;
+  titulo: string;
+  linea: string;
+  tituloEtiqueta?: "h3" | "p";
+  arco?: boolean;
+  priority?: boolean;
+  borrador?: boolean;
+  verificar?: string;
+}
+
+const {
+  base,
+  alt,
+  sizes,
+  titulo,
+  linea,
+  tituloEtiqueta = "p",
+  arco = false,
+  priority = false,
+  borrador = false,
+  verificar,
+} = Astro.props;
+const anchos = [400, 600, 800, 1200];
+const webp = anchos.map((ancho) => `/carteles/${base}-${ancho}.webp ${ancho}w`).join(", ");
+const png = anchos.map((ancho) => `/carteles/${base}-${ancho}.png ${ancho}w`).join(", ");
+const Titulo = tituloEtiqueta;
+---
+<figure class:list={["cartel", { "cartel--arco": arco }]}>
+  <picture>
+    <source type="image/webp" srcset={webp} sizes={sizes} />
+    <img
+      src={`/carteles/${base}-600.png`}
+      srcset={png}
+      sizes={sizes}
+      width="600"
+      height="600"
+      alt={alt}
+      loading={priority ? "eager" : "lazy"}
+      decoding="async"
+      fetchpriority={priority ? "high" : "low"}
+    />
+  </picture>
+  <figcaption class="cartel__texto">
+    <Titulo class="cartel__titulo">{titulo}</Titulo>
+    <p class="cartel__linea" data-verificar={verificar}>{linea}</p>
+    {
+      borrador && (
+        <p class="cartel__pendiente">[BORRADOR: pendiente de definir la titularidad de Consulta Externa]</p>
+      )
+    }
+  </figcaption>
+</figure>

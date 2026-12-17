@@ -87,8 +87,8 @@ try {
               natural: img.naturalWidth,
             };
           });
-          if (!servida.natural || servida.natural > 480) {
-            fallar(`/ escritorio: la fachada se sirve a ${servida.natural}px y se muestra a ${servida.muestra}px`);
+          if (!servida.natural || servida.natural > 600) {
+            fallar(`/ escritorio: la portada se sirve a ${servida.natural}px y se muestra a ${servida.muestra}px`);
           }
         }
       }

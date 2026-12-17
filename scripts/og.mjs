@@ -1,7 +1,1 @@
-import sharp from "sharp";
-
-await sharp("src/assets/images/fachada.png")
-  .rotate()
-  .resize(1200, 630, { fit: "cover", position: "north" })
-  .jpeg({ quality: 74, mozjpeg: true })
-  .toFile("public/og.jpg");
+/** public/og.jpg es el export 06-og-compartir-1200x630.jpg. No se recorta fachada.png. */
