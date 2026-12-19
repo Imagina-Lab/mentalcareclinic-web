@@ -1,31 +1,23 @@
-import { TEXTOS, respuestaJson, type ChatError } from "./contrato.ts";
-import { esEmergencia } from "./emergencia.ts";
-import { modeloActual, pedirRespuesta, type FetchLike } from "./openai.ts";
-import { origenPermitido } from "./origen.ts";
-import { promptDeSistema } from "./prompt.ts";
-import { contentTypeJson, leerCuerpoLimitado, validarSolicitud } from "./validar.ts";
+import { TEXTOS, respuestaJson } from "./contrato.mjs";
+import { esEmergencia } from "./emergencia.mjs";
+import { modeloActual, pedirRespuesta } from "./openai.mjs";
+import { origenPermitido } from "./origen.mjs";
+import { promptDeSistema } from "./prompt.mjs";
+import { contentTypeJson, leerCuerpoLimitado, validarSolicitud } from "./validar.mjs";
 
-export type OpcionesChat = {
-  env?: NodeJS.ProcessEnv;
-  fetchImpl?: FetchLike;
-  tiempoMs?: number;
-  ahora?: () => number;
-  registrar?: (linea: string) => void;
-};
-
-function error(estado: number, codigo: ChatError["codigo"], mensaje: string, extra?: Record<string, string>) {
+function error(estado, codigo, mensaje, extra) {
   return respuestaJson(estado, { tipo: "error", codigo, mensaje }, extra);
 }
 
-function registrar(opciones: OpcionesChat, linea: Record<string, unknown>) {
-  const salida = opciones.registrar ?? ((texto: string) => console.log(texto));
+function registrar(opciones, linea) {
+  const salida = opciones.registrar ?? ((texto) => console.log(texto));
   salida(JSON.stringify(linea));
 }
 
-export async function manejarChat(request: Request, opciones: OpcionesChat = {}) {
+export async function manejarChat(request, opciones = {}) {
   const inicio = (opciones.ahora ?? Date.now)();
   const env = opciones.env ?? process.env;
-  const terminar = (respuesta: Response, estado: string, extra: Record<string, unknown> = {}) => {
+  const terminar = (respuesta, estado, extra = {}) => {
     registrar(opciones, {
       evento: "chat",
       estado,
@@ -58,7 +50,7 @@ export async function manejarChat(request: Request, opciones: OpcionesChat = {})
     return terminar(error(400, "solicitud_invalida", TEXTOS.solicitudInvalida), "cuerpo");
   }
 
-  let json: unknown;
+  let json;
   try {
     json = JSON.parse(leido.texto);
   } catch {

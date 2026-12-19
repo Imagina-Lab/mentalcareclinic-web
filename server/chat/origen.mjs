@@ -5,7 +5,7 @@ const LOCALES = new Set([
   "http://localhost:8791",
 ]);
 
-function origenDeUrl(valor: string) {
+function origenDeUrl(valor) {
   try {
     return new URL(valor).origin;
   } catch {
@@ -13,8 +13,8 @@ function origenDeUrl(valor: string) {
   }
 }
 
-export function origenesPermitidos(request: Request, env: NodeJS.ProcessEnv = process.env) {
-  const permitidos = new Set<string>();
+export function origenesPermitidos(request, env = process.env) {
+  const permitidos = new Set();
   const host = request.headers.get("host");
   if (host) permitidos.add(`https://${host}`);
   if (env.VERCEL_BRANCH_URL) permitidos.add(`https://${env.VERCEL_BRANCH_URL}`);
@@ -25,7 +25,7 @@ export function origenesPermitidos(request: Request, env: NodeJS.ProcessEnv = pr
   return permitidos;
 }
 
-export function origenPermitido(request: Request, env: NodeJS.ProcessEnv = process.env) {
+export function origenPermitido(request, env = process.env) {
   const sitio = request.headers.get("sec-fetch-site");
   if (sitio && sitio !== "same-origin") return false;
   const permitidos = origenesPermitidos(request, env);

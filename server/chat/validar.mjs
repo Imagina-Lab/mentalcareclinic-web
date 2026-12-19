@@ -1,5 +1,3 @@
-import type { ChatRequest, Mensaje, Rol } from "./contrato.ts";
-
 export const MAX_CUERPO = 16 * 1024;
 export const MAX_MENSAJE = 500;
 export const MAX_ASISTENTE = 900;
@@ -8,11 +6,11 @@ export const MAX_MENSAJES_HISTORIAL = 16;
 
 const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
 
-export function puntosDeCodigo(texto: string) {
+export function puntosDeCodigo(texto) {
   return [...texto].length;
 }
 
-function textoValido(texto: unknown, maximo: number) {
+function textoValido(texto, maximo) {
   if (typeof texto !== "string") return false;
   if (CONTROL.test(texto)) return false;
   const limpio = texto.trim();
@@ -20,10 +18,10 @@ function textoValido(texto: unknown, maximo: number) {
   return largo >= 1 && largo <= maximo;
 }
 
-export async function leerCuerpoLimitado(request: Request, tope = MAX_CUERPO) {
-  if (!request.body) return { ok: true as const, texto: "" };
+export async function leerCuerpoLimitado(request, tope = MAX_CUERPO) {
+  if (!request.body) return { ok: true, texto: "" };
   const lector = request.body.getReader();
-  const trozos: Uint8Array[] = [];
+  const trozos = [];
   let total = 0;
   while (true) {
     const { done, value } = await lector.read();
@@ -35,7 +33,7 @@ export async function leerCuerpoLimitado(request: Request, tope = MAX_CUERPO) {
       } catch {
         /* El tope ya se alcanzó. */
       }
-      return { ok: false as const, motivo: "cuerpo" };
+      return { ok: false, motivo: "cuerpo" };
     }
     trozos.push(value);
   }
@@ -45,25 +43,25 @@ export async function leerCuerpoLimitado(request: Request, tope = MAX_CUERPO) {
     bytes.set(trozo, offset);
     offset += trozo.byteLength;
   }
-  return { ok: true as const, texto: new TextDecoder().decode(bytes) };
+  return { ok: true, texto: new TextDecoder().decode(bytes) };
 }
 
-function rolDe(valor: unknown): Rol | "" {
+function rolDe(valor) {
   return valor === "usuario" || valor === "asistente" ? valor : "";
 }
 
-function historialValido(valor: unknown): Mensaje[] | null {
+function historialValido(valor) {
   if (!Array.isArray(valor)) return null;
-  const mensajes: Mensaje[] = [];
+  const mensajes = [];
   for (const item of valor) {
     if (!item || typeof item !== "object" || Array.isArray(item)) return null;
     const claves = Object.keys(item);
     if (claves.length !== 2 || !claves.includes("rol") || !claves.includes("texto")) return null;
-    const rol = rolDe((item as { rol: unknown }).rol);
+    const rol = rolDe(item.rol);
     if (!rol) return null;
     const maximo = rol === "usuario" ? MAX_MENSAJE : MAX_ASISTENTE;
-    if (!textoValido((item as { texto: unknown }).texto, maximo)) return null;
-    mensajes.push({ rol, texto: String((item as { texto: string }).texto).trim() });
+    if (!textoValido(item.texto, maximo)) return null;
+    mensajes.push({ rol, texto: String(item.texto).trim() });
   }
   for (let i = 1; i < mensajes.length; i += 1) {
     if (mensajes[i].rol === mensajes[i - 1].rol) return null;
@@ -72,43 +70,38 @@ function historialValido(valor: unknown): Mensaje[] | null {
   return mensajes;
 }
 
-export function truncarHistorial(historial: Mensaje[]) {
+export function truncarHistorial(historial) {
   if (historial.length <= MAX_MENSAJES_HISTORIAL) return historial;
   return historial.slice(-MAX_MENSAJES_HISTORIAL);
 }
 
-export type ResultadoValidacion =
-  | { ok: true; datos: ChatRequest; limite: boolean }
-  | { ok: false };
-
-export function validarSolicitud(valor: unknown): ResultadoValidacion {
+export function validarSolicitud(valor) {
   if (!valor || typeof valor !== "object" || Array.isArray(valor)) return { ok: false };
-  const cuerpo = valor as Record<string, unknown>;
-  const claves = Object.keys(cuerpo);
+  const claves = Object.keys(valor);
   if (claves.some((clave) => clave !== "mensaje" && clave !== "historial" && clave !== "turno")) {
     return { ok: false };
   }
-  if (!textoValido(cuerpo.mensaje, MAX_MENSAJE)) return { ok: false };
-  const historial = historialValido(cuerpo.historial);
+  if (!textoValido(valor.mensaje, MAX_MENSAJE)) return { ok: false };
+  const historial = historialValido(valor.historial);
   if (!historial) return { ok: false };
-  if (typeof cuerpo.turno !== "number" || !Number.isInteger(cuerpo.turno) || cuerpo.turno < 1) {
+  if (typeof valor.turno !== "number" || !Number.isInteger(valor.turno) || valor.turno < 1) {
     return { ok: false };
   }
   const recortado = truncarHistorial(historial);
   const turnosUsuario = recortado.filter((item) => item.rol === "usuario").length;
-  if (cuerpo.turno <= MAX_TURNO && cuerpo.turno < turnosUsuario + 1) return { ok: false };
+  if (valor.turno <= MAX_TURNO && valor.turno < turnosUsuario + 1) return { ok: false };
   return {
     ok: true,
-    limite: cuerpo.turno > MAX_TURNO,
+    limite: valor.turno > MAX_TURNO,
     datos: {
-      mensaje: String(cuerpo.mensaje).trim(),
+      mensaje: String(valor.mensaje).trim(),
       historial: recortado,
-      turno: cuerpo.turno,
+      turno: valor.turno,
     },
   };
 }
 
-export function contentTypeJson(valor: string | null) {
+export function contentTypeJson(valor) {
   if (!valor) return false;
   return valor.split(";")[0].trim().toLowerCase() === "application/json";
 }

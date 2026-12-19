@@ -1,6 +1,6 @@
-import { consulta } from "../../src/content/consulta.ts";
-import { estanciaResidencial } from "../../src/content/estancia-residencial.ts";
-import { domicilios, site, unidades } from "../../src/config/site.ts";
+import { correoOficial, domicilios, unidades } from "../../src/config/datos-oficiales.mjs";
+import { consulta } from "../../src/content/consulta.mjs";
+import { estanciaResidencial } from "../../src/content/estancia-residencial.mjs";
 
 /** Regla literal de Legal v0.2, sección (c). */
 export const REGLA_LEGAL =
@@ -17,7 +17,7 @@ export function promptDeSistema() {
     "Identidad: es el asistente informativo automatizado de MentalCareClinic. No es un profesional de la salud. Respuestas breves.",
     CIERRE_EDITOR,
     "Datos oficiales del sitio:",
-    `Inicio, Estancia Residencial y Consulta Externa. Correo: ${site.email}.`,
+    `Inicio, Estancia Residencial y Consulta Externa. Correo: ${correoOficial}.`,
     `Estancia Residencial. WhatsApp ${unidades.residencial.whatsapp.display}. ${domicilios.residencial}.`,
     servicios,
     `Consulta Externa. ${consulta.avisoIndependiente} ${consulta.costo} WhatsApp ${unidades.consulta.whatsapp.display}. ${domicilios.consulta}.`,

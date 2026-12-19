@@ -1,16 +1,12 @@
-import type { Mensaje } from "./contrato.ts";
-
 export const MODELO_POR_DEFECTO = "gpt-6-luna";
 export const TIEMPO_MS = 15_000;
 export const MAX_SALIDA = 900;
 
-export type FetchLike = typeof fetch;
-
-export function modeloActual(env: NodeJS.ProcessEnv = process.env) {
+export function modeloActual(env = process.env) {
   return (env.OPENAI_MODEL ?? "").trim() || MODELO_POR_DEFECTO;
 }
 
-export function recortarVisible(texto: string, maximo = MAX_SALIDA) {
+export function recortarVisible(texto, maximo = MAX_SALIDA) {
   const limpio = texto.replace(/<[^>]*>/g, "").trim();
   if ([...limpio].length <= maximo) return limpio;
   const corte = [...limpio].slice(0, maximo).join("");
@@ -18,26 +14,25 @@ export function recortarVisible(texto: string, maximo = MAX_SALIDA) {
   return (punto > 40 ? corte.slice(0, punto) : corte).trim();
 }
 
-function textoDeSalida(datos: unknown) {
+function textoDeSalida(datos) {
   if (!datos || typeof datos !== "object") return "";
-  const cuerpo = datos as Record<string, unknown>;
-  if (typeof cuerpo.output_text === "string" && cuerpo.output_text.trim()) return cuerpo.output_text;
-  const salida = Array.isArray(cuerpo.output) ? cuerpo.output : [];
-  const partes: string[] = [];
+  if (typeof datos.output_text === "string" && datos.output_text.trim()) return datos.output_text;
+  const salida = Array.isArray(datos.output) ? datos.output : [];
+  const partes = [];
   for (const item of salida) {
     if (!item || typeof item !== "object") continue;
-    const contenido = (item as { content?: unknown }).content;
+    const contenido = item.content;
     if (!Array.isArray(contenido)) continue;
     for (const bloque of contenido) {
-      if (bloque && typeof bloque === "object" && typeof (bloque as { text?: unknown }).text === "string") {
-        partes.push((bloque as { text: string }).text);
+      if (bloque && typeof bloque === "object" && typeof bloque.text === "string") {
+        partes.push(bloque.text);
       }
     }
   }
   return partes.join("\n").trim();
 }
 
-export function cuerpoOpenAI(instructions: string, historial: Mensaje[], mensaje: string, modelo: string) {
+export function cuerpoOpenAI(instructions, historial, mensaje, modelo) {
   const input = [
     ...historial.map((item) => ({
       role: item.rol === "usuario" ? "user" : "assistant",
@@ -55,15 +50,7 @@ export function cuerpoOpenAI(instructions: string, historial: Mensaje[], mensaje
   };
 }
 
-export async function pedirRespuesta(opciones: {
-  fetchImpl: FetchLike;
-  apiKey: string;
-  instructions: string;
-  historial: Mensaje[];
-  mensaje: string;
-  modelo: string;
-  tiempoMs?: number;
-}) {
+export async function pedirRespuesta(opciones) {
   const control = new AbortController();
   const tiempo = setTimeout(() => control.abort(), opciones.tiempoMs ?? TIEMPO_MS);
   try {
@@ -79,28 +66,28 @@ export async function pedirRespuesta(opciones: {
       signal: control.signal,
     });
     if (!respuesta.ok) {
-      return { ok: false as const, codigoHttp: respuesta.status, tokensEntrada: undefined, tokensSalida: undefined };
+      return { ok: false, codigoHttp: respuesta.status, tokensEntrada: undefined, tokensSalida: undefined };
     }
-    const datos = (await respuesta.json()) as Record<string, unknown>;
-    const uso = datos.usage && typeof datos.usage === "object" ? (datos.usage as Record<string, unknown>) : {};
+    const datos = await respuesta.json();
+    const uso = datos.usage && typeof datos.usage === "object" ? datos.usage : {};
     const texto = recortarVisible(textoDeSalida(datos));
-    if (!texto || (datos.status === "incomplete" && !texto)) {
+    if (!texto) {
       return {
-        ok: false as const,
+        ok: false,
         codigoHttp: respuesta.status,
         tokensEntrada: typeof uso.input_tokens === "number" ? uso.input_tokens : undefined,
         tokensSalida: typeof uso.output_tokens === "number" ? uso.output_tokens : undefined,
       };
     }
     return {
-      ok: true as const,
+      ok: true,
       texto,
       codigoHttp: respuesta.status,
       tokensEntrada: typeof uso.input_tokens === "number" ? uso.input_tokens : undefined,
       tokensSalida: typeof uso.output_tokens === "number" ? uso.output_tokens : undefined,
     };
   } catch {
-    return { ok: false as const, codigoHttp: 0, tokensEntrada: undefined, tokensSalida: undefined };
+    return { ok: false, codigoHttp: 0, tokensEntrada: undefined, tokensSalida: undefined };
   } finally {
     clearTimeout(tiempo);
   }

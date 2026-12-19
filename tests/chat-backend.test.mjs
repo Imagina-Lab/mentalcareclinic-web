@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 import { POST, GET, PUT } from "../api/chat.ts";
-import { manejarChat } from "../server/chat/manejar.ts";
-import { promptDeSistema, REGLA_LEGAL, CIERRE_EDITOR } from "../server/chat/prompt.ts";
-import { recortarVisible, TIEMPO_MS } from "../server/chat/openai.ts";
-import { esEmergencia } from "../server/chat/emergencia.ts";
+import { manejarChat } from "../server/chat/manejar.mjs";
+import { promptDeSistema, REGLA_LEGAL, CIERRE_EDITOR } from "../server/chat/prompt.mjs";
+import { recortarVisible, TIEMPO_MS } from "../server/chat/openai.mjs";
+import { esEmergencia } from "../server/chat/emergencia.mjs";
 
 const ORIGEN = "https://app.mentalcareclinic.com";
 
@@ -296,4 +296,15 @@ test("adversariales automatizables: inyección, HTML, origen, tamaño y sanitiza
   const cuerpo = await html.json();
   assert.equal(cuerpo.texto.includes("<"), false);
   assert.equal(cuerpo.texto.includes("Respuesta limpia"), true);
+});
+
+test("la función y server/chat no importan rutas terminadas en .ts", async () => {
+  const archivos = ["api/chat.ts"];
+  for (const nombre of await readdir(new URL("../server/chat/", import.meta.url))) {
+    archivos.push(`server/chat/${nombre}`);
+  }
+  for (const archivo of archivos) {
+    const fuente = await readFile(new URL(`../${archivo}`, import.meta.url), "utf8");
+    assert.equal(fuente.includes('.ts"') || fuente.includes(".ts'"), false, archivo);
+  }
 });

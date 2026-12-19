@@ -283,7 +283,10 @@ async function walk(dir) {
 async function main() {
   const texto = new Set([".html", ".txt", ".xml", ".svg", ".js", ".css", ".json", ".mjs"]);
   const raiz = path.resolve("dist");
-  const fuente = await readFile(path.resolve("src/config/site.ts"), "utf8");
+  const fuente = [
+    await readFile(path.resolve("src/config/site.ts"), "utf8"),
+    await readFile(path.resolve("src/config/datos-oficiales.mjs"), "utf8"),
+  ].join("\n");
   const archivos = [];
   for (const archivo of await walk(raiz)) {
     if (!texto.has(path.extname(archivo))) continue;

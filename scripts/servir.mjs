@@ -90,7 +90,7 @@ async function cuerpoDe(req) {
 }
 
 async function responderChat(req, res, host) {
-  const { manejarChat, metodoNoPermitido } = await import("../server/chat/manejar.ts");
+  const { manejarChat, metodoNoPermitido } = await import("../server/chat/manejar.mjs");
   const metodo = req.method ?? "GET";
   const encabezados = new Headers();
   for (const [clave, valor] of Object.entries(req.headers)) {

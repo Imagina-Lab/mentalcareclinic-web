@@ -1,4 +1,7 @@
 import { pideIndexar, urlDelSitio, URL_INDEXABLE } from "../../scripts/sitio-url.mjs";
+import { correoOficial, domicilios, unidades } from "./datos-oficiales.mjs";
+
+export { domicilios, unidades };
 
 /**
  * Datos de la clínica. Los textos de cada página están en src/content/.
@@ -41,38 +44,6 @@ export const pendientes = {
 export type Unidad = "consulta" | "residencial";
 export type AlcancePagina = Unidad | "ambas";
 
-type CanalUnidad = {
-  unidad: Unidad;
-  nombre: string;
-  para: string;
-  whatsapp: { display: string; waNumero: string };
-  llamada: { display: string; href: string };
-};
-
-export const unidades = {
-  consulta: {
-    unidad: "consulta",
-    nombre: "MentalCareClinic - Consulta Externa",
-    para: "citas y especialidades",
-    whatsapp: { display: "961 369 2795", waNumero: "529613692795" },
-    llamada: { display: "961 369 2795", href: "tel:+529613692795" },
-  },
-  residencial: {
-    unidad: "residencial",
-    nombre: "MentalCareClinic - Estancia Residencial",
-    para: "orientación de la Estancia Residencial",
-    whatsapp: { display: "961 100 3707", waNumero: "529611003707" },
-    llamada: { display: "961 100 3707", href: "tel:+529611003707" },
-  },
-} as const satisfies Record<Unidad, CanalUnidad>;
-
-/** Domicilios literales. El CP 29034 sí se publica. El 29010 es solo el del aviso. */
-export const domicilios = {
-  consulta: "Av. 15 Norte Oriente 539, interior A, col. La Pimienta, CP 29034, Tuxtla Gutiérrez",
-  residencial:
-    "Av. 15 Norte Oriente 539, interiores 2, 3, 4 y 5, col. La Pimienta, CP 29034, Tuxtla Gutiérrez",
-} as const;
-
 /** Enlaces oficiales de Google Maps. */
 export const mapas = {
   residencial: "https://maps.app.goo.gl/NmzyVXDXCXH8DWUSA",
@@ -86,8 +57,8 @@ export const site = {
   url: urlDelSitio(),
   locale: "es-MX",
   idioma: "es-MX",
-  email: "info@mentalcareclinic.com",
-  emailHref: "mailto:info@mentalcareclinic.com",
+  email: correoOficial,
+  emailHref: `mailto:${correoOficial}`,
   descripcionCorta:
     "Clínica de salud mental en Tuxtla Gutiérrez, Chiapas. Consulta Externa y Estancia Residencial, áreas independientes.",
   posicionamiento:

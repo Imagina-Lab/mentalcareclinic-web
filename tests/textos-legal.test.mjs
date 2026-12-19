@@ -46,12 +46,13 @@ test("la guarda del aviso falla si medicina general aparece en el texto", () => 
 
 test("los domicilios públicos siguen en CP 29034 e interior A", () => {
   const fuente = readFileSync(new URL("../src/config/site.ts", import.meta.url), "utf8");
+  const datos = readFileSync(new URL("../src/config/datos-oficiales.mjs", import.meta.url), "utf8");
   assert.match(
-    fuente,
+    datos,
     /consulta: "Av\. 15 Norte Oriente 539, interior A, col\. La Pimienta, CP 29034, Tuxtla Gutiérrez"/,
   );
   assert.match(
-    fuente,
+    datos,
     /"Av\. 15 Norte Oriente 539, interiores 2, 3, 4 y 5, col\. La Pimienta, CP 29034, Tuxtla Gutiérrez"/,
   );
   assert.match(fuente, /export const codigoPostal = "29034"/);

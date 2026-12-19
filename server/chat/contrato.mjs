@@ -1,34 +1,3 @@
-export type Rol = "usuario" | "asistente";
-
-export interface Mensaje {
-  rol: Rol;
-  texto: string;
-}
-
-export interface ChatRequest {
-  mensaje: string;
-  historial: Mensaje[];
-  turno: number;
-}
-
-export type ChatResponse =
-  | { tipo: "respuesta"; texto: string; turnosRestantes: number }
-  | { tipo: "emergencia"; texto: string }
-  | { tipo: "limite_sesion"; texto: string }
-  | { tipo: "no_disponible"; texto: string };
-
-export type CodigoError =
-  | "solicitud_invalida"
-  | "origen_no_permitido"
-  | "demasiadas_solicitudes"
-  | "metodo_no_permitido";
-
-export interface ChatError {
-  tipo: "error";
-  codigo: CodigoError;
-  mensaje: string;
-}
-
 export const TEXTOS = {
   emergencia:
     "Si usted o alguien más está en peligro, llame ahora al 911 o a la Línea de la Vida, 800 911 2000.",
@@ -39,15 +8,15 @@ export const TEXTOS = {
   solicitudInvalida: "No pudimos leer su mensaje. Revise el texto e inténtelo de nuevo.",
   origenNoPermitido: "Esta solicitud no está permitida.",
   metodoNoPermitido: "Este servicio solo acepta POST.",
-} as const;
+};
 
 export const ENCABEZADOS_CHAT = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
   "X-Content-Type-Options": "nosniff",
-} as const;
+};
 
-export function respuestaJson(estado: number, cuerpo: ChatResponse | ChatError, extra?: Record<string, string>) {
+export function respuestaJson(estado, cuerpo, extra) {
   return new Response(JSON.stringify(cuerpo), {
     status: estado,
     headers: { ...ENCABEZADOS_CHAT, ...extra },

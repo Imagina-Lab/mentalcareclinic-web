@@ -1,4 +1,4 @@
-import { manejarChat, metodoNoPermitido } from "../server/chat/manejar.ts";
+import { manejarChat, metodoNoPermitido } from "../server/chat/manejar.mjs";
 
 export async function POST(request: Request) {
   return manejarChat(request);

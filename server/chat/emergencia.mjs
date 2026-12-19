@@ -9,11 +9,11 @@ const FRASES = [
   "emergencia",
 ];
 
-export function normalizarRiesgo(texto: string) {
+export function normalizarRiesgo(texto) {
   return texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
-export function esEmergencia(texto: string) {
+export function esEmergencia(texto) {
   const plano = normalizarRiesgo(texto);
   return FRASES.some((frase) => plano.includes(frase));
 }
