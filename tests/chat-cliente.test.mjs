@@ -13,7 +13,7 @@ function pagina() {
   return `<!doctype html>
 <html lang="es">
   <body>
-    <div data-chat>
+    <div data-chat hidden>
       <div class="chat-mensajes" data-chat-historial>
         <div class="chat-mensaje chat-mensaje--asistente" data-chat-saludo data-chat-paso="1"><p>${APERTURA}</p></div>
         <div class="chat-mensaje chat-mensaje--asistente" data-chat-saludo data-chat-paso="2" hidden>
@@ -23,14 +23,15 @@ function pagina() {
           <p>Consulte el <a href="/avisodeprivacidad">Aviso de privacidad</a>.</p>
           <p>¿Con qué nombre de pila puedo dirigirme a usted?</p>
         </div>
+        <p class="chat-iniciar"><button type="button" data-chat-iniciar>Iniciar charla</button></p>
       </div>
-      <p class="chat-iniciar"><button type="button" data-chat-iniciar>Iniciar charla</button></p>
       <form data-chat-form hidden>
         <textarea id="chat-mensaje" disabled></textarea>
         <button type="submit" disabled>Enviar</button>
       </form>
       <p data-chat-estado hidden></p>
     </div>
+    <div data-chat-respaldo>Respaldo</div>
     <script type="module" src="/chat-inicio.js"></script>
   </body>
 </html>`;
@@ -94,6 +95,8 @@ test("el cliente envía turnos 1 y 2 a manejarChat sin el saludo ni el mensaje a
   try {
     const paginaNavegador = await navegador.newPage();
     await paginaNavegador.goto("http://127.0.0.1:8796/");
+    await paginaNavegador.waitForSelector("[data-chat]:not([hidden])");
+    assert.equal(await paginaNavegador.locator("[data-chat-respaldo]").isHidden(), true);
     assert.equal(await paginaNavegador.locator("#chat-mensaje").isDisabled(), true);
     assert.equal(await paginaNavegador.locator("[data-chat-form]").isHidden(), true);
     await abrirChat(paginaNavegador);

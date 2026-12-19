@@ -34,6 +34,13 @@ function desplazarAlFinal(caja) {
   historial.scrollTop = historial.scrollHeight;
 }
 
+function mostrarInicioPaso2(caja) {
+  const historial = caja.querySelector("[data-chat-historial]");
+  const aviso = caja.querySelector("[data-chat-paso='2']");
+  if (!(historial instanceof HTMLElement) || !(aviso instanceof HTMLElement)) return;
+  historial.scrollTop += aviso.getBoundingClientRect().top - historial.getBoundingClientRect().top;
+}
+
 function pintar(caja, rol, texto) {
   const historial = caja.querySelector("[data-chat-historial]");
   if (!(historial instanceof HTMLElement)) return;
@@ -106,22 +113,22 @@ function abrirPaso2(caja) {
   if (bloqueInicio instanceof HTMLElement) bloqueInicio.hidden = true;
   if (aviso instanceof HTMLElement) aviso.hidden = false;
   if (formulario instanceof HTMLFormElement) formulario.hidden = false;
-  if (campo instanceof HTMLTextAreaElement) {
-    campo.disabled = false;
-    campo.focus();
-  }
+  if (campo instanceof HTMLTextAreaElement) campo.disabled = false;
   if (enviarBtn instanceof HTMLButtonElement) enviarBtn.disabled = false;
-  desplazarAlFinal(caja);
+  if (campo instanceof HTMLTextAreaElement) campo.focus();
+  mostrarInicioPaso2(caja);
 }
 
 export function iniciarChat() {
   const caja = raiz();
   if (!caja) return;
-  caja.hidden = false;
   const formulario = caja.querySelector("[data-chat-form]");
   const campo = caja.querySelector("#chat-mensaje");
   const iniciar = caja.querySelector("[data-chat-iniciar]");
   if (!(formulario instanceof HTMLFormElement) || !(campo instanceof HTMLTextAreaElement)) return;
+  caja.hidden = false;
+  const respaldo = document.querySelector("[data-chat-respaldo]");
+  if (respaldo instanceof HTMLElement) respaldo.hidden = true;
 
   let turno = 0;
   let ocupado = false;

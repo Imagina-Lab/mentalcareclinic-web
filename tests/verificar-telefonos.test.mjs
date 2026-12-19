@@ -33,7 +33,14 @@ test("el 3707 pasa en cualquier página y el 2795 solo al agendar en consulta", 
   const fueraDeMarca = fallasDeTelefonos([
     { ruta: "/", cuerpo: `<p>Para Consulta Externa puede agendar su cita al 961 369 2795.</p>` },
   ]);
-  assert.ok(fueraDeMarca.some((falla) => falla.includes("saludo del chat o en el respaldo")));
+  assert.ok(fueraDeMarca.some((falla) => falla.includes("dentro del saludo del chat o del respaldo")));
+  const fueraDelBloque = fallasDeTelefonos([
+    {
+      ruta: "/",
+      cuerpo: `<div data-chat-respaldo><p>Escriba por WhatsApp.</p></div><p>Para Consulta Externa puede agendar su cita al 961 369 2795.</p>`,
+    },
+  ]);
+  assert.ok(fueraDelBloque.some((falla) => falla.includes("dentro del saludo del chat o del respaldo")));
   const lejos = fallasDeTelefonos([
     {
       ruta: "/consulta-externa",

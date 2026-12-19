@@ -82,6 +82,44 @@ function atributos(html) {
   return valores;
 }
 
+function rangosDeMarca(html, attr) {
+  const rangos = [];
+  const apertura = new RegExp(`<([a-zA-Z][\\w-]*)\\b[^>]*\\b${attr}\\b[^>]*>`, "gi");
+  for (const coincidencia of html.matchAll(apertura)) {
+    const tag = coincidencia[1].toLowerCase();
+    const desde = coincidencia.index ?? 0;
+    let cursor = desde + coincidencia[0].length;
+    let profundidad = 1;
+    const abrir = new RegExp(`<${tag}\\b`, "gi");
+    const cerrar = new RegExp(`</${tag}>`, "gi");
+    while (profundidad > 0 && cursor < html.length) {
+      abrir.lastIndex = cursor;
+      cerrar.lastIndex = cursor;
+      const siguienteAbrir = abrir.exec(html);
+      const siguienteCerrar = cerrar.exec(html);
+      if (!siguienteCerrar) break;
+      if (siguienteAbrir && siguienteAbrir.index < siguienteCerrar.index) {
+        profundidad += 1;
+        cursor = siguienteAbrir.index + siguienteAbrir[0].length;
+      } else {
+        profundidad -= 1;
+        cursor = siguienteCerrar.index + siguienteCerrar[0].length;
+      }
+    }
+    rangos.push([desde, cursor]);
+  }
+  return rangos;
+}
+
+function dentroDeRangos(rangos, indice) {
+  return rangos.some(([desde, hasta]) => indice >= desde && indice < hasta);
+}
+
+function consultaPermitidaEnInicio(html, indice) {
+  const rangos = [...rangosDeMarca(html, "data-chat-saludo"), ...rangosDeMarca(html, "data-chat-respaldo")];
+  return dentroDeRangos(rangos, indice);
+}
+
 function juzgar(ruta, local, contexto, indice) {
   if (!LOCALES.has(local)) return `${ruta ?? "archivo"}: teléfono no permitido «${local}»`;
   if (local !== CONSULTA) return "";
@@ -117,17 +155,17 @@ export function fallasDeTelefonos(archivos) {
       const clave = `${ruta ?? ""}:${candidato.local}:${candidato.indice}`;
       if (vistos.has(clave)) continue;
       vistos.add(clave);
-      if (
-        candidato.local === CONSULTA &&
-        ruta === "/" &&
-        !decodificado.includes("data-chat-saludo") &&
-        !decodificado.includes("data-chat-respaldo")
-      ) {
-        fallas.push("/: 961 369 2795 solo se permite en el saludo del chat o en el respaldo");
-        continue;
-      }
       const falla = juzgar(ruta, candidato.local, candidato.contexto, candidato.indice);
       if (falla) fallas.push(falla);
+    }
+    if (ruta === "/") {
+      const compacto = compactar(decodificado);
+      for (const coincidencia of compacto.matchAll(/(?<!\d)(?:521|52)?9613692795(?!\d)/g)) {
+        const indice = indiceEnOriginal(decodificado, compacto, coincidencia.index ?? 0);
+        if (!consultaPermitidaEnInicio(decodificado, indice)) {
+          fallas.push("/: 961 369 2795 solo se permite dentro del saludo del chat o del respaldo");
+        }
+      }
     }
   }
   return fallas;

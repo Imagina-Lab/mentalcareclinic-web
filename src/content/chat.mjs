@@ -6,9 +6,6 @@
 export const saludoApertura =
   "Hola. Soy el asistente informativo de MentalCareClinic. ¿Le gustaría que platiquemos sobre Estancia Residencial o Consulta Externa?";
 
-export const avisoChat =
-  "Este es un asistente informativo automatizado; no sustituye la atención médica ni psicológica. Por favor, no escriba datos médicos, síntomas, diagnósticos ni datos de otras personas. En caso de emergencia, no use este chat: llame al 911 o a la Línea de la Vida (800 911 2000). Consulte el Aviso de privacidad.";
-
 export const advertenciasChat = {
   automatizado:
     "Este es un asistente informativo automatizado; no sustituye la atención médica ni psicológica.",
@@ -27,21 +24,10 @@ export const advertenciasChat = {
   nombre: "¿Con qué nombre de pila puedo dirigirme a usted?",
 };
 
-export const saludoChat = [
-  advertenciasChat.automatizado,
-  advertenciasChat.datos,
-  "En caso de emergencia, llame al 911 o a la Línea de la Vida (800 911 2000).",
-  "Consulte el Aviso de privacidad.",
-  advertenciasChat.residencial,
-  advertenciasChat.consulta,
-  advertenciasChat.nombre,
-];
-
 export const chatUi = {
   iniciar: "Iniciar charla",
   etiquetaCampo: "Escriba su mensaje",
   enviar: "Enviar",
-  whatsappApagado: "Escríbanos por WhatsApp",
   respaldoTitulo: "Para informes, puede llamarnos o escribirnos por WhatsApp.",
   respaldoResidencial:
     "Estancia Residencial: cita de información sin costo. WhatsApp o llamada al 961 100 3707.",
@@ -56,9 +42,7 @@ export const chatUi = {
 };
 
 export const chat = {
-  aviso: avisoChat,
   apertura: saludoApertura,
-  saludo: saludoChat,
   advertencias: advertenciasChat,
   ui: chatUi,
 };

@@ -1181,7 +1181,7 @@ main :is(p, li, blockquote) {
   font: inherit;
   color: var(--mcc-texto-cuerpo);
   background: var(--mcc-fondo-pagina);
-  resize: vertical;
+  resize: none;
 }
 
 .chat-form button:disabled,

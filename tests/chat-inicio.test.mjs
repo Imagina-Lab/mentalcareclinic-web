@@ -23,7 +23,7 @@ function pagina() {
     <main>
       <section class="wrap block chat" aria-labelledby="chat-titulo">
         <h1 id="chat-titulo">Asistente informativo</h1>
-        <div class="chat-caja" data-chat data-max-turnos="12">
+        <div class="chat-caja" data-chat data-max-turnos="12" hidden>
           <div class="chat-mensajes chat-historial" data-chat-historial aria-live="polite">
             <div class="chat-mensaje chat-mensaje--asistente" data-chat-saludo data-chat-paso="1">
               <p>${saludoApertura}</p>
@@ -32,31 +32,28 @@ function pagina() {
               <p>${advertenciasChat.automatizado}</p>
               <p>${advertenciasChat.datos}</p>
               <p>
-                ${advertenciasChat.emergenciaAntes}
-                <a href="tel:911" aria-label="Llame al 911">911</a>
-                ${advertenciasChat.emergenciaEntre}
-                <a href="tel:8009112000" aria-label="Llame al 800 911 2000">800 911 2000</a>
-                ${advertenciasChat.emergenciaDespues}
+                ${advertenciasChat.emergenciaAntes}<a href="tel:911" aria-label="Llame al 911">911</a>${advertenciasChat.emergenciaEntre}<a href="tel:8009112000" aria-label="Llame al 800 911 2000">800 911 2000</a>${advertenciasChat.emergenciaDespues}
               </p>
               <p>
-                ${advertenciasChat.privacidadAntes}
-                <a href="/avisodeprivacidad">${advertenciasChat.privacidadEnlace}</a>
-                ${advertenciasChat.privacidadDespues}
+                ${advertenciasChat.privacidadAntes}<a href="/avisodeprivacidad">${advertenciasChat.privacidadEnlace}</a>${advertenciasChat.privacidadDespues}
               </p>
               <p>${advertenciasChat.residencial}</p>
               <p>${advertenciasChat.consulta}</p>
               <p>${advertenciasChat.nombre}</p>
             </div>
+            <p class="chat-iniciar">
+              <button class="btn btn-primary" type="button" data-chat-iniciar>${chatUi.iniciar}</button>
+            </p>
           </div>
-          <p class="chat-iniciar">
-            <button class="btn btn-primary" type="button" data-chat-iniciar>${chatUi.iniciar}</button>
-          </p>
           <form class="chat-form" data-chat-form hidden>
             <label for="chat-mensaje">${chatUi.etiquetaCampo}</label>
             <textarea id="chat-mensaje" name="mensaje" maxlength="${chatUi.maxMensaje}" rows="2" required disabled></textarea>
             <button class="btn btn-primary" type="submit" disabled>${chatUi.enviar}</button>
           </form>
           <p class="chat-estado" data-chat-estado hidden></p>
+        </div>
+        <div class="chat-apagado chat-respaldo" data-chat-respaldo>
+          <p>Para informes, puede llamarnos o escribirnos por WhatsApp.</p>
         </div>
       </section>
     </main>
@@ -120,6 +117,7 @@ async function conPagina(fn) {
 test("Paso 1: saludo breve, botón Iniciar charla y sin campo activo", async () => {
   await conPagina(async (paginaNavegador) => {
     await paginaNavegador.goto(`http://127.0.0.1:${PUERTO}/`);
+    await paginaNavegador.waitForSelector("[data-chat]:not([hidden])");
     const visible = await paginaNavegador.locator("[data-chat-historial]").innerText();
     assert.equal(visible.includes(saludoApertura), true);
     assert.equal(visible.includes("no sustituye la atención médica"), false);
@@ -133,7 +131,9 @@ test("Paso 1: saludo breve, botón Iniciar charla y sin campo activo", async () 
 
 test("Paso 2: advertencias, privacidad, formulario habilitado y foco en el campo", async () => {
   await conPagina(async (paginaNavegador) => {
+    await paginaNavegador.setViewportSize({ width: 390, height: 844 });
     await paginaNavegador.goto(`http://127.0.0.1:${PUERTO}/`);
+    await paginaNavegador.waitForSelector("[data-chat]:not([hidden])");
     await paginaNavegador.getByRole("button", { name: "Iniciar charla" }).click();
     await paginaNavegador.waitForSelector("[data-chat-paso='2']:not([hidden])");
     assert.equal(await paginaNavegador.locator("[data-chat-iniciar]").isHidden(), true);
@@ -163,7 +163,21 @@ test("Paso 2: advertencias, privacidad, formulario habilitado y foco en el campo
     }));
     assert.equal(scroll.overflowY, "auto");
     assert.ok(scroll.height >= 280 && scroll.height <= 420);
-    assert.ok(scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 2);
+    const visibles = await paginaNavegador.evaluate(() => {
+      const historial = document.querySelector("[data-chat-historial]");
+      const paso2 = document.querySelector("[data-chat-paso='2']");
+      const caja = historial.getBoundingClientRect();
+      const parrafos = [...paso2.querySelectorAll("p")];
+      const primera = parrafos[0]?.getBoundingClientRect();
+      const emergencia = parrafos.find((nodo) => (nodo.textContent ?? "").includes("911"))?.getBoundingClientRect();
+      const enlace911 = paso2.querySelector("a[href='tel:911']")?.getBoundingClientRect();
+      const dentro = (rect) =>
+        Boolean(rect && rect.top >= caja.top - 1 && rect.bottom <= caja.bottom + 1 && rect.height > 0);
+      return { primera: dentro(primera), emergencia: dentro(emergencia), enlace911: dentro(enlace911) };
+    });
+    assert.equal(visibles.primera, true);
+    assert.equal(visibles.emergencia, true);
+    assert.equal(visibles.enlace911, true);
   });
 });
 
@@ -171,6 +185,7 @@ test("el contenedor de mensajes no hace crecer la página y baja al último mens
   await conPagina(async (paginaNavegador) => {
     await paginaNavegador.setViewportSize({ width: 1280, height: 800 });
     await paginaNavegador.goto(`http://127.0.0.1:${PUERTO}/`);
+    await paginaNavegador.waitForSelector("[data-chat]:not([hidden])");
     await paginaNavegador.getByRole("button", { name: "Iniciar charla" }).click();
     await paginaNavegador.waitForSelector("#chat-mensaje:not([disabled])");
     const alturaInicial = await paginaNavegador.evaluate(() => document.documentElement.scrollHeight);
@@ -207,6 +222,7 @@ test("el chat queda centrado, sin desborde horizontal, y axe no reporta violacio
     for (const ancho of [375, 390, 768, 1280, 1440]) {
       await paginaNavegador.setViewportSize({ width: ancho, height: 900 });
       await paginaNavegador.goto(`http://127.0.0.1:${PUERTO}/`);
+      await paginaNavegador.waitForSelector("[data-chat]:not([hidden])");
       const paso1 = await paginaNavegador.evaluate(() => {
         const caja = document.querySelector("[data-chat]");
         const rect = caja?.getBoundingClientRect();
