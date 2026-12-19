@@ -4,7 +4,7 @@ import Cartel from "../components/Cartel.astro";
 import CtaBand from "../components/CtaBand.astro";
 import CtaRow from "../components/CtaRow.astro";
 import { consulta } from "../content/consulta";
-import { alcanceDeRuta, copiaPublica } from "../config/site";
+import { alcanceDeRuta, copiaPublica, mapas } from "../config/site";
 
 const carteles = {
   psiquiatria: {
@@ -39,7 +39,9 @@ const carteles = {
       <p class="eyebrow">{consulta.eyebrow}</p>
       <h1>{consulta.h1}</h1>
       <p class="lead">{consulta.lead}</p>
+      <p>{consulta.avisoIndependiente}</p>
       <p>{consulta.intro}</p>
+      <p>{consulta.costo}</p>
       <CtaRow unidad="consulta" message={consulta.whatsappMessage} agendarConsulta />
     </header>
 
@@ -47,6 +49,25 @@ const carteles = {
       <h2>El equipo de consulta</h2>
       <p>{consulta.enfoque}</p>
       <p>{consulta.espacio}</p>
+      <figure class="frame gallery-foto gallery-foto--consultorio">
+        <picture>
+          <source
+            type="image/webp"
+            srcset="/fotos/consultorio-psiquiatria-01-800.webp 800w, /fotos/consultorio-psiquiatria-01-880-max.webp 880w"
+            sizes="(min-width: 1080px) 440px, min(100vw, 440px)"
+          />
+          <img
+            src="/fotos/consultorio-psiquiatria-01-880-max.jpg"
+            srcset="/fotos/consultorio-psiquiatria-01-800.jpg 800w, /fotos/consultorio-psiquiatria-01-880-max.jpg 880w"
+            sizes="(min-width: 1080px) 440px, min(100vw, 440px)"
+            width="880"
+            height="1600"
+            alt={consulta.fotoConsultorio}
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
+      </figure>
       <div class="areas">
         {
           consulta.areas.map((area) => (
@@ -54,7 +75,7 @@ const carteles = {
               <Cartel
                 base={carteles[area.imagen].base}
                 alt={carteles[area.imagen].alt}
-                sizes="(min-width: 1080px) 340px, (min-width: 720px) 46vw, 100vw"
+                sizes="(min-width: 1120px) 340px, (min-width: 720px) 46vw, 100vw"
                 titulo={carteles[area.imagen].titulo}
                 linea={carteles[area.imagen].linea}
                 tituloEtiqueta="h3"
@@ -72,7 +93,15 @@ const carteles = {
       <h2>Si hace falta más que una cita</h2>
       <p>{consulta.residencia}</p>
       <p>
-        <a href="/residencia-puertas-abiertas">Conozca la residencia de puertas abiertas</a>
+        <a href="/estancia-residencial">Conozca la Estancia Residencial</a>
+      </p>
+      <p>
+        {consulta.direccion}
+        {" "}
+        <a class="mapa-enlace" href={mapas.consulta} target="_blank" rel="noopener noreferrer">
+          Google Maps de Consulta Externa
+          <span class="sr-only"> (se abre en otra pestaña)</span>
+        </a>
       </p>
     </section>
 

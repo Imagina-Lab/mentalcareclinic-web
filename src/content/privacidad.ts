@@ -1,124 +1,329 @@
-import { pendientes } from "../config/site";
+import { chatActivoEnBuild } from "../config/chat";
 
-/**
- * Borrador del aviso de privacidad integral.
- * Basado en la auditoría del 26 de octubre de 2026 y en la LFPDPPP
- * publicada en el DOF el 20 de marzo de 2025. No es asesoría legal.
- */
+/** Aviso de privacidad provisional v0.2. Última actualización: 19 de diciembre de 2026. */
 
-export const privacidad = {
+const chatActivo = chatActivoEnBuild();
+
+const finalidadUno = chatActivo
+  ? "Atender solicitudes de información, responder en el chat informativo de Inicio y agendar las citas: la cita de Consulta Externa y, para las Estancias Residenciales, la cita de información sin costo, presencial o en línea."
+  : "Atender solicitudes de información y agendar las citas: la cita de Consulta Externa y, para las Estancias Residenciales, la cita de información sin costo, presencial o en línea.";
+
+const encargados = chatActivo
+  ? "Los proveedores que tratan datos por nuestra cuenta, como el hospedaje del sitio, los servicios de correo y mensajería y OpenAI, proveedor del chat informativo de Inicio en Estados Unidos (apartado 2.1), y la persona que lleva la contabilidad y la facturación, actúan como encargados y no como destinatarios de una transferencia. El sitio está alojado en Vercel."
+  : "Los proveedores que tratan datos por nuestra cuenta, como el hospedaje del sitio y los servicios de correo y mensajería, y la persona que lleva la contabilidad y la facturación, actúan como encargados y no como destinatarios de una transferencia. El sitio está alojado en Vercel.";
+
+const datosChat = chatActivo
+  ? [
+      "**Chat informativo de Inicio:** el nombre de pila y los mensajes que usted decida escribir durante la conversación (apartado 2.1).",
+    ]
+  : [];
+
+export const avisoPrivacidad = {
   title: "Aviso de privacidad | MentalCareClinic",
   description:
-    "Aviso de privacidad de MentalCareClinic, Tuxtla Gutiérrez: qué datos personales y de salud tratamos, para qué y cómo ejercer sus derechos ARCO. Léalo aquí.",
+    "Aviso de privacidad de MentalCareClinic en Tuxtla Gutiérrez. Última actualización: 19 de diciembre de 2026.",
   h1: "Aviso de privacidad",
-  lead: "Aviso de privacidad de MentalCareClinic, Tuxtla Gutiérrez: qué datos personales y de salud tratamos, para qué y cómo ejercer sus derechos ARCO. Léalo aquí.",
-  whatsappMessage:
-    "Hola. Quiero información sobre MentalCareClinic. No enviaré datos de salud por este medio.",
-  aviso:
-    "Borrador pendiente de revisión legal. Este texto no es asesoría legal. No lo use como aviso definitivo hasta que lo revise un abogado. Lo que está entre corchetes está pendiente.",
-  actualizacion: `Borrador preparado el 26 de octubre de 2026. Fecha de publicación del aviso revisado: ${pendientes.fechaAviso}.`,
+  actualizacion: "**Última actualización: 19 de diciembre de 2026**",
+  whatsappMessage: "Hola. Quiero información sobre MentalCareClinic en Tuxtla Gutiérrez.",
   secciones: [
     {
-      titulo: "1. Identidad y domicilio del responsable",
-      parrafos: [
-        "El amor lo-cura todo, A.C., asociación civil sin fines de lucro que opera con los nombres comerciales “MentalCareClinic - Consulta Externa” y “MentalCareClinic - Estancia Residencial”, con domicilio en Calzada al Sumidero núm. 2224, col. El Valle, C.P. 29010, Tuxtla Gutiérrez, Chiapas, México, es responsable del tratamiento de sus datos personales. Le atendemos en Av. 15 Norte Oriente núm. 539, col. La Pimienta, C.P. 29034, Tuxtla Gutiérrez, Chiapas: Consulta Externa en el interior A y Estancia Residencial en los interiores 2, 3, 4 y 5.",
-        `Correo para solicitudes de derechos ARCO, revocación y limitación: ${pendientes.correoPrivacidad}. Persona o departamento de datos personales: ${pendientes.responsableDatos}. Teléfono: ${pendientes.telefonoPrivacidad}. Las solicitudes ARCO se reciben solo por ese correo o en persona.`,
+      titulo: "1. Responsable y domicilio",
+      bloques: [
+        {
+          tipo: "p" as const,
+          texto:
+            "**El amor lo-cura todo, A.C.**, asociación civil sin fines de lucro, que opera bajo los nombres comerciales «MentalCareClinic - Consulta Externa» y «MentalCareClinic - Estancia Residencial» (en adelante, «MentalCareClinic» o «el responsable»), con domicilio legal en Calzada al Sumidero núm. 2224, col. El Valle, C.P. 29010, Tuxtla Gutiérrez, Chiapas, México, es responsable del tratamiento de sus datos personales conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP).",
+        },
+        {
+          tipo: "p" as const,
+          texto:
+            "Consulta Externa y la Estancia Residencial son áreas de la A.C., independientes entre sí, con objetivos y administración propios.",
+        },
+        {
+          tipo: "p" as const,
+          texto:
+            "Le atendemos en Av. 15 Norte Oriente núm. 539, entre calles 4.ª y 5.ª Oriente Norte, col. La Pimienta, Tuxtla Gutiérrez, Chiapas, C.P. 29034: Consulta Externa en el interior A y Estancia Residencial en los interiores 2, 3, 4 y 5.",
+        },
+        {
+          tipo: "p" as const,
+          texto: "La persona encargada de los datos personales es el Director General de la A.C.",
+        },
+        {
+          tipo: "p" as const,
+          texto:
+            "**Domicilio para ejercer sus derechos ARCO, revocar su consentimiento o limitar el uso de sus datos:** Av. 15 Norte Oriente núm. 539, interior A, col. La Pimienta, C.P. 29034, Tuxtla Gutiérrez, Chiapas.",
+        },
+        { tipo: "p" as const, texto: "**Correo:** info@mentalcareclinic.com." },
       ],
     },
     {
       titulo: "2. Datos personales que tratamos",
-      parrafos: [
-        `Identificación y contacto: nombre, fecha de nacimiento, edad, sexo, domicilio, teléfono, correo, identificación oficial, ${pendientes.curp}. Del familiar o responsable: nombre, parentesco, identificación, domicilio y contacto.`,
-        "Datos de facturación y pago: nombre o razón social de quien paga, RFC, régimen fiscal, domicilio fiscal, uso de CFDI, correo para recibir facturas y referencias de pago. El pago de los servicios se hace en efectivo o por transferencia bancaria. No publicamos números de cuenta.",
-        `Datos personales sensibles: estado de salud física y mental presente y pasado, diagnósticos, antecedentes clínicos y familiares, tratamientos y medicamentos, resultados de estudios, notas de evolución, valoraciones psiquiátricas y psicológicas, consumo de sustancias, y ${pendientes.otrosSensibles}. También podemos tratar imágenes de videovigilancia en las instalaciones. ${pendientes.videovigilancia}.`,
+      bloques: [
+        {
+          tipo: "ul" as const,
+          items: [
+            "**Identificación y contacto:** nombre, edad o fecha de nacimiento, sexo, teléfono, WhatsApp, correo electrónico, domicilio e identificación oficial, solo para acreditar su identidad cuando haga falta.",
+            "**Familiar, tutor, representante o red de apoyo:** nombre, parentesco, teléfono y correo de la persona que acompaña el proceso, y contacto de emergencia. Si usted nos da datos de otra persona, le pedimos que le informe y le entregue este aviso.",
+            "**Datos de salud, que son datos personales sensibles:** motivo de consulta; antecedentes de salud física y mental; diagnósticos; evaluaciones psiquiátricas, psicológicas y médicas; tratamiento y medicamentos; información sobre consumo de sustancias; y seguimiento. También otros datos sensibles que usted comparta durante su atención, como vida familiar y afectiva, creencias u orientación sexual, que se tratan con las mismas garantías y solo para su atención.",
+            "**Datos de facturación y pago:** nombre o razón social de quien paga, RFC, régimen fiscal, domicilio fiscal, uso de CFDI y correo para recibir facturas. El pago se hace en efectivo o por transferencia bancaria a la cuenta de la A.C.",
+            "**Datos de navegación:** datos técnicos de la visita al sitio y, solo si usted lo acepta, datos de medición de visitas (apartado 11).",
+            ...datosChat,
+            "**Imagen:** imágenes de las cámaras de videovigilancia instaladas en áreas comunes y exteriores de los establecimientos. No hay cámaras en dormitorios, baños ni consultorios.",
+          ],
+        },
+        {
+          tipo: "p" as const,
+          texto:
+            "**Canales de contacto.** Este sitio no tiene formularios de registro, contacto ni expediente clínico. Usted puede comunicarse con nosotros por WhatsApp, por teléfono o por correo. Si al pedir información o atención por esos canales usted comparte datos sobre su salud, son datos sensibles: le pedimos no enviar información clínica detallada por esos medios, y los trataremos solo para atender su solicitud y con su consentimiento expreso y por escrito cuando corresponda.",
+        },
+      ],
+    },
+    ...(chatActivo
+      ? [
+          {
+            titulo: "2.1 Chat informativo de Inicio",
+            bloques: [
+              {
+                tipo: "p" as const,
+                texto:
+                  "Si usted usa el chat informativo de Inicio, el nombre de pila y los mensajes que escriba se envían a OpenAI, en Estados Unidos, que actúa como encargado del tratamiento. MentalCareClinic no almacena las conversaciones en servidores propios ni las usa para entrenar modelos.",
+              },
+              {
+                tipo: "p" as const,
+                texto:
+                  "OpenAI puede conservar registros temporales hasta por 30 días, conforme a su política de datos de la API. Esos registros no se usan para entrenar modelos.",
+              },
+              {
+                tipo: "p" as const,
+                texto:
+                  "El chat es solo informativo: no sustituye la atención médica ni psicológica. No ingrese datos médicos, síntomas, diagnósticos ni datos de otras personas. En caso de emergencia, llame al 911 o a la Línea de la Vida (800 911 2000).",
+              },
+            ],
+          },
+        ]
+      : []),
+    {
+      titulo: "3. Finalidades",
+      bloques: [
+        { tipo: "p" as const, texto: "**Finalidades necesarias para el servicio:**" },
+        {
+          tipo: "ol" as const,
+          items: [
+            finalidadUno,
+            "Realizar valoración, diagnóstico, tratamiento y seguimiento en Consulta Externa: psiquiatría, psicología clínica, psicoterapia psicoanalítica, pareja y familia.",
+            "Valorar la pertinencia de un ingreso y prestar los servicios de la Estancia Residencial: la Valoración Global, la Estancia Breve para Estabilización (EREP), la Residencia de Puertas Abiertas (ERPA) y Medio Camino, en horarios fijos y sin pernocta. El ingreso a la EREP y a la ERPA es siempre voluntario.",
+            "Integrar, conservar y resguardar el expediente clínico conforme a la NOM-004-SSA3-2012.",
+            "Coordinar su atención con los profesionales externos que usted elija mantener y con su familia o red de apoyo, en los términos que usted autorice.",
+            "Contactar a su familiar o contacto de emergencia en una situación de urgencia.",
+            "Cotizar, cobrar, facturar y llevar la contabilidad.",
+            "Atender solicitudes de derechos ARCO, revocación del consentimiento y limitación del uso.",
+            "Cumplir obligaciones legales, sanitarias y fiscales, y atender requerimientos de autoridad competente.",
+            "Mantener la seguridad de las personas y de las instalaciones mediante videovigilancia en áreas comunes y exteriores.",
+          ],
+        },
+        {
+          tipo: "p" as const,
+          texto:
+            "**Finalidades que no son necesarias (puede negarse):** enviarle información institucional, invitaciones a talleres, pláticas o actividades para familias, y pedirle su opinión sobre el servicio. Hoy este sitio no tiene boletín ni formularios de suscripción. Si no desea estos usos, escriba a info@mentalcareclinic.com con el asunto «No finalidades secundarias». Su negativa no afecta el servicio.",
+        },
+        {
+          tipo: "p" as const,
+          texto:
+            "MentalCareClinic no usa testimonios, imágenes, voces ni casos de pacientes con fines publicitarios, y no segmenta comunicaciones por diagnóstico o tratamiento.",
+        },
       ],
     },
     {
-      titulo: "3. Finalidades necesarias",
-      parrafos: [
-        "Estas finalidades dan origen al servicio y no requieren un consentimiento aparte: a) agendar su cita, la cita de información de las Estancias Residenciales, la prevaloración y la valoración; b) prestar atención de psiquiatría, psicología, psicoterapia, enfermería y acompañamiento; c) integrar y conservar el expediente clínico conforme a la normativa sanitaria; d) administrar la estancia residencial: ingreso, plan individual, medicación, visitas, salidas y egreso; e) comunicarnos con el familiar o responsable designado; f) referir a otro nivel de atención o a urgencias cuando sea necesario; g) facturar y cobrar; h) cumplir obligaciones legales y requerimientos de autoridad.",
-        `Norma de expediente clínico señalada en el borrador: ${pendientes.nom004}.`,
+      titulo: "4. Consentimiento",
+      bloques: [
+        {
+          tipo: "ul" as const,
+          items: [
+            "**Datos de salud:** los tratamos solo con su consentimiento expreso y por escrito, otorgado con su firma autógrafa, firma electrónica o cualquier mecanismo de autenticación que se establezca, mediante el formato de consentimiento para el tratamiento de datos de salud que se le entrega por separado.",
+            "**Datos financieros o patrimoniales:** requieren su consentimiento expreso, salvo las excepciones que marca la ley.",
+            "**Demás datos:** se entiende que consiente si, puesto a su disposición este aviso, no manifiesta su oposición.",
+            "**Excepciones:** no se requiere consentimiento, entre otros casos, cuando una ley lo disponga, cuando exista una situación de emergencia que pueda dañarle, o cuando los datos sean indispensables para su atención médica mientras usted no esté en condiciones de otorgarlo, siempre que los trate una persona sujeta a secreto profesional.",
+            "**Menores de edad y personas con representante:** el consentimiento lo otorga quien ejerza la patria potestad, la tutela o la representación legal.",
+          ],
+        },
       ],
     },
     {
-      titulo: "4. Finalidades que no son necesarias",
-      parrafos: [
-        "Requieren su consentimiento y puede negarse sin que eso afecte la atención: a) enviar información de servicios, talleres y contenidos educativos; b) encuestas de satisfacción; c) usar testimonios, fotografías o videos en el sitio o en redes sociales, siempre con autorización por escrito y por separado.",
-        `Si no quiere que usemos sus datos para esas finalidades, puede marcarlo en el formato correspondiente o escribir a ${pendientes.correoPrivacidad}: no acepto recibir información de servicios; no acepto encuestas; no acepto el uso de testimonios o imágenes.`,
+      titulo: "5. Transferencias",
+      bloques: [
+        { tipo: "p" as const, texto: "Solo comunicamos sus datos a terceros cuando la ley lo permite sin su consentimiento:" },
+        {
+          tipo: "ul" as const,
+          items: [
+            "a profesionales e instituciones de salud, incluidos servicios de urgencias y hospitales, para su prevención, diagnóstico, asistencia sanitaria o tratamiento, incluida una derivación o urgencia;",
+            "a autoridades sanitarias, administrativas o judiciales competentes, para cumplir una ley o un requerimiento fundado y motivado.",
+          ],
+        },
+        {
+          tipo: "p" as const,
+          texto:
+            "Cualquier otra comunicación de sus datos a un tercero, por ejemplo a un familiar que usted designe, requiere su consentimiento, salvo en una urgencia.",
+        },
+        {
+          tipo: "p" as const,
+          texto: encargados,
+        },
       ],
     },
     {
-      titulo: "5. Consentimiento para datos sensibles",
-      parrafos: [
-        "Sus datos de salud se tratan solo con su consentimiento expreso y por escrito, otorgado con firma autógrafa, firma electrónica u otro mecanismo de autenticación. Se recaba en el formato de ingreso o de primera consulta: “Consiento que mis datos personales sensibles sean tratados conforme a este aviso de privacidad. Nombre y firma: ________”.",
-        "No se pide consentimiento cuando la ley lo exceptúa, por ejemplo en una emergencia o cuando la atención médica es indispensable y la persona no está en condiciones de otorgarlo, por personal sujeto a secreto profesional.",
+      titulo: "6. Seguridad y confidencialidad",
+      bloques: [
+        {
+          tipo: "p" as const,
+          texto:
+            "MentalCareClinic mantiene medidas administrativas, técnicas y físicas para proteger sus datos. El personal y los encargados guardan confidencialidad, además del secreto profesional de los profesionales de la salud. Si ocurre una vulneración de seguridad que afecte de forma significativa sus derechos, se lo informaremos.",
+        },
+        {
+          tipo: "p" as const,
+          texto: "Le recomendamos no enviar información clínica por redes sociales ni comentarios públicos.",
+        },
       ],
     },
     {
-      titulo: "6. Menores de edad y personas que no pueden consentir",
-      parrafos: [
-        `Si el paciente es menor de edad o no puede otorgar su consentimiento, lo otorga quien ejerza la patria potestad, la tutela o la representación, y debe acreditar su personalidad. ${pendientes.menores}.`,
+      titulo: "7. Conservación",
+      bloques: [
+        {
+          tipo: "ul" as const,
+          items: [
+            "Expediente clínico: al menos cinco años desde la fecha del último acto médico (NOM-004-SSA3-2012).",
+            "Datos fiscales y contables: durante el plazo que exijan las leyes fiscales.",
+            "Solicitudes de información que no deriven en atención: tres meses.",
+          ],
+        },
       ],
     },
     {
-      titulo: "7. Transferencias",
-      parrafos: [
-        `Podemos compartir sus datos sin un consentimiento adicional cuando la ley lo permite: con médicos, hospitales, laboratorios o servicios de urgencia para el diagnóstico o el tratamiento; con autoridades sanitarias o judiciales cuando lo exijan; y con ${pendientes.aseguradoras}.`,
-        `Cualquier otra transferencia requiere su consentimiento. ${pendientes.terceros}.`,
-        `Los proveedores que tratan datos por nuestra cuenta —por ejemplo correo y almacenamiento, mensajería de WhatsApp y el sistema de expediente— actúan como encargados y no son transferencias. ${pendientes.encargados}.`,
+      titulo: "8. Derechos ARCO",
+      bloques: [
+        {
+          tipo: "p" as const,
+          texto:
+            "Usted o su representante legal puede acceder a sus datos, rectificarlos si son inexactos o incompletos, cancelarlos y oponerse a su tratamiento.",
+        },
+        {
+          tipo: "p" as const,
+          texto:
+            "**Dos canales**, uno para Consulta Externa y otro para la Estancia Residencial, con el mismo correo y el mismo domicilio:",
+        },
+        {
+          tipo: "ul" as const,
+          items: [
+            "**Consulta Externa:** escriba a info@mentalcareclinic.com con el asunto «Solicitud ARCO - Consulta Externa», o entregue su solicitud por escrito en Av. 15 Norte Oriente núm. 539, interior A, col. La Pimienta, C.P. 29034, Tuxtla Gutiérrez, Chiapas, indicando «Consulta Externa».",
+            "**Estancia Residencial:** escriba a info@mentalcareclinic.com con el asunto «Solicitud ARCO - Estancia Residencial», o entregue su solicitud por escrito en la misma dirección, indicando «Estancia Residencial».",
+          ],
+        },
+        {
+          tipo: "p" as const,
+          texto: "Horario de recepción: lunes a viernes, de 10:00 a 14:00. Si no indica el área, su solicitud se atiende igual.",
+        },
+        {
+          tipo: "p" as const,
+          texto:
+            "La solicitud debe incluir su nombre y un medio para recibir notificaciones; los documentos que acrediten su identidad o la de su representante; la descripción de los datos sobre los que ejerce el derecho; el derecho que desea ejercer; y cualquier otro elemento que facilite localizar sus datos. En rectificación, indique el cambio y aporte el documento que lo sustente.",
+        },
+        {
+          tipo: "p" as const,
+          texto:
+            "**Plazos:** le comunicaremos la respuesta en un máximo de 20 días hábiles desde que recibimos la solicitud; si procede, se hará efectiva dentro de los 15 días hábiles siguientes. Ambos plazos pueden ampliarse una sola vez por un periodo igual cuando se justifique.",
+        },
+        {
+          tipo: "p" as const,
+          texto:
+            "**Costo:** el ejercicio de estos derechos es gratuito; solo podrán cobrarse costos de reproducción, copias o envío.",
+        },
+        {
+          tipo: "p" as const,
+          texto:
+            "La cancelación puede no proceder cuando la ley obliga a conservar los datos, por ejemplo el expediente clínico durante su plazo de conservación. Una negativa siempre se le comunica con su motivo.",
+        },
       ],
     },
     {
-      titulo: "8. Cómo limitar el uso o la divulgación",
-      parrafos: [
-        `Puede pedir su inscripción en nuestro listado de exclusión para no recibir información promocional, escribiendo a ${pendientes.correoPrivacidad}. También puede inscribirse en el Registro Público para Evitar Publicidad de la PROFECO. ${pendientes.profeco}.`,
+      titulo: "9. Revocación del consentimiento",
+      bloques: [
+        {
+          tipo: "p" as const,
+          texto:
+            "Puede revocar su consentimiento en cualquier momento, sin efectos retroactivos, por los mismos medios del apartado 8, con el asunto «Revocación». Si revoca el consentimiento para datos de salud necesarios para su atención, es posible que no podamos continuar prestándole el servicio; se lo explicaremos. La revocación no alcanza los datos que debamos conservar por obligación legal.",
+        },
       ],
     },
     {
-      titulo: "9. Derechos ARCO",
-      parrafos: [
-        `Puede enviar su solicitud de acceso, rectificación, cancelación u oposición a ${pendientes.correoPrivacidad}, con el asunto «Solicitud ARCO», o entréguela por escrito en la recepción de MentalCareClinic - Consulta Externa, Av. 15 Norte Oriente núm. 539, interior A, col. La Pimienta, C.P. 29034, Tuxtla Gutiérrez, Chiapas, o en el domicilio del responsable, en el horario de recepción: ${pendientes.horarioArco}. La solicitud lleva: nombre y un medio para recibir la respuesta; documento que acredite su identidad o la de su representante; descripción clara de los datos y del derecho que quiere ejercer; y cualquier dato que ayude a localizar la información.`,
-        "Para rectificar, indique el cambio y anexe el soporte. El plazo de respuesta es de un máximo de 20 días hábiles desde que se recibe la solicitud y, si procede, se hace efectiva dentro de los 15 días hábiles siguientes. El trámite es gratuito; solo podrían cobrarse gastos de envío o de copias.",
-        `La cancelación puede no proceder cuando la ley obliga a conservar el expediente clínico. ${pendientes.plazoExpediente}.`,
+      titulo: "10. Limitar el uso o la divulgación",
+      bloques: [
+        {
+          tipo: "p" as const,
+          texto:
+            "Para dejar de recibir información institucional o invitaciones, escriba a info@mentalcareclinic.com con el asunto «Limitar uso». También puede rechazar la medición de visitas (apartado 11).",
+        },
       ],
     },
     {
-      titulo: "10. Revocar el consentimiento",
-      parrafos: [
-        `Puede revocarlo en cualquier momento, sin efectos retroactivos, con una solicitud a ${pendientes.correoPrivacidad} y los mismos requisitos del punto 9. Algunas obligaciones legales pueden impedir dejar de tratar ciertos datos de inmediato. Revocar el consentimiento puede impedir que sigamos dando el servicio.`,
+      titulo: "11. Cookies y tecnologías similares",
+      bloques: [
+        {
+          tipo: "p" as const,
+          texto:
+            "Este sitio no usa cookies ni píxeles publicitarios, ni herramientas para inferir o segmentar por condiciones de salud.",
+        },
+        {
+          tipo: "ul" as const,
+          items: [
+            "**Medición de visitas:** el sitio puede usar Google Analytics para contar las páginas visitadas y los clics en WhatsApp o en el teléfono. Solo se carga si usted pulsa «Aceptar» en el aviso «Medición de visitas». Si acepta, Google Analytics puede guardar cookies en su navegador. Si pulsa «Rechazar», la medición no se carga y esas cookies se borran. Su decisión se guarda en su navegador, y puede cambiarla con «Cambiar la decisión de cookies», en el pie de página. Si la medición no está activa, el sitio no muestra ese aviso ni carga Google Analytics.",
+            "**Mapa:** el mapa del sitio, en Inicio, es de Google y solo se carga cuando usted pulsa «Mostrar mapa».",
+          ],
+        },
+        {
+          tipo: "p" as const,
+          texto: "También puede borrar o bloquear las cookies desde la configuración de su navegador.",
+        },
       ],
     },
     {
-      titulo: "11. Cookies y tecnologías de rastreo",
-      parrafos: [
-        "[REVISAR CON ABOGADO: este párrafo se actualizó porque el sitio ya no está en Google Sites.] El sitio www.mentalcareclinic.com puede usar Google Analytics 4 y el píxel de Meta únicamente si usted lo acepta en el aviso de cookies, para medir visitas de forma agregada (páginas vistas, dispositivo, ciudad aproximada) y clics a WhatsApp o al teléfono. Si no hay identificadores configurados, o si usted rechaza, esas herramientas no se cargan.",
-        "No usamos esas herramientas para recabar datos de salud ni para enviar el contenido de sus mensajes. Su decisión se guarda en este navegador (almacenamiento local). Las cookies de analítica, si acepta, las instalan Google y Meta. Puede borrarlas o bloquearlas desde su navegador. Los nombres de evento que usamos son neutros: contacto por WhatsApp y contacto por llamada.",
-        "El mapa de la página de contacto no se carga hasta que usted pide verlo. Ese mapa es de Google.",
+      titulo: "12. Cambios a este aviso",
+      bloques: [
+        {
+          tipo: "p" as const,
+          texto:
+            "Publicaremos cualquier cambio en www.mentalcareclinic.com/avisodeprivacidad, con su nueva fecha de actualización, y lo tendremos disponible en recepción. Si el cambio implica una finalidad nueva, le pediremos de nuevo su consentimiento antes de aplicarla.",
+        },
       ],
     },
     {
-      titulo: "12. WhatsApp y canales digitales",
-      parrafos: [
-        "Por WhatsApp o por correo solo pedimos lo necesario para agendar. Le pedimos no enviar información clínica detallada por estos medios. Esa información se recaba en la valoración.",
-      ],
-    },
-    {
-      titulo: "13. Cambios a este aviso",
-      parrafos: [
-        "Cualquier cambio se publica en www.mentalcareclinic.com/avisodeprivacidad, con la fecha de actualización, y se informa en recepción y por correo a pacientes activos cuando corresponda.",
-      ],
-    },
-    {
-      titulo: "14. Autoridad",
-      parrafos: [
-        "Si considera que su derecho a la protección de datos fue vulnerado, puede acudir a la Secretaría Anticorrupción y Buen Gobierno.",
-      ],
-    },
-    {
-      titulo: "Aviso simplificado",
-      parrafos: [
-        `Donde se recaben datos —formato de ingreso, primera consulta y mensaje de WhatsApp— debe mostrarse un aviso corto con los puntos 1 a 4 y el enlace a esta página. ${pendientes.avisoSimplificado}.`,
+      titulo: "13. Autoridad",
+      bloques: [
+        {
+          tipo: "p" as const,
+          texto:
+            "La autoridad que vigila el cumplimiento de la LFPDPPP es la Secretaría Anticorrupción y Buen Gobierno. Si considera que su solicitud no fue atendida, puede acudir a esa Secretaría dentro de los 15 días hábiles siguientes a que le comuniquemos la respuesta, o a partir de que venza el plazo de respuesta si no la recibe. Información: https://protecciondatospersonales.buengobierno.gob.mx/sector-privado.html",
+        },
       ],
     },
   ],
 } as const;
+
+export function htmlDelAviso(texto: string): string {
+  let html = texto
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  html = html.replaceAll(
+    "info@mentalcareclinic.com",
+    '<a href="mailto:info@mentalcareclinic.com">info@mentalcareclinic.com</a>',
+  );
+  html = html.replaceAll(
+    "https://protecciondatospersonales.buengobierno.gob.mx/sector-privado.html",
+    '<a href="https://protecciondatospersonales.buengobierno.gob.mx/sector-privado.html">https://protecciondatospersonales.buengobierno.gob.mx/sector-privado.html</a>',
+  );
+  html = html.replaceAll(
+    "www.mentalcareclinic.com/avisodeprivacidad",
+    '<a href="/avisodeprivacidad">www.mentalcareclinic.com/avisodeprivacidad</a>',
+  );
+  return html;
+}

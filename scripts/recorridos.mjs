@@ -51,13 +51,13 @@ function destinoBien(location, pathname, search, origen = `http://127.0.0.1:${pu
 }
 
 const otroOrigin = "https://preview.example";
-if (destinoBien("https://evil.example/contacto", "/contacto", "", otroOrigin)) {
+if (destinoBien("https://evil.example/consulta-externa", "/consulta-externa", "", otroOrigin)) {
   fallar("destinoBien aceptó un Location de otro origin");
 }
 if (destinoBien("//evil.com/x", "/x", "", otroOrigin)) {
   fallar("destinoBien aceptó un Location //evil.com/x");
 }
-if (!destinoBien("https://preview.example/contacto?a=1", "/contacto", "?a=1", otroOrigin)) {
+if (!destinoBien("https://preview.example/consulta-externa?a=1", "/consulta-externa", "?a=1", otroOrigin)) {
   fallar("destinoBien rechazó un Location del mismo origin cuando el origin no es el local");
 }
 
@@ -77,25 +77,27 @@ const navegador = await chromium.launch({
 
 try {
   const reglas = [
-    ["/inicio", "/"],
-    ["/erep", "/estabilizacion"],
-    ["/erpa", "/residencia-puertas-abiertas"],
+    ["/inicio", 301, "/"],
+    ["/erep", 301, "/estancia-residencial"],
+    ["/erpa", 301, "/estancia-residencial"],
+    ["/historia", 302, "/"],
+    ["/contacto", 302, "/"],
   ];
-  for (const [ruta, destino] of reglas) {
+  for (const [ruta, status, destino] of reglas) {
     const primera = await pedir(`${ruta}${consulta}`);
-    if (primera.status !== 301 || !destinoBien(header(primera, "location"), destino, consulta)) {
-      fallar(`R6 ${ruta}: se esperaba 301 a ${destino} conservando ${consulta}`);
+    if (primera.status !== status || !destinoBien(header(primera, "location"), destino, consulta)) {
+      fallar(`R6 ${ruta}: se esperaba ${status} a ${destino} conservando ${consulta}`);
     }
     const final = await pedir(`${destino === "/" ? "/" : destino}${consulta}`);
     if (final.status !== 200) fallar(`R6 ${destino}: el destino debe responder 200`);
     const conBarra = await pedir(`${ruta}/${consulta}`);
-    if (conBarra.status !== 301 || !destinoBien(header(conBarra, "location"), destino, consulta)) {
-      fallar(`R6 ${ruta}/: se esperaba 301 directo a ${destino}, conservando la consulta`);
+    if (conBarra.status !== status || !destinoBien(header(conBarra, "location"), destino, consulta)) {
+      fallar(`R6 ${ruta}/: se esperaba ${status} directo a ${destino}, conservando la consulta`);
     }
   }
   const erpaMayus = await pedir(`/ERPA${consulta}`);
-  if (erpaMayus.status !== 301 || !destinoBien(header(erpaMayus, "location"), "/residencia-puertas-abiertas", consulta)) {
-    fallar("R6 /ERPA: se esperaba 301 directo a /residencia-puertas-abiertas, conservando la consulta");
+  if (erpaMayus.status !== 301 || !destinoBien(header(erpaMayus, "location"), "/estancia-residencial", consulta)) {
+    fallar("R6 /ERPA: se esperaba 301 directo a /estancia-residencial, conservando la consulta");
   }
 
   const ausente = await pedir("/no-existe");
@@ -107,8 +109,8 @@ try {
   if (header(ausente, "x-content-type-options") !== "nosniff") fallar("R7: falta nosniff");
   const pagina = await navegador.newPage();
   for (const [ruta, destino] of [
-    ["/erpa", "/residencia-puertas-abiertas"],
-    ["/erep", "/estabilizacion"],
+    ["/erpa", "/estancia-residencial"],
+    ["/erep", "/estancia-residencial"],
   ]) {
     await pagina.goto(`${origen}${ruta}`, { waitUntil: "domcontentloaded" });
     const llegada = new URL(pagina.url()).pathname;

@@ -42,9 +42,9 @@ function hostCoincide(has, host) {
   return has.every((condicion) => condicionCumple(condicion, hostDe(host)));
 }
 
-/** Con solo `routes`, Vercel compara `src` sin distinguir mayúsculas. */
+/** Las clases `[eE]` de `vercel.json` cubren mayúsculas. No se añade la bandera `i`. */
 function compilarSrc(src) {
-  return new RegExp(String(src), "i");
+  return new RegExp(String(src));
 }
 
 function locationDe(plantilla, grupos, search) {

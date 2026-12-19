@@ -4,15 +4,8 @@ import { chromeEjecutable, servir } from "./servir.mjs";
 
 const puerto = 8794;
 const origen = `http://127.0.0.1:${puerto}`;
-const paginas = ["/", "/estabilizacion", "/contacto"];
-const paginasPublicas = [
-  "/",
-  "/residencia-puertas-abiertas",
-  "/estabilizacion",
-  "/consulta-externa",
-  "/historia",
-  "/contacto",
-];
+const paginas = ["/", "/estancia-residencial", "/consulta-externa", "/avisodeprivacidad"];
+const paginasPublicas = ["/", "/estancia-residencial", "/consulta-externa", "/avisodeprivacidad"];
 const vistas = [
   { nombre: "móvil", width: 390, height: 844 },
   { nombre: "escritorio", width: 1280, height: 800 },
@@ -94,8 +87,7 @@ try {
       }
 
       const pedidos = {
-        "/": ["Conocer la residencia", "Agende su cita"],
-        "/consulta-externa": ["Conozca la residencia"],
+        "/consulta-externa": ["Conozca la Estancia Residencial"],
       };
       for (const texto of pedidos[ruta] ?? []) {
         const medida = await pagina.evaluate((buscado) => {
@@ -112,18 +104,13 @@ try {
         }
       }
 
-      if (vista.width === 390 && (ruta === "/" || ruta === "/contacto")) {
+      if (vista.width === 390 && ruta === "/") {
         const tapados = await pagina.evaluate(() => {
           const flotante = document.querySelector(".float")?.getBoundingClientRect();
           if (!flotante || flotante.width === 0) return ["falta el botón flotante"];
           const objetivos = [];
           const nota = document.querySelector(".fine");
           if (nota) objetivos.push(["la nota de la cita", nota]);
-          const titulo = [...document.querySelectorAll("h2")].find((nodo) =>
-            nodo.textContent?.includes("Escribir o llamar"),
-          );
-          const tarjeta = titulo?.closest("section");
-          if (tarjeta) objetivos.push(["la tarjeta Escribir o llamar", tarjeta]);
           const golpes = [];
           for (const [nombre, nodo] of objetivos) {
             const rect = nodo.getBoundingClientRect();
@@ -143,26 +130,20 @@ try {
   }
 
   await pagina.setViewportSize({ width: 390, height: 844 });
-  await pagina.goto(`${origen}/contacto`, { waitUntil: "networkidle" });
-  const mapas = [
-    "MentalCareClinic - Consulta Externa",
-    "MentalCareClinic - Estancia Residencial",
-  ];
-  for (const nombre of mapas) {
-    await pagina.getByRole("button", { name: `Mostrar mapa de ${nombre}` }).click();
-    const marco = pagina.locator(`iframe[title="Mapa de ${nombre} en Tuxtla Gutiérrez"]`);
-    const titulo = await marco.getAttribute("title");
-    const src = await marco.getAttribute("src");
-    if (titulo !== `Mapa de ${nombre} en Tuxtla Gutiérrez`) fallar(`Título del mapa: ${titulo}`);
-    if (titulo?.includes("por confirmar") || titulo?.includes("predio")) {
-      fallar("El título del mapa conserva una nota interna");
-    }
-    if (!src?.startsWith("https://www.google.com/maps/embed?")) {
-      fallar(`El mapa no usa /maps/embed: ${src}`);
-    }
-    if (!src?.includes("16.76675,-93.10910") || !src?.includes("!6i18")) {
-      fallar(`El mapa no es el pin del 539 con zoom de calle: ${src}`);
-    }
+  await pagina.goto(`${origen}/`, { waitUntil: "networkidle" });
+  await pagina.getByRole("button", { name: "Mostrar mapa" }).click();
+  const marco = pagina.locator('iframe[title="Mapa de MentalCareClinic en Tuxtla Gutiérrez"]');
+  const titulo = await marco.getAttribute("title");
+  const src = await marco.getAttribute("src");
+  if (titulo !== "Mapa de MentalCareClinic en Tuxtla Gutiérrez") fallar(`Título del mapa: ${titulo}`);
+  if (titulo?.includes("por confirmar") || titulo?.includes("predio")) {
+    fallar("El título del mapa conserva una nota interna");
+  }
+  if (!src?.startsWith("https://www.google.com/maps/embed?")) {
+    fallar(`El mapa no usa /maps/embed: ${src}`);
+  }
+  if (!src?.includes("16.76675,-93.10910") || !src?.includes("!6i18")) {
+    fallar(`El mapa no es el pin del 539 con zoom de calle: ${src}`);
   }
 
   await pagina.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -173,7 +154,7 @@ try {
     const cruza = !(pie.bottom <= flotante.top + 1 || pie.top >= flotante.bottom - 1);
     return cruza ? `el pie queda bajo el botón (${Math.round(pie.bottom)} / ${Math.round(flotante.top)})` : "";
   });
-  if (tapa) fallar(`/contacto móvil: ${tapa}`);
+  if (tapa) fallar(`/ móvil: ${tapa}`);
 
   for (const ruta of paginasPublicas) {
     await pagina.goto(`${origen}${ruta}`, { waitUntil: "networkidle" });

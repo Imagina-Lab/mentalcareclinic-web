@@ -13,5 +13,5 @@ const { title, text, message, unidad } = Astro.props;
 <aside class="cta-band">
   <h2>{title}</h2>
   <p>{text}</p>
-  <CtaRow message={message} unidad={unidad} />
+  <CtaRow message={message} unidad={unidad} agendarConsulta={unidad === "consulta"} />
 </aside>

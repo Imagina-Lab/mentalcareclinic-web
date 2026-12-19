@@ -4,6 +4,7 @@ interface ImportMetaEnv {
   readonly PUBLIC_GA4_ID?: string;
   readonly PUBLIC_SITE_URL?: string;
   readonly PUBLIC_INDEXAR?: string;
+  readonly PUBLIC_CHAT_ENABLED?: string;
 }
 
 interface ImportMeta {

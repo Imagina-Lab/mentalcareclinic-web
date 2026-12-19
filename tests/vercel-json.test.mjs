@@ -6,22 +6,27 @@ import { fallasModificadorEnLinea } from "../scripts/build-checks/verificar-siti
 
 const json = JSON.parse(await readFile(new URL("../vercel.json", import.meta.url), "utf8"));
 
-test("las rutas viejas responden 301 en routes, sin redirects ni trailingSlash", () => {
+test("las rutas viejas responden 301 o 302 en routes, sin redirects ni trailingSlash", () => {
   assert.equal("redirects" in json, false);
   assert.equal("headers" in json, false);
   assert.equal("trailingSlash" in json, false);
   const rutas = json.routes ?? [];
-  const porSrc = new Map(rutas.filter((regla) => regla.status === 301).map((regla) => [regla.src, regla]));
-  assert.deepEqual(
-    [...porSrc.keys()].sort(),
-    ["^/erep/?$", "^/erpa/?$", "^/inicio/?$"],
-  );
-  assert.equal(porSrc.get("^/inicio/?$").headers.Location, "/");
-  assert.equal(porSrc.get("^/erpa/?$").headers.Location, "/residencia-puertas-abiertas");
-  assert.equal(porSrc.get("^/erep/?$").headers.Location, "/estabilizacion");
-  for (const regla of porSrc.values()) {
-    assert.equal(regla.headers["X-Robots-Tag"], "noindex");
-    assert.equal(regla.headers["Strict-Transport-Security"], "max-age=63072000");
+  const esperadas = [
+    ["^/[iI][nN][iI][cC][iI][oO]/?$", 301, "/"],
+    ["^/[eE][sS][tT][aA][bB][iI][lL][iI][zZ][aA][cC][iI][oO][nN]/?$", 301, "/estancia-residencial"],
+    ["^/[rR][eE][sS][iI][dD][eE][nN][cC][iI][aA]-[pP][uU][eE][rR][tT][aA][sS]-[aA][bB][iI][eE][rR][tT][aA][sS]/?$", 301, "/estancia-residencial"],
+    ["^/[eE][rR][eE][pP]/?$", 301, "/estancia-residencial"],
+    ["^/[eE][rR][pP][aA]/?$", 301, "/estancia-residencial"],
+    ["^/[pP][rR][iI][vV][aA][cC][iI][dD][aA][dD]/?$", 301, "/avisodeprivacidad"],
+    ["^/[hH][iI][sS][tT][oO][rR][iI][aA]/?$", 302, "/"],
+    ["^/[cC][oO][nN][tT][aA][cC][tT][oO]/?$", 302, "/"],
+  ];
+  for (const [indice, [src, status, destino]] of esperadas.entries()) {
+    assert.equal(rutas[indice].src, src);
+    assert.equal(rutas[indice].status, status);
+    assert.equal(rutas[indice].headers.Location, destino);
+    assert.equal(rutas[indice].headers["X-Robots-Tag"], "noindex");
+    assert.equal(rutas[indice].headers["Strict-Transport-Security"], "max-age=63072000");
   }
   const barra = rutas.find((regla) => regla.status === 308);
   assert.equal(barra.src, "^/([^/\\\\%].*)/$");
@@ -30,12 +35,11 @@ test("las rutas viejas responden 301 en routes, sin redirects ni trailingSlash",
   const indiceBarra = rutas.indexOf(barra);
   const indiceHost = rutas.findIndex((regla) => regla.continue && regla.has);
   assert.ok(indiceHost !== -1 && indiceHost < indiceBarra);
+  assert.ok(esperadas.length <= indiceHost);
   assert.equal(rutas.some((regla) => regla.handle === "filesystem"), true);
   const ultima = rutas.at(-1);
   assert.equal(ultima.status, 404);
   assert.equal(ultima.dest, "/404.html");
-  assert.equal(rutas.some((regla) => regla.src === "^/consulta-externa/?$"), false);
-  assert.equal(rutas.some((regla) => regla.src === "^/historia/?$"), false);
 });
 
 test("los encabezados de seguridad y el noindex de vista previa están declarados", () => {
@@ -85,6 +89,7 @@ test(".env.example deja PUBLIC_INDEXAR vacío y publica la URL canónica", async
     "# PUBLIC_INDEXAR no se activa mientras www siga en Google Sites (AP-2026-11-26-10)",
   );
   assert.equal(lineas.includes("PUBLIC_SITE_URL=https://app.mentalcareclinic.com"), true);
+  assert.equal(lineas.includes("PUBLIC_CHAT_ENABLED="), true);
 });
 
 test("ningún src de routes lleva un modificador en línea", () => {

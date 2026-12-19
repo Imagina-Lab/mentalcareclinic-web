@@ -7,13 +7,14 @@ import { decodificar } from "../decodificar.mjs";
  * «Cerca» de 961 369 2795: la palabra «agendar» (sin distinguir mayúsculas ni acentos)
  * está en el mismo `<a>`, `<p>` o `<button>`, o a 120 caracteres del número.
  * El 961 100 3707 es el número general y puede salir en cualquier página.
- * El 2795 solo en /consulta-externa y solo si está cerca de «agendar».
+ * El 2795 solo en /consulta-externa, y en el saludo del chat de /, siempre cerca de «agendar».
+ * No se publica en /avisodeprivacidad.
  * Antes de buscar se decodifica el HTML, se quitan las etiquetas y se juntan
  * los dígitos separados por espacios, guiones (también Unicode) o %20.
  * El número local son 10 dígitos, con prefijo 52 o 521 opcional.
  */
 export const CERCA = 120;
-const LOCALES = new Set(["9611003707", "9613692795"]);
+const LOCALES = new Set(["9611003707", "9613692795", "8009112000"]);
 const CONSULTA = "9613692795";
 
 export function plano(texto) {
@@ -83,9 +84,16 @@ function atributos(html) {
 function juzgar(ruta, local, contexto, indice) {
   if (!LOCALES.has(local)) return `${ruta ?? "archivo"}: teléfono no permitido «${local}»`;
   if (local !== CONSULTA) return "";
-  if (ruta !== "/consulta-externa") return `${ruta ?? "archivo"}: 961 369 2795 fuera de Consulta Externa`;
-  if (!cercaDeAgendar(contexto, indice)) return `${ruta}: 961 369 2795 sin «agendar» cerca`;
-  return "";
+  if (ruta === "/avisodeprivacidad") return `${ruta}: 961 369 2795 no se publica en el aviso`;
+  if (ruta === "/consulta-externa") {
+    if (!cercaDeAgendar(contexto, indice)) return `${ruta}: 961 369 2795 sin «agendar» cerca`;
+    return "";
+  }
+  if (ruta === "/") {
+    if (!cercaDeAgendar(contexto, indice)) return `${ruta}: 961 369 2795 sin «agendar» cerca`;
+    return "";
+  }
+  return `${ruta ?? "archivo"}: 961 369 2795 fuera de Consulta Externa`;
 }
 
 export function fallasDeTelefonos(archivos) {
@@ -108,6 +116,10 @@ export function fallasDeTelefonos(archivos) {
       const clave = `${ruta ?? ""}:${candidato.local}:${candidato.indice}`;
       if (vistos.has(clave)) continue;
       vistos.add(clave);
+      if (candidato.local === CONSULTA && ruta === "/" && !decodificado.includes("data-chat-saludo")) {
+        fallas.push("/: 961 369 2795 solo se permite en el saludo del chat");
+        continue;
+      }
       const falla = juzgar(ruta, candidato.local, candidato.contexto, candidato.indice);
       if (falla) fallas.push(falla);
     }
@@ -129,8 +141,8 @@ export function fallasDeMarca(archivos) {
       fallas.push(`${ruta ?? "archivo"}: aparece clinicaat.com`);
     }
     const sinDominio = marca.replace(/clinicaat\.com/g, "");
-    if (ruta !== "/historia" && MARCA.test(sinDominio)) {
-      fallas.push(`${ruta ?? "archivo"}: «Clínica AT» fuera de /historia`);
+    if (MARCA.test(sinDominio)) {
+      fallas.push(`${ruta ?? "archivo"}: «Clínica AT» no se publica`);
     }
   }
   return fallas;

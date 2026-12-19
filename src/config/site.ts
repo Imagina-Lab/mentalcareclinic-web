@@ -35,8 +35,6 @@ export const pendientes = {
   menores: "[POR CONFIRMAR CON ABOGADO: reglas para menores y personas que no pueden consentir]",
   tiktok: "[POR CONFIRMAR: cuenta de TikTok, si existe]",
   coordenadas: "[POR CONFIRMAR: coordenadas para el mapa]",
-  casaDeMedioCamino:
-    "[POR CONFIRMAR: si la residencia debe presentarse también como casa de medio camino]",
   avisoSimplificado: "[POR CONFIRMAR CON ABOGADO: texto del aviso de privacidad simplificado]",
 } as const;
 
@@ -75,6 +73,12 @@ export const domicilios = {
     "Av. 15 Norte Oriente 539, interiores 2, 3, 4 y 5, col. La Pimienta, CP 29034, Tuxtla Gutiérrez",
 } as const;
 
+/** Enlaces oficiales de Google Maps. */
+export const mapas = {
+  residencial: "https://maps.app.goo.gl/NmzyVXDXCXH8DWUSA",
+  consulta: "https://maps.app.goo.gl/WGHxJALNsDszDVzG6",
+} as const;
+
 export const codigoPostal = "29034";
 
 export const site = {
@@ -85,9 +89,9 @@ export const site = {
   email: "info@mentalcareclinic.com",
   emailHref: "mailto:info@mentalcareclinic.com",
   descripcionCorta:
-    "Clínica de salud mental en Tuxtla Gutiérrez, Chiapas. Consulta externa y estancia residencial.",
+    "Clínica de salud mental en Tuxtla Gutiérrez, Chiapas. Consulta Externa y Estancia Residencial, áreas independientes.",
   posicionamiento:
-    "Una residencia abierta y voluntaria de salud mental en Tuxtla Gutiérrez: el paso entre el hospital y la casa.",
+    "Consulta Externa y Estancia Residencial en Tuxtla Gutiérrez, Chiapas.",
   direccion: {
     ciudad: "Tuxtla Gutiérrez",
     estado: "Chiapas",
@@ -124,21 +128,11 @@ export const copiaPublica = {
 
 export const navegacion = [
   { href: "/", label: "Inicio" },
-  { href: "/residencia-puertas-abiertas", label: "Residencia" },
-  { href: "/estabilizacion", label: "Estabilización" },
-  { href: "/consulta-externa", label: "Consulta" },
-  { href: "/historia", label: "Historia" },
-  { href: "/contacto", label: "Contacto" },
+  { href: "/estancia-residencial", label: "Estancia Residencial" },
+  { href: "/consulta-externa", label: "Consulta Externa" },
 ] as const;
 
-export const rutasPublicas = [
-  "/",
-  "/residencia-puertas-abiertas",
-  "/estabilizacion",
-  "/consulta-externa",
-  "/historia",
-  "/contacto",
-] as const;
+export const rutasPublicas = ["/", "/estancia-residencial", "/consulta-externa", "/avisodeprivacidad"] as const;
 
 const GA4_RE = /^G-[A-Z0-9]+$/i;
 
@@ -212,25 +206,9 @@ export function unidadesDe(alcance: AlcancePagina): Unidad[] {
 
 export function alcanceDeRuta(path: string): AlcancePagina {
   const limpia = path.split("?")[0].replace(/\/+$/, "") || "/";
-  const ambas = new Set([
-    "/",
-    "/historia",
-    "/contacto",
-    "/para-profesionales",
-    "/preguntas-frecuentes",
-    "/404",
-  ]);
-  const residencial = new Set([
-    "/residencia-puertas-abiertas",
-    "/erpa",
-    "/estabilizacion",
-    "/erep",
-    "/medio-camino",
-    "/para-familias",
-  ]);
+  if (limpia === "/" || limpia === "/avisodeprivacidad" || limpia === "/404") return "ambas";
+  if (limpia === "/estancia-residencial") return "residencial";
   if (limpia === "/consulta-externa") return "consulta";
-  if (residencial.has(limpia)) return "residencial";
-  if (ambas.has(limpia)) return "ambas";
   throw new Error(`No hay alcance para la ruta ${limpia}`);
 }
 
@@ -286,6 +264,7 @@ export function datosEstructurados(
           "@type": "Place",
           name: unidades[id].nombre,
           address: postal(id),
+          hasMap: mapas[id],
         })),
         areaServed: [
           { "@type": "City", name: site.direccion.ciudad },
@@ -304,23 +283,23 @@ export function datosEstructurados(
         availableService: [
           {
             "@type": "MedicalTherapy",
-            name: "Estancia Residencial Breve para Valoración Global",
-            url: canonical("/residencia-puertas-abiertas#valoracion-global"),
+            name: "Estancia para Valoración Global",
+            url: canonical("/estancia-residencial#valoracion-global"),
           },
           {
             "@type": "MedicalTherapy",
-            name: "Estancia Residencial de Estabilización Psiquiátrica (EREP)",
-            url: canonical("/estabilizacion"),
+            name: "Estancia Breve para Estabilización (EREP)",
+            url: canonical("/estancia-residencial#erep"),
           },
           {
             "@type": "MedicalTherapy",
             name: "Estancia Residencial de Puertas Abiertas (ERPA)",
-            url: canonical("/residencia-puertas-abiertas#erpa"),
+            url: canonical("/estancia-residencial#erpa"),
           },
           {
             "@type": "MedicalTherapy",
             name: "Medio Camino",
-            url: canonical("/residencia-puertas-abiertas#medio-camino"),
+            url: canonical("/estancia-residencial#medio-camino"),
           },
           {
             "@type": "MedicalTherapy",

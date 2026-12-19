@@ -7,7 +7,7 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "prebuild": "node scripts/og.mjs",
+    "prebuild": "node scripts/og.mjs && node scripts/compilar-chat.mjs",
     "dev": "astro dev --host 127.0.0.1 --port 43123",
     "build": "astro build && node scripts/csp.mjs --check && node scripts/verificar-build.mjs",
     "preview": "astro preview --host 127.0.0.1 --port 43123",

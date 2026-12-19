@@ -1,0 +1,67 @@
+---
+import {
+  domicilios,
+  mapaPin,
+  mapas,
+  rotuloLlamada,
+  rotuloWhatsapp,
+  site,
+  unidades,
+} from "../config/site";
+
+const general = unidades.residencial;
+const whatsapp = `https://wa.me/${general.whatsapp.waNumero}`;
+---
+<section class="wrap block" aria-labelledby="contacto-mapa">
+  <h2 id="contacto-mapa">Contacto</h2>
+  <p>
+    Teléfono y WhatsApp:
+    <a
+      href={general.llamada.href}
+      data-track="llamada"
+      data-unidad="general"
+      aria-label={rotuloLlamada(general.llamada.display)}
+    >
+      <span class="num">{general.llamada.display}</span>
+    </a>
+    ·
+    <a
+      href={whatsapp}
+      data-track="whatsapp"
+      data-unidad="general"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={rotuloWhatsapp(general.whatsapp.display)}
+    >
+      WhatsApp
+    </a>
+  </p>
+  <p class="fine">La cita de información sin costo aplica solo para Estancias Residenciales.</p>
+  <p>
+    Consulta Externa: {domicilios.consulta}.
+    <a class="mapa-enlace" href={mapas.consulta} target="_blank" rel="noopener noreferrer">
+      Google Maps de Consulta Externa
+      <span class="sr-only"> (se abre en otra pestaña)</span>
+    </a>
+  </p>
+  <p>
+    Estancia Residencial: {domicilios.residencial}.
+    <a class="mapa-enlace" href={mapas.residencial} target="_blank" rel="noopener noreferrer">
+      Google Maps de Estancia Residencial
+      <span class="sr-only"> (se abre en otra pestaña)</span>
+    </a>
+  </p>
+  <p>
+    Correo: <a href={site.emailHref}>{site.email}</a>
+  </p>
+  <div
+    class="map-panel"
+    data-map
+    data-map-query={domicilios.residencial}
+    data-map-src={mapaPin.src}
+    data-map-title="Mapa de MentalCareClinic en Tuxtla Gutiérrez"
+  >
+    <button type="button" class="btn btn-ghost" data-load-map>Mostrar mapa</button>
+    <div data-map-slot hidden></div>
+  </div>
+</section>

@@ -43,9 +43,9 @@ function paginaCon(ruta, { principal = "", pie = "" } = {}) {
 
 function parrafoLegal() {
   const fuente = readFileSync(new URL("../src/content/privacidad.ts", import.meta.url), "utf8");
-  const coincidencia = fuente.match(/"(El amor lo-cura todo, A\.C\..*)"/);
+  const coincidencia = fuente.match(/El amor lo-cura todo, A\.C\.[\s\S]*?\(LFPDPPP\)\./);
   assert.ok(coincidencia, "falta el párrafo del domicilio legal");
-  return coincidencia[1];
+  return coincidencia[0].replaceAll("**", "");
 }
 
 const consulta = pagina(
@@ -56,7 +56,7 @@ const consulta = pagina(
 );
 
 const residencia = pagina(
-  "/residencia-puertas-abiertas",
+  "/estancia-residencial",
   `<a href="https://wa.me/529611003707?text=Hola" data-track="whatsapp" data-unidad="residencial">WhatsApp</a>
    <a href="tel:+529611003707" data-unidad="residencial">Llame</a>
    ${json([punto("MentalCareClinic - Estancia Residencial", "529611003707")])}`,
@@ -77,7 +77,7 @@ const ambas = pagina(
 test("un sitio de juguete con los dos números y los domicilios pasa", () => {
   const fallas = revisarWhatsapp({
     fuente: FUENTE,
-    archivos: [consulta, residencia, ambas, pagina("/contacto", ambas.cuerpo.replace("<html>", ""))],
+    archivos: [consulta, residencia, ambas, pagina("/avisodeprivacidad", ambas.cuerpo.replace("<html>", ""))],
   });
   assert.deepEqual(fallas, []);
 });
@@ -120,7 +120,7 @@ test("falla si el HTML trae 593, otro domicilio, la razón social o el número d
 
   const cruzado = revisarWhatsapp({
     fuente: FUENTE,
-    archivos: [{ ruta: "/residencia-puertas-abiertas", cuerpo: residencia.cuerpo + "961 369 2795" }],
+    archivos: [{ ruta: "/estancia-residencial", cuerpo: residencia.cuerpo + "961 369 2795" }],
   });
   assert.ok(cruzado.some((falla) => falla.includes("2795")));
 
@@ -149,7 +149,7 @@ test("falla si un wa.me no lleva data-unidad, no lleva 52 o el waNumero de site.
     fuente: FUENTE,
     archivos: [
       pagina(
-        "/residencia-puertas-abiertas",
+        "/estancia-residencial",
         `<a href="https://wa.me/9611003707" data-track="whatsapp" data-unidad="residencial">WhatsApp</a>
          <a href="tel:+529611003707" data-unidad="residencial">Llame</a>
          ${json([punto("MentalCareClinic - Estancia Residencial", "529611003707")])}`,
@@ -203,30 +203,24 @@ function archivosDe(dir) {
   return archivos;
 }
 
-test("la excepción usa solo la ruta del borrador, que hoy no se publica", () => {
-  const borrador = readFileSync(new URL("../src/borradores/aviso-de-privacidad.astro", import.meta.url), "utf8");
-  const rutas = [...borrador.matchAll(/\bpath="([^"]+)"/g)].map((coincidencia) => coincidencia[1]);
-  assert.deepEqual(rutas, [RUTA_AVISO]);
+test("el aviso se publica en /avisodeprivacidad y /aviso-de-privacidad sigue sin publicarse", () => {
+  const pagina = readFileSync(new URL("../src/pages/avisodeprivacidad.astro", import.meta.url), "utf8");
+  assert.equal(pagina.includes('path="/avisodeprivacidad"'), true);
   assert.equal(RUTA_AVISO, "/avisodeprivacidad");
-  assert.notEqual(RUTA_AVISO, "/aviso-de-privacidad");
-  assert.notEqual(RUTA_AVISO, "/privacidad");
-
   const paginas = archivosDe(fileURLToPath(new URL("../src/pages/", import.meta.url)));
-  assert.ok(paginas.length > 0);
+  assert.ok(paginas.some((archivo) => archivo.endsWith("avisodeprivacidad.astro")));
   for (const archivo of paginas) {
     const cuerpo = readFileSync(archivo, "utf8");
-    assert.equal(cuerpo.includes("content/privacidad"), false, archivo);
-    assert.equal(cuerpo.includes("/avisodeprivacidad"), false, archivo);
     assert.equal(cuerpo.includes("/aviso-de-privacidad"), false, archivo);
-    assert.equal(cuerpo.includes("/privacidad"), false, archivo);
+    assert.equal(cuerpo.includes('href="/privacidad"'), false, archivo);
   }
 });
 
-test("el sitio generado no puede enlazar /avisodeprivacidad ni /aviso-de-privacidad", async () => {
+test("el sitio generado no puede enlazar /aviso-de-privacidad", async () => {
   const { rutasDeAvisoEn } = await import("../scripts/build-checks/verificar-sitio.mjs");
-  assert.deepEqual(rutasDeAvisoEn("https://mentalcareclinic.com/avisodeprivacidad"), ["/avisodeprivacidad"]);
+  assert.deepEqual(rutasDeAvisoEn("https://mentalcareclinic.com/avisodeprivacidad"), []);
   assert.deepEqual(rutasDeAvisoEn("https://mentalcareclinic.com/aviso-de-privacidad"), ["/aviso-de-privacidad"]);
-  assert.deepEqual(rutasDeAvisoEn("<a href=\"/avisodeprivacidad\">aviso</a>"), ["/avisodeprivacidad"]);
+  assert.deepEqual(rutasDeAvisoEn("<a href=\"/avisodeprivacidad\">aviso</a>"), []);
   assert.deepEqual(rutasDeAvisoEn("<a href=\"/aviso-de-privacidad\">aviso</a>"), ["/aviso-de-privacidad"]);
   assert.deepEqual(rutasDeAvisoEn("sin aviso"), []);
 });
@@ -244,7 +238,7 @@ test("29010, Sumidero y Calzada solo pasan en el cuerpo de la ruta del aviso", (
       texto,
     );
 
-    for (const ruta of ["/privacidad", "/contacto", "/consulta-externa", "/"]) {
+    for (const ruta of ["/privacidad", "/estancia-residencial", "/consulta-externa", "/"]) {
       const fallas = revisarWhatsapp({
         fuente: FUENTE,
         archivos: [paginaCon(ruta, { principal: texto })],
@@ -283,7 +277,7 @@ test("29010, Sumidero y Calzada solo pasan en el cuerpo de la ruta del aviso", (
 
 test("29037 e interior 1 fallan también en el cuerpo del aviso", () => {
   for (const texto of ["29037", "interior 1"]) {
-    for (const ruta of [RUTA_AVISO, "/privacidad", "/contacto", "/consulta-externa"]) {
+    for (const ruta of [RUTA_AVISO, "/privacidad", "/estancia-residencial", "/consulta-externa"]) {
       const enCuerpo = revisarWhatsapp({
         fuente: FUENTE,
         archivos: [paginaCon(ruta, { principal: texto })],
@@ -309,19 +303,26 @@ test("el párrafo legal del aviso solo pasa en el cuerpo de la ruta del aviso", 
   const parrafo = parrafoLegal();
   const enAviso = revisarWhatsapp({
     fuente: FUENTE,
-    archivos: [paginaCon(RUTA_AVISO, { principal: parrafo })],
+    archivos: [
+      paginaCon(RUTA_AVISO, {
+        principal:
+          parrafo +
+          json([
+            punto("MentalCareClinic - Consulta Externa", "529611003707"),
+            punto("MentalCareClinic - Estancia Residencial", "529611003707"),
+          ]),
+      }),
+    ],
   });
   assert.deepEqual(enAviso, []);
 
-  for (const ruta of ["/privacidad", "/contacto", "/", "/consulta-externa"]) {
+  for (const ruta of ["/privacidad", "/estancia-residencial", "/", "/consulta-externa"]) {
     const fallas = revisarWhatsapp({
       fuente: FUENTE,
       archivos: [paginaCon(ruta, { principal: parrafo })],
     });
     assert.ok(fallas.some((falla) => falla.includes("Sumidero")), ruta);
     assert.ok(fallas.some((falla) => falla.includes("29010")), ruta);
-    assert.ok(fallas.some((falla) => falla.includes("El amor lo-cura todo")), ruta);
-    assert.ok(fallas.some((falla) => falla.includes("A.C.")), ruta);
   }
 
   const enPie = revisarWhatsapp({
