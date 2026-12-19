@@ -31,6 +31,7 @@ function pagina() {
 test("el cliente envía turnos 1 y 2 a manejarChat sin el saludo ni el mensaje actual", async () => {
   const script = await readFile(new URL("../src/scripts/chat.js", import.meta.url));
   const cuerpos = [];
+  const estados = [];
   const servidor = createServer(async (req, res) => {
     if (req.url === "/chat-inicio.js") {
       res.writeHead(200, { "content-type": "text/javascript; charset=utf-8" });
@@ -63,6 +64,7 @@ test("el cliente envía turnos 1 y 2 a manejarChat sin el saludo ni el mensaje a
           registrar() {},
         },
       );
+      estados.push(respuesta.status);
       res.writeHead(respuesta.status, { "content-type": "application/json; charset=utf-8" });
       res.end(Buffer.from(await respuesta.arrayBuffer()));
       return;
@@ -86,6 +88,7 @@ test("el cliente envía turnos 1 y 2 a manejarChat sin el saludo ni el mensaje a
     await paginaNavegador.click("button[type='submit']");
     await paginaNavegador.waitForFunction(() => document.querySelectorAll(".chat-mensaje--asistente").length === 3);
 
+    assert.deepEqual(estados, [200, 200]);
     assert.equal(cuerpos.length, 2);
     assert.deepEqual(cuerpos[0], { mensaje: "Quiero información general.", historial: [], turno: 1 });
     assert.equal(cuerpos[1].turno, 2);

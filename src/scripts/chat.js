@@ -73,7 +73,7 @@ function esLimite(datos, estadoHttp) {
   );
 }
 
-async function enviar(mensaje, historial, turno) {
+async function enviar(caja, mensaje, historial, turno) {
   const respuesta = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -116,8 +116,12 @@ export function iniciarChat() {
     estado(caja, "");
 
     try {
-      const { respuesta, datos } = await enviar(mensaje, historial, turno);
-      if (respuesta.status === 429 || respuesta.status === 503 || !respuesta.ok || datos?.tipo === "no_disponible") {
+      const { respuesta, datos } = await enviar(caja, mensaje, historial, turno);
+      if (!respuesta.ok && !esLimite(datos, respuesta.status)) {
+        cerrar(caja, ERROR_RED);
+        return;
+      }
+      if (datos?.tipo === "no_disponible") {
         cerrar(caja, ERROR_RED);
         return;
       }

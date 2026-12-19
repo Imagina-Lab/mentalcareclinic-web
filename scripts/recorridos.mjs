@@ -137,6 +137,24 @@ try {
   if ((await cta.count()) < 1) fallar("R7: la 404 no muestra un CTA");
   await pagina.close();
 
+  const medidas = [];
+  for (const ancho of [768, 1280, 1440]) {
+    const consultaPagina = await navegador.newPage({ viewport: { width: ancho, height: 900 } });
+    await consultaPagina.goto(`${origen}/consulta-externa`, { waitUntil: "networkidle" });
+    const caja = await consultaPagina.locator("figure.frame.gallery-foto--consultorio").boundingBox();
+    const desborde = await consultaPagina.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    if (!caja) fallar(`consulta-externa ${ancho}px: falta figure.frame.gallery-foto--consultorio`);
+    else {
+      medidas.push(`${ancho}px ${Math.round(caja.width)}x${Math.round(caja.height)}`);
+      if (caja.width > 440 || caja.height > 440) {
+        fallar(`consulta-externa ${ancho}px: la foto mide ${Math.round(caja.width)}x${Math.round(caja.height)} y el tope es 440`);
+      }
+    }
+    if (desborde) fallar(`consulta-externa ${ancho}px: hay desborde horizontal`);
+    await consultaPagina.close();
+  }
+  if (medidas.length) console.log(`Foto del consultorio: ${medidas.join(", ")}.`);
+
   const inicio = await pedir("/");
   if (!inicio.body.includes('<meta name="robots" content="noindex">')) {
     fallar("R9: falta meta robots noindex");
