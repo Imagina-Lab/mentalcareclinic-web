@@ -4,22 +4,19 @@
  * Las respuestas se pintan siempre con textContent.
  */
 
-type Rol = "usuario" | "asistente";
-type Mensaje = { rol: Rol; texto: string };
-
 const MAX_TURNOS = 12;
 const ERROR_RED =
   "No pudimos enviar su mensaje. Inténtelo de nuevo más tarde o escríbanos por WhatsApp al 961 100 3707.";
 const LIMITE =
   "Esta conversación llegó al límite de mensajes. Puede continuar por WhatsApp al 961 100 3707.";
 
-function raiz(): HTMLElement | null {
+function raiz() {
   const nodo = document.querySelector("[data-chat]");
   return nodo instanceof HTMLElement ? nodo : null;
 }
 
-function historialDe(caja: HTMLElement): Mensaje[] {
-  const mensajes: Mensaje[] = [];
+function historialDe(caja) {
+  const mensajes = [];
   for (const nodo of caja.querySelectorAll("[data-chat-historial] .chat-mensaje")) {
     const rol = nodo.classList.contains("chat-mensaje--usuario") ? "usuario" : "asistente";
     const texto = [...nodo.querySelectorAll("p")]
@@ -31,7 +28,7 @@ function historialDe(caja: HTMLElement): Mensaje[] {
   return mensajes;
 }
 
-function pintar(caja: HTMLElement, rol: Rol, texto: string) {
+function pintar(caja, rol, texto) {
   const historial = caja.querySelector("[data-chat-historial]");
   if (!(historial instanceof HTMLElement)) return;
   const bloque = document.createElement("div");
@@ -42,14 +39,14 @@ function pintar(caja: HTMLElement, rol: Rol, texto: string) {
   historial.append(bloque);
 }
 
-function estado(caja: HTMLElement, texto: string) {
+function estado(caja, texto) {
   const nodo = caja.querySelector("[data-chat-estado]");
   if (!(nodo instanceof HTMLElement)) return;
   nodo.hidden = !texto;
   nodo.textContent = texto;
 }
 
-function cerrar(caja: HTMLElement, mensaje: string) {
+function cerrar(caja, mensaje) {
   const campo = caja.querySelector("textarea");
   const boton = caja.querySelector("button[type='submit']");
   if (campo instanceof HTMLTextAreaElement) campo.disabled = true;
@@ -57,30 +54,28 @@ function cerrar(caja: HTMLElement, mensaje: string) {
   estado(caja, mensaje);
 }
 
-function textoDeRespuesta(datos: unknown): string {
+function textoDeRespuesta(datos) {
   if (!datos || typeof datos !== "object") return "";
-  const cuerpo = datos as Record<string, unknown>;
   for (const clave of ["respuesta", "mensaje", "texto"]) {
-    if (typeof cuerpo[clave] === "string" && cuerpo[clave].trim()) return cuerpo[clave].trim();
+    if (typeof datos[clave] === "string" && datos[clave].trim()) return datos[clave].trim();
   }
   return "";
 }
 
-function esLimite(datos: unknown, estadoHttp: number): boolean {
+function esLimite(datos, estadoHttp) {
   if (estadoHttp === 409) return true;
   if (!datos || typeof datos !== "object") return false;
-  const cuerpo = datos as Record<string, unknown>;
-  return cuerpo.limite_sesion === true || cuerpo.error === "limite_sesion" || cuerpo.codigo === "limite_sesion";
+  return datos.limite_sesion === true || datos.error === "limite_sesion" || datos.codigo === "limite_sesion";
 }
 
-async function enviar(caja: HTMLElement, mensaje: string, turno: number) {
+async function enviar(caja, mensaje, turno) {
   const historial = historialDe(caja);
   const respuesta = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ mensaje, historial, turno }),
   });
-  let datos: unknown = null;
+  let datos = null;
   try {
     datos = await respuesta.json();
   } catch {
