@@ -125,8 +125,16 @@ for (const [file, html] of htmlFiles) {
   }
   if (!html.includes('"@type":"MedicalClinic"')) fail(`${file}: falta JSON-LD MedicalClinic`);
   if (html.includes("MedicalBusiness")) fail(`${file}: JSON-LD no debe incluir MedicalBusiness`);
+  if (!html.includes('href="/avisodeprivacidad"')) {
+    fail(`${file}: falta el enlace al aviso de privacidad`);
+  }
   for (const ruta of rutasDeAvisoEn(html)) {
-    fail(`${file}: el aviso de privacidad no se publica (${ruta})`);
+    fail(`${file}: enlace a una ruta de aviso no publicada (${ruta})`);
+  }
+  for (const vieja of ["/estabilizacion", "/residencia-puertas-abiertas", "/historia", "/contacto", "/privacidad"]) {
+    if (html.includes(`href="${vieja}"`) || html.includes(`href="${vieja}/`)) {
+      fail(`${file}: enlaza a la ruta retirada ${vieja}`);
+    }
   }
   if (!html.includes('property="og:image:width" content="1200"')) {
     fail(`${file}: falta og:image:width 1200`);
@@ -203,7 +211,7 @@ if (joined.includes("facebook.net") || joined.includes("fbq(") || joined.include
 if (joined.includes('id="consent"') || joined.includes("data-ga4=")) {
   fail("Sin PUBLIC_GA4_ID no debe haber aviso ni identificador de analítica");
 }
-for (const ruta of rutasDeAvisoEn(joined)) fail(`Quedó un enlace al aviso de privacidad (${ruta})`);
+for (const ruta of rutasDeAvisoEn(joined)) fail(`Quedó un enlace a una ruta de aviso no publicada (${ruta})`);
 
 const ejemplo = await readFile(".env.example", "utf8");
 const lineaIndexar = ejemplo.split("\n").find((linea) => linea.startsWith("PUBLIC_INDEXAR="));
@@ -216,14 +224,19 @@ if ("redirects" in vercel) fail("vercel.json no debe declarar redirects");
 if ("headers" in vercel) fail("vercel.json no debe declarar headers");
 const rutasVercel = vercel.routes ?? [];
 for (const falla of fallasModificadorEnLinea(rutasVercel)) fail(falla);
-const destinosViejos = {
-  "^/inicio/?$": "/",
-  "^/erpa/?$": "/residencia-puertas-abiertas",
-  "^/erep/?$": "/estabilizacion",
-};
-for (const [src, destino] of Object.entries(destinosViejos)) {
-  const regla = rutasVercel.find((item) => item.src === src && item.status === 301);
-  if (!regla) fail(`Falta la redirección 301 de ${src}`);
+const destinosViejos = [
+  ["^/[iI][nN][iI][cC][iI][oO]/?$", 301, "/"],
+  ["^/[eE][sS][tT][aA][bB][iI][lL][iI][zZ][aA][cC][iI][oO][nN]/?$", 301, "/estancia-residencial"],
+  ["^/[rR][eE][sS][iI][dD][eE][nN][cC][iI][aA]-[pP][uU][eE][rR][tT][aA][sS]-[aA][bB][iI][eE][rR][tT][aA][sS]/?$", 301, "/estancia-residencial"],
+  ["^/[eE][rR][eE][pP]/?$", 301, "/estancia-residencial"],
+  ["^/[eE][rR][pP][aA]/?$", 301, "/estancia-residencial"],
+  ["^/[pP][rR][iI][vV][aA][cC][iI][dD][aA][dD]/?$", 301, "/avisodeprivacidad"],
+  ["^/[hH][iI][sS][tT][oO][rR][iI][aA]/?$", 302, "/"],
+  ["^/[cC][oO][nN][tT][aA][cC][tT][oO]/?$", 302, "/"],
+];
+for (const [src, status, destino] of destinosViejos) {
+  const regla = rutasVercel.find((item) => item.src === src && item.status === status);
+  if (!regla) fail(`Falta la redirección ${status} de ${src}`);
   else if (regla.headers?.Location !== destino) fail(`${src} no apunta a ${destino}`);
   else if (destino !== "/") {
     const candidates = resolveInternal(destino);
@@ -257,7 +270,8 @@ else {
   if (locs.length !== rutasPublicas.length) {
     fail(`sitemap.xml tiene ${locs.length} URLs; rutasPublicas tiene ${rutasPublicas.length}`);
   }
-  for (const ruta of rutasDeAvisoEn(sitemap)) fail(`sitemap incluye el aviso de privacidad (${ruta})`);
+  if (!sitemap.includes("/avisodeprivacidad")) fail("sitemap no incluye /avisodeprivacidad");
+  for (const ruta of rutasDeAvisoEn(sitemap)) fail(`sitemap incluye una ruta de aviso no publicada (${ruta})`);
   for (const ruta of rutasPublicas) {
     const loc = canonicalDe(ruta);
     if (!locs.includes(loc)) fail(`sitemap no incluye ${loc}`);

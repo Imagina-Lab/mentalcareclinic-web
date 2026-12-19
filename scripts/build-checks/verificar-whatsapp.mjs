@@ -33,13 +33,8 @@ const DOMICILIO = {
     "Av. 15 Norte Oriente 539, interiores 2, 3, 4 y 5, col. La Pimienta, CP 29034, Tuxtla Gutiérrez",
 };
 
-const RESIDENCIALES = new Set([
-  "/residencia-puertas-abiertas",
-  "/estabilizacion",
-  "/medio-camino",
-  "/para-familias",
-]);
-const AMBAS = new Set(["/", "/historia", "/contacto", "/para-profesionales", "/preguntas-frecuentes", "/404"]);
+const RESIDENCIALES = new Set(["/estancia-residencial"]);
+const AMBAS = new Set(["/", "/avisodeprivacidad", "/404"]);
 
 const PROHIBIDO = [
   "593",
@@ -58,22 +53,17 @@ const PROHIBIDO = [
 ];
 
 /**
- * Domicilio de Calzada al Sumidero (C.P. 29010) y la razón social del aviso.
- * Solo pueden salir en el cuerpo de /avisodeprivacidad, la ruta del borrador
- * en src/borradores/aviso-de-privacidad.astro. Esa página no está en src/pages
- * y hoy no entra en dist. Siguen prohibidos en el pie, en /contacto, en
- * /privacidad y en cualquier otra salida. 29037 e «interior 1» no se exceptúan.
+ * Calzada al Sumidero (C.P. 29010) solo puede salir en el cuerpo de
+ * /avisodeprivacidad. Sigue prohibido en el pie y en el resto del sitio.
+ * 29037 e «interior 1» no se exceptúan.
+ * «El amor lo-cura todo» y «A.C.» pueden salir en el aviso y en Consulta Externa.
+ * Siguen prohibidos en el pie.
  */
 export const RUTA_AVISO = "/avisodeprivacidad";
-export const RUTAS_AVISO_NO_PUBLICADAS = ["/avisodeprivacidad", "/aviso-de-privacidad"];
+export const RUTAS_AVISO_NO_PUBLICADAS = ["/aviso-de-privacidad"];
 
-const SOLO_EN_AVISO = new Set([
-  "29010",
-  "Sumidero",
-  "Calzada",
-  "El amor lo-cura todo",
-  "A.C.",
-]);
+const SOLO_EN_AVISO = new Set(["29010", "Sumidero", "Calzada"]);
+const MARCA_PUBLICA = new Set(["El amor lo-cura todo", "A.C."]);
 
 function aparece(texto, cuerpo) {
   return texto === "593" ? /\b593\b/.test(cuerpo) : cuerpo.includes(texto);
@@ -153,8 +143,14 @@ export function revisarWhatsapp({ fuente = "", archivos = [] }) {
     const pie = cuerpo.match(/<footer\b[\s\S]*<\/footer>/i)?.[0] ?? "";
     const sinPie = pie ? cuerpo.replace(pie, "") : cuerpo;
     for (const texto of PROHIBIDO) {
-      if (SOLO_EN_AVISO.has(texto)) {
+      if (MARCA_PUBLICA.has(texto) || SOLO_EN_AVISO.has(texto)) {
         if (pie && aparece(texto, pie)) fallas.push(`${donde}: aparece «${texto}» en el pie`);
+      }
+      if (MARCA_PUBLICA.has(texto)) {
+        if (!ruta && aparece(texto, cuerpo)) fallas.push(`${donde}: aparece «${texto}»`);
+        continue;
+      }
+      if (SOLO_EN_AVISO.has(texto)) {
         if (aparece(texto, sinPie) && rutaPublica(ruta) !== RUTA_AVISO) {
           fallas.push(`${donde}: aparece «${texto}»`);
         }
@@ -172,14 +168,14 @@ export function revisarWhatsapp({ fuente = "", archivos = [] }) {
     if (!pie.includes(DOMICILIO.consulta) || !pie.includes(DOMICILIO.residencial)) {
       fallas.push(`${ruta}: faltan los domicilios literales en el pie`);
     }
-    if (ruta === "/contacto") {
+    if (ruta === "/") {
       const sinJson = cuerpo.replace(
         /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi,
         "",
       );
-      const sinPie = sinJson.replace(/<footer\b[\s\S]*<\/footer>/i, "");
-      if (!sinPie.includes(DOMICILIO.consulta) || !sinPie.includes(DOMICILIO.residencial)) {
-        fallas.push("/contacto: faltan los domicilios literales fuera del JSON-LD");
+      const cuerpoInicio = sinJson.replace(/<footer\b[\s\S]*<\/footer>/i, "");
+      if (!cuerpoInicio.includes(DOMICILIO.consulta) || !cuerpoInicio.includes(DOMICILIO.residencial)) {
+        fallas.push("/: faltan los domicilios literales fuera del JSON-LD");
       }
     }
 
@@ -206,6 +202,7 @@ export function revisarWhatsapp({ fuente = "", archivos = [] }) {
         }
       }
       if (href.startsWith("tel:")) {
+        if (href === "tel:911" || href === "tel:8009112000") continue;
         llamadas.push(ancla);
         const unidad = attr(ancla, "data-unidad");
         const telEsperado = telDeUnidad(unidad);
@@ -286,7 +283,10 @@ async function walk(dir) {
 async function main() {
   const texto = new Set([".html", ".txt", ".xml", ".svg", ".js", ".css", ".json", ".mjs"]);
   const raiz = path.resolve("dist");
-  const fuente = await readFile(path.resolve("src/config/site.ts"), "utf8");
+  const fuente = [
+    await readFile(path.resolve("src/config/site.ts"), "utf8"),
+    await readFile(path.resolve("src/config/datos-oficiales.mjs"), "utf8"),
+  ].join("\n");
   const archivos = [];
   for (const archivo of await walk(raiz)) {
     if (!texto.has(path.extname(archivo))) continue;

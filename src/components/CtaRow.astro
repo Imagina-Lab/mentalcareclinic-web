@@ -37,13 +37,13 @@ const whatsappGeneral = `https://wa.me/${general.whatsapp.waNumero}?text=${encod
         </a>
         <a
           class="btn btn-ghost"
-          href={general.llamada.href}
+          href={consulta.llamada.href}
           data-track="llamada"
-          data-unidad="general"
-          aria-label={rotuloLlamada(general.llamada.display)}
+          data-unidad="consulta"
+          aria-label={`Agendar en Consulta Externa: ${consulta.llamada.display}`}
         >
           <Icon name="phone" />
-          <span class="btn-text">Llame al <span class="num">{general.llamada.display}</span></span>
+          <span class="btn-text">Agendar en Consulta Externa: <span class="num">{consulta.llamada.display}</span></span>
         </a>
       </div>
     ) : (

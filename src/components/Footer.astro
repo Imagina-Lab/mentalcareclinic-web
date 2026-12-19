@@ -4,6 +4,7 @@ import {
   canalDe,
   domicilios,
   hayAnalitica,
+  mapas,
   site,
   unidades,
   unidadesDe,
@@ -40,7 +41,7 @@ const whatsappGeneral = (mensaje: string) =>
           height="46"
         />
       </p>
-      <p>Consulta externa y estancia residencial en {site.direccion.ciudad}, {site.direccion.estado}.</p>
+      <p>Consulta Externa y Estancia Residencial en {site.direccion.ciudad}, {site.direccion.estado}.</p>
       {
         canales.map((id) => {
           const canal = canalDe(id);
@@ -94,18 +95,29 @@ const whatsappGeneral = (mensaje: string) =>
     </div>
     <div>
       <p class="footer-label">Dónde estamos</p>
-      <p>Consulta Externa: {domicilios.consulta}</p>
-      <p>Estancia Residencial: {domicilios.residencial}</p>
+      <p>
+        Consulta Externa: {domicilios.consulta}.
+        <a class="mapa-enlace" href={mapas.consulta} target="_blank" rel="noopener noreferrer">
+          Google Maps
+          <span class="sr-only"> de Consulta Externa (se abre en otra pestaña)</span>
+        </a>
+      </p>
+      <p>
+        Estancia Residencial: {domicilios.residencial}.
+        <a class="mapa-enlace" href={mapas.residencial} target="_blank" rel="noopener noreferrer">
+          Google Maps
+          <span class="sr-only"> de Estancia Residencial (se abre en otra pestaña)</span>
+        </a>
+      </p>
       <p>{site.direccion.ciudad}, {site.direccion.estado}, {site.direccion.pais}</p>
     </div>
     <div>
       <p class="footer-label">Enlaces</p>
       <ul class="footer-list">
-        <li><a href="/residencia-puertas-abiertas">Residencia de puertas abiertas</a></li>
-        <li><a href="/estabilizacion">Estancia psiquiátrica breve</a></li>
-        <li><a href="/consulta-externa">Consulta de psiquiatría y psicología</a></li>
-        <li><a href="/historia">Nuestra historia</a></li>
-        <li><a href="/contacto">Contacto para agendar su cita</a></li>
+        <li><a href="/">Inicio</a></li>
+        <li><a href="/estancia-residencial">Estancia Residencial</a></li>
+        <li><a href="/consulta-externa">Consulta Externa</a></li>
+        <li><a href="/avisodeprivacidad">Aviso de privacidad</a></li>
       </ul>
       <p class="footer-social">
         {

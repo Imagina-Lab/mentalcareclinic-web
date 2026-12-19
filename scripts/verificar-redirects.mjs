@@ -5,7 +5,7 @@ import { servir } from "./servir.mjs";
 const puerto = 8791;
 const consulta = "?utm_source=a&utm_medium=b";
 const consultaX = "?utm_source=x&utm_medium=y";
-const paginas = ["/", "/residencia-puertas-abiertas", "/estabilizacion", "/consulta-externa", "/historia", "/contacto"];
+const paginas = ["/", "/estancia-residencial", "/consulta-externa", "/avisodeprivacidad"];
 const errores = [];
 
 function fallar(mensaje) {
@@ -81,14 +81,21 @@ const seguridad = Object.entries(reglaSeguridad?.headers ?? {});
 const servidor = await servir("dist", puerto);
 try {
   const reglas = [
-    ["/inicio", "/"],
-    ["/erpa", "/residencia-puertas-abiertas"],
-    ["/erep", "/estabilizacion"],
+    ["/inicio", 301, "/"],
+    ["/estabilizacion", 301, "/estancia-residencial"],
+    ["/residencia-puertas-abiertas", 301, "/estancia-residencial"],
+    ["/erep", 301, "/estancia-residencial"],
+    ["/erpa", 301, "/estancia-residencial"],
+    ["/privacidad", 301, "/avisodeprivacidad"],
+    ["/historia", 302, "/"],
+    ["/contacto", 302, "/"],
   ];
   for (const search of [consulta, consultaX]) {
-    for (const [origen, destino] of reglas) {
+    for (const [origen, status, destino] of reglas) {
       const respuesta = await pedir(`${origen}${search}`);
-      if (respuesta.statusCode !== 301) fallar(`${origen}${search}: se esperaba 301 y llegó ${respuesta.statusCode}`);
+      if (respuesta.statusCode !== status) {
+        fallar(`${origen}${search}: se esperaba ${status} y llegó ${respuesta.statusCode}`);
+      }
       const location = encabezado(respuesta, "location");
       if (!ubicacionBien(location, destino, search)) {
         fallar(`${origen}${search}: Location «${location}» no conserva la consulta hacia ${destino}`);
@@ -97,12 +104,12 @@ try {
       exigirRobots(`${origen}${search}`, respuesta, true);
 
       const conBarra = await pedir(`${origen}/${search}`);
-      if (conBarra.statusCode !== 301) {
-        fallar(`${origen}/${search}: se esperaba 301 directo y llegó ${conBarra.statusCode}`);
+      if (conBarra.statusCode !== status) {
+        fallar(`${origen}/${search}: se esperaba ${status} directo y llegó ${conBarra.statusCode}`);
       }
       const locationBarra = encabezado(conBarra, "location");
       if (!ubicacionBien(locationBarra, destino, search)) {
-        fallar(`${origen}/${search}: Location «${locationBarra}» no es 301 directo a ${destino}`);
+        fallar(`${origen}/${search}: Location «${locationBarra}» no es ${status} directo a ${destino}`);
       }
       exigirSeguridad(`${origen}/${search}`, conBarra, seguridad);
       exigirRobots(`${origen}/${search}`, conBarra, true);
@@ -110,15 +117,17 @@ try {
   }
 
   const mayusculas = [
-    ["/ERPA", "/residencia-puertas-abiertas"],
-    ["/Erpa", "/residencia-puertas-abiertas"],
-    ["/ERPA/", "/residencia-puertas-abiertas"],
-    ["/Erep", "/estabilizacion"],
-    ["/INICIO", "/"],
+    ["/ERPA", 301, "/estancia-residencial"],
+    ["/Erpa", 301, "/estancia-residencial"],
+    ["/ERPA/", 301, "/estancia-residencial"],
+    ["/Erep", 301, "/estancia-residencial"],
+    ["/INICIO", 301, "/"],
+    ["/HISTORIA", 302, "/"],
+    ["/Contacto", 302, "/"],
   ];
-  for (const [origen, destino] of mayusculas) {
+  for (const [origen, status, destino] of mayusculas) {
     const respuesta = await pedir(`${origen}${consulta}`);
-    if (respuesta.statusCode !== 301) fallar(`${origen}: se esperaba 301 y llegó ${respuesta.statusCode}`);
+    if (respuesta.statusCode !== status) fallar(`${origen}: se esperaba ${status} y llegó ${respuesta.statusCode}`);
     if (!ubicacionBien(encabezado(respuesta, "location"), destino, consulta)) {
       fallar(`${origen}: Location «${encabezado(respuesta, "location")}» no va a ${destino}`);
     }
@@ -126,15 +135,14 @@ try {
     exigirRobots(origen, respuesta, true);
   }
 
-  const contacto = await pedir(`/contacto/${consulta}`);
-  if (contacto.statusCode !== 308) fallar(`/contacto/: se esperaba 308 y llegó ${contacto.statusCode}`);
-  if (!ubicacionBien(encabezado(contacto, "location"), "/contacto", consulta)) {
-    fallar(`/contacto/: Location «${encabezado(contacto, "location")}» no quita la barra conservando la consulta`);
+  const barra = await pedir(`/consulta-externa/${consulta}`);
+  if (barra.statusCode !== 308) fallar(`/consulta-externa/: se esperaba 308 y llegó ${barra.statusCode}`);
+  if (!ubicacionBien(encabezado(barra, "location"), "/consulta-externa", consulta)) {
+    fallar(`/consulta-externa/: Location «${encabezado(barra, "location")}» no quita la barra conservando la consulta`);
   }
-  exigirSeguridad("/contacto/", contacto, seguridad);
-  exigirRobots("/contacto/", contacto, false);
+  exigirSeguridad("/consulta-externa/", barra, seguridad);
+  exigirRobots("/consulta-externa/", barra, false);
 
-  const origenLocal = `http://127.0.0.1:${puerto}`;
   for (const ruta of [
     "//evil.com/",
     "///evil.com/",
@@ -153,13 +161,13 @@ try {
   }
 
   const otroOrigin = "https://preview.example";
-  if (ubicacionBien("https://evil.example/contacto", "/contacto", "", otroOrigin)) {
+  if (ubicacionBien("https://evil.example/consulta-externa", "/consulta-externa", "", otroOrigin)) {
     fallar("ubicacionBien aceptó un Location de otro origin");
   }
   if (ubicacionBien("//evil.com/x", "/x", "", otroOrigin)) {
     fallar("ubicacionBien aceptó un Location //evil.com/x");
   }
-  if (!ubicacionBien("https://preview.example/contacto?a=1", "/contacto", "?a=1", otroOrigin)) {
+  if (!ubicacionBien("https://preview.example/consulta-externa?a=1", "/consulta-externa", "?a=1", otroOrigin)) {
     fallar("ubicacionBien rechazó un Location del mismo origin cuando el origin no es el local");
   }
 
@@ -168,15 +176,17 @@ try {
     if (vistaHost.statusCode !== 301) fallar(`Host ${host} /erpa: se esperaba 301 y llegó ${vistaHost.statusCode}`);
     exigirSeguridad(`${host} /erpa`, vistaHost, seguridad);
     exigirRobots(`${host} /erpa`, vistaHost, true);
-    if (!ubicacionBien(encabezado(vistaHost, "location"), "/residencia-puertas-abiertas", consulta, `http://${host}`)) {
+    if (!ubicacionBien(encabezado(vistaHost, "location"), "/estancia-residencial", consulta, `http://${host}`)) {
       fallar(`Host ${host} /erpa no conserva el query string`);
     }
-    const barraHost = await pedir(`/contacto/${consulta}`, host);
-    if (barraHost.statusCode !== 308) fallar(`Host ${host} /contacto/: se esperaba 308 y llegó ${barraHost.statusCode}`);
-    exigirSeguridad(`${host} /contacto/`, barraHost, seguridad);
-    exigirRobots(`${host} /contacto/`, barraHost, true);
-    if (!ubicacionBien(encabezado(barraHost, "location"), "/contacto", consulta, `http://${host}`)) {
-      fallar(`Host ${host} /contacto/ no conserva el query string`);
+    const barraHost = await pedir(`/consulta-externa/${consulta}`, host);
+    if (barraHost.statusCode !== 308) {
+      fallar(`Host ${host} /consulta-externa/: se esperaba 308 y llegó ${barraHost.statusCode}`);
+    }
+    exigirSeguridad(`${host} /consulta-externa/`, barraHost, seguridad);
+    exigirRobots(`${host} /consulta-externa/`, barraHost, true);
+    if (!ubicacionBien(encabezado(barraHost, "location"), "/consulta-externa", consulta, `http://${host}`)) {
+      fallar(`Host ${host} /consulta-externa/ no conserva el query string`);
     }
     const inicioHost = await pedir("/", host);
     if (inicioHost.statusCode !== 200) fallar(`Host ${host} /: se esperaba 200`);
@@ -221,4 +231,4 @@ if (errores.length) {
   process.exit(1);
 }
 
-console.log("Redirecciones correctas: 301 con utm y mayúsculas, 308 de barra final, 200, 404 propia y X-Robots-Tag en *.vercel.app y en app.mentalcareclinic.com.");
+console.log("Redirecciones correctas: 301/302 con utm y mayúsculas, 308 de barra final, 200, 404 propia y X-Robots-Tag en *.vercel.app y en app.mentalcareclinic.com.");

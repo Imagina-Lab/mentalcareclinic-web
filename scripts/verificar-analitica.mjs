@@ -136,7 +136,7 @@ try {
   const silenciosas = [];
   rechazar.on("request", (peticion) => silenciosas.push(peticion.url()));
   await preparar(rechazar);
-  await rechazar.goto(`${origen}/contacto`, { waitUntil: "networkidle" });
+  await rechazar.goto(`${origen}/`, { waitUntil: "networkidle" });
   await rechazar.locator("#consent-reject").click();
   const decision = await rechazar.evaluate(() => localStorage.getItem("mcc-cookies"));
   if (decision !== "rechazada") fallar(`La decisión no se recordó: ${decision}`);

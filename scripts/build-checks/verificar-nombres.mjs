@@ -47,6 +47,7 @@ export function fallasDeNombres(html) {
   for (const coincidencia of html.matchAll(ENLACE)) {
     const href = coincidencia[3] ?? coincidencia[4] ?? "";
     if (!/wa\.me\/|api\.whatsapp\.com|whatsapp:|tel:/i.test(href)) continue;
+    if (/^tel:(911|8009112000)$/.test(href)) continue;
     const visible = visibleDe(coincidencia[5] ?? "");
     const nombre = ariaDe(coincidencia[2] ?? "");
     const donde = visible || href;

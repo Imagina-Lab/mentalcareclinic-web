@@ -12,8 +12,17 @@ test("el 3707 pasa en cualquier página y el 2795 solo al agendar en consulta", 
     ]),
     [],
   );
-  const fuera = fallasDeTelefonos([{ ruta: "/historia", cuerpo: agendar }]);
+  const fuera = fallasDeTelefonos([{ ruta: "/estancia-residencial", cuerpo: agendar }]);
   assert.ok(fuera.some((falla) => falla.includes("fuera de Consulta Externa")));
+  const aviso = fallasDeTelefonos([{ ruta: "/avisodeprivacidad", cuerpo: agendar }]);
+  assert.ok(aviso.some((falla) => falla.includes("aviso")));
+  const saludo = fallasDeTelefonos([
+    {
+      ruta: "/",
+      cuerpo: `<div data-chat-saludo><p>Para Consulta Externa puede agendar su cita por WhatsApp al 961 369 2795.</p></div>`,
+    },
+  ]);
+  assert.deepEqual(saludo, []);
   const lejos = fallasDeTelefonos([
     {
       ruta: "/consulta-externa",
@@ -40,7 +49,7 @@ test("cada formato escondido del 2795 falla fuera de consulta y el 3707 equivale
     "+52 1 961 369 2795",
   ];
   for (const cuerpo of escondidos) {
-    const falla = fallasDeTelefonos([{ ruta: "/historia", cuerpo }]);
+    const falla = fallasDeTelefonos([{ ruta: "/estancia-residencial", cuerpo }]);
     assert.ok(falla.some((item) => item.includes("961 369 2795") || item.includes("9613692795")), cuerpo);
   }
 
@@ -64,11 +73,10 @@ test("cada formato escondido del 2795 falla fuera de consulta y el 3707 equivale
   assert.deepEqual(conAgendar, []);
 });
 
-test("Clínica AT solo pasa en /historia y clinicaat.com no pasa en ninguna", () => {
-  assert.deepEqual(fallasDeMarca([{ ruta: "/historia", cuerpo: "Nació Clínica AT en Tuxtla." }]), []);
+test("Clínica AT y clinicaat.com no se publican", () => {
   const fuera = fallasDeMarca([{ ruta: "/", cuerpo: "Historia de Clinica AT" }]);
-  assert.ok(fuera.some((falla) => falla.includes("fuera de /historia")));
-  const dominio = fallasDeMarca([{ ruta: "/historia", cuerpo: "info@clinicaat.com" }]);
+  assert.ok(fuera.some((falla) => falla.includes("no se publica")));
+  const dominio = fallasDeMarca([{ ruta: "/", cuerpo: "info@clinicaat.com" }]);
   assert.ok(dominio.some((falla) => falla.includes("clinicaat.com")));
 });
 
@@ -82,15 +90,14 @@ test("la marca atrapa entidades, etiquetas y A.T., y no «clínica atiende»", (
   ];
   for (const cuerpo of positivos) {
     const falla = fallasDeMarca([{ ruta: "/", cuerpo }]);
-    assert.ok(falla.some((item) => item.includes("fuera de /historia")), cuerpo);
-    assert.deepEqual(fallasDeMarca([{ ruta: "/historia", cuerpo }]), [], cuerpo);
+    assert.ok(falla.some((item) => item.includes("no se publica")), cuerpo);
   }
   assert.deepEqual(fallasDeMarca([{ ruta: "/", cuerpo: "La clínica atiende de lunes a viernes." }]), []);
   assert.deepEqual(fallasDeMarca([{ ruta: "/", cuerpo: "Clínica Atención continua." }]), []);
   const sitemap = fallasDeMarca([
-    { ruta: "/sitemap.xml", cuerpo: "<urlset><url><loc>https://mentalcareclinic.com/historia</loc></url></urlset> Clínica AT" },
+    { ruta: "/sitemap.xml", cuerpo: "<urlset><url><loc>https://mentalcareclinic.com/</loc></url></urlset> Clínica AT" },
   ]);
-  assert.ok(sitemap.some((item) => item.includes("fuera de /historia")));
+  assert.ok(sitemap.some((item) => item.includes("no se publica")));
   const json = fallasDeMarca([{ ruta: "/", cuerpo: '<script type="application/ld+json">{"name":"Clínica AT"}</script>' }]);
-  assert.ok(json.some((item) => item.includes("fuera de /historia")));
+  assert.ok(json.some((item) => item.includes("no se publica")));
 });

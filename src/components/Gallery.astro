@@ -1,14 +1,14 @@
 ---
-import { copiaPublica } from "../config/site";
+import { home } from "../content/home";
 
 const patio =
   "Patio de la casa con mesa y sillas bajo una sombrilla, y fachada blanca de dos niveles con marcos rojos";
 const anchosPatio = [400, 600, 800, 1170];
 const sizesPatio = "(min-width: 800px) 550px, (min-width: 600px) 585px, 100vw";
 ---
-<section class="block" id="instalaciones">
-  <h2>Instalaciones</h2>
-  <p>{copiaPublica.fotos}</p>
+<section class="wrap block" id="instalaciones">
+  <h2>{home.galeriaTitulo}</h2>
+  <p>{home.galeriaTexto}</p>
   <div class="gallery">
     <figure class="frame gallery-foto gallery-foto--patio">
       <picture>
@@ -24,8 +24,9 @@ const sizesPatio = "(min-width: 800px) 550px, (min-width: 600px) 585px, 100vw";
           width="600"
           height="600"
           alt={patio}
-          loading="lazy"
+          loading="eager"
           decoding="async"
+          fetchpriority="high"
         />
       </picture>
     </figure>

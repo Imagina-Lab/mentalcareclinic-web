@@ -1,0 +1,99 @@
+---
+import Base from "../layouts/Base.astro";
+import CtaRow from "../components/CtaRow.astro";
+import { estanciaResidencial } from "../content/estancia-residencial";
+import { alcanceDeRuta, mapas } from "../config/site";
+
+const patio = estanciaResidencial.fotos.patio;
+const dormitorio = estanciaResidencial.fotos.dormitorio;
+const anchosPatio = [400, 600, 800, 1170];
+---
+<Base
+  title={estanciaResidencial.title}
+  description={estanciaResidencial.description}
+  path="/estancia-residencial"
+  alcance={alcanceDeRuta("/estancia-residencial")}
+  whatsappMessage={estanciaResidencial.whatsappMessage}
+>
+  <div class="page">
+    <header class="wrap">
+      <h1>{estanciaResidencial.h1}</h1>
+      <p class="lead">{estanciaResidencial.intro}</p>
+      <CtaRow unidad="residencial" message={estanciaResidencial.whatsappMessage} />
+    </header>
+
+    <section class="wrap block">
+      <h2>Instalaciones</h2>
+      <div class="gallery gallery--estancia">
+        <figure class="frame gallery-foto gallery-foto--patio">
+          <picture>
+            <source
+              type="image/webp"
+              srcset={anchosPatio.map((n) => `/carteles/galeria-patio-fachada-${n}.webp ${n}w`).join(", ")}
+              sizes="(min-width: 800px) 550px, 100vw"
+            />
+            <img
+              src="/carteles/galeria-patio-fachada-600.jpg"
+              srcset={anchosPatio.map((n) => `/carteles/galeria-patio-fachada-${n}.jpg ${n}w`).join(", ")}
+              sizes="(min-width: 800px) 550px, 100vw"
+              width="600"
+              height="600"
+              alt={patio}
+              loading="eager"
+              decoding="async"
+              fetchpriority="high"
+            />
+          </picture>
+        </figure>
+        <figure class="frame gallery-foto gallery-foto--dormitorio">
+          <picture>
+            <source
+              type="image/webp"
+              srcset="/fotos/dormitorio-comun-bano-01-horizontal-800.webp 800w, /fotos/dormitorio-comun-bano-01-horizontal-1600.webp 1600w"
+              sizes="(min-width: 720px) min(46vw, 800px), 100vw"
+            />
+            <img
+              src="/fotos/dormitorio-comun-bano-01-horizontal-1600.jpg"
+              srcset="/fotos/dormitorio-comun-bano-01-horizontal-800.jpg 800w, /fotos/dormitorio-comun-bano-01-horizontal-1600.jpg 1600w"
+              sizes="(min-width: 720px) min(46vw, 800px), 100vw"
+              width="1600"
+              height="1200"
+              alt={dormitorio}
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap block">
+      <h2>Modalidades</h2>
+      <div class="cards">
+        {
+          estanciaResidencial.servicios.map((servicio) => (
+            <article class="card" id={servicio.id}>
+              <h3>{servicio.nombre}</h3>
+              <p><strong>{servicio.plazo}</strong></p>
+              <p>{servicio.descripcion}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="wrap block panel panel-accent">
+      <h2>{estanciaResidencial.cierre.titulo}</h2>
+      <p>{estanciaResidencial.cierre.texto}</p>
+      <CtaRow unidad="residencial" message={estanciaResidencial.whatsappMessage} />
+      <p>
+        {estanciaResidencial.cierre.direccion}
+        {" "}
+        <a class="mapa-enlace" href={mapas.residencial} target="_blank" rel="noopener noreferrer">
+          Google Maps de Estancia Residencial
+          <span class="sr-only"> (se abre en otra pestaña)</span>
+        </a>
+      </p>
+    </section>
+  </div>
+</Base>
