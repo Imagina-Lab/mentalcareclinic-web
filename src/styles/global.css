@@ -1128,9 +1128,32 @@ main :is(p, li, blockquote) {
 
 .chat-caja[data-chat-paso-actual="2"] .chat-mensajes,
 .chat-caja[data-chat-paso-actual="2"] .chat-historial {
-  height: clamp(460px, 68vh, 560px);
+  height: clamp(340px, 48vh, 440px);
   overflow-x: hidden;
   overflow-y: auto;
+}
+
+@media (max-width: 420px) {
+  .chat-mensajes,
+  .chat-historial {
+    gap: 0.5rem;
+    padding: 0.1rem;
+  }
+
+  .chat-mensaje {
+    padding: 0.6rem 0.7rem;
+    font-size: 0.875rem;
+    line-height: 1.42;
+  }
+
+  .chat-mensaje p {
+    margin-bottom: 0.55rem;
+  }
+
+  .chat-caja[data-chat-paso-actual="2"] .chat-mensajes,
+  .chat-caja[data-chat-paso-actual="2"] .chat-historial {
+    height: clamp(500px, 72vh, 560px);
+  }
 }
 
 @media (scripting: none) {
