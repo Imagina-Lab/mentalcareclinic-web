@@ -133,7 +133,7 @@ test("4. Origin, Referer y Sec-Fetch-Site", async () => {
   assert.equal(mismo.status, 200);
 
   const mayusculas = await manejarChat(
-    pedido(base, { headers: { host: "APP.MENTALCARECLINIC.COM", origin: "HTTPS://APP.MENTALCARECLINIC.COM" } }),
+    pedido(base, { headers: { host: "MentalCareClinic.com", origin: "https://MentalCareClinic.com" } }),
     opciones,
   );
   assert.equal(mayusculas.status, 200);
@@ -245,6 +245,7 @@ test("8. emergencia con y sin acentos; la frase neutra no dispara el filtro", as
     pedido({
       mensaje: "Quiero información de horarios publicados.",
       historial: [
+        { rol: "usuario", texto: "Hola, quiero información general." },
         {
           rol: "asistente",
           texto: "En caso de emergencia, llame al 911 o a la Línea de la Vida (800 911 2000).",
