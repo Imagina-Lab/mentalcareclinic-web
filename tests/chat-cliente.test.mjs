@@ -13,7 +13,7 @@ function pagina() {
   return `<!doctype html>
 <html lang="es">
   <body>
-    <div data-chat hidden>
+    <div data-chat>
       <div class="chat-mensajes" data-chat-historial>
         <div class="chat-mensaje chat-mensaje--asistente" data-chat-saludo data-chat-paso="1"><p>${APERTURA}</p></div>
         <div class="chat-mensaje chat-mensaje--asistente" data-chat-saludo data-chat-paso="2" hidden>
@@ -95,8 +95,7 @@ test("el cliente envía turnos 1 y 2 a manejarChat sin el saludo ni el mensaje a
   try {
     const paginaNavegador = await navegador.newPage();
     await paginaNavegador.goto("http://127.0.0.1:8796/");
-    await paginaNavegador.waitForSelector("[data-chat]:not([hidden])");
-    assert.equal(await paginaNavegador.locator("[data-chat-respaldo]").isHidden(), true);
+    await paginaNavegador.waitForSelector("[data-chat-iniciar]");
     assert.equal(await paginaNavegador.locator("#chat-mensaje").isDisabled(), true);
     assert.equal(await paginaNavegador.locator("[data-chat-form]").isHidden(), true);
     await abrirChat(paginaNavegador);

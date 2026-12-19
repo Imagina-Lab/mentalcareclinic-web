@@ -14,7 +14,7 @@ const whatsappConsulta = whatsappHref("consulta", home.whatsappConsulta);
   <h2 id="chat-titulo" class="sr-only">Asistente informativo</h2>
   {
     activo && (
-      <div class="chat-caja" data-chat data-max-turnos={String(chatUi.maxTurnos)} hidden>
+      <div class="chat-caja" data-chat data-max-turnos={String(chatUi.maxTurnos)}>
         <div class="chat-mensajes chat-historial" data-chat-historial aria-live="polite">
           <div class="chat-mensaje chat-mensaje--asistente" data-chat-saludo data-chat-paso="1">
             <p>{saludoApertura}</p>
@@ -52,57 +52,116 @@ const whatsappConsulta = whatsappHref("consulta", home.whatsappConsulta);
       </div>
     )
   }
-  <div class="chat-apagado chat-respaldo" data-chat-respaldo>
-    <p>{chatUi.respaldoTitulo}</p>
-    <p>{chatUi.respaldoResidencial}</p>
-    <div class="cta-row">
-      <a
-        class="btn btn-primary"
-        href={whatsappResidencial}
-        data-track="whatsapp"
-        data-unidad="residencial"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={rotuloWhatsapp(residencial.whatsapp.display)}
-      >
-        WhatsApp
-      </a>
-      <a
-        class="btn btn-ghost"
-        href={residencial.llamada.href}
-        data-track="llamada"
-        data-unidad="residencial"
-        aria-label={rotuloLlamada(residencial.llamada.display)}
-      >
-        Llame al <span class="num">{residencial.llamada.display}</span>
-      </a>
-    </div>
-    <p>{chatUi.respaldoConsulta}</p>
-    <div class="cta-row">
-      <a
-        class="btn btn-primary"
-        href={whatsappConsulta}
-        data-track="whatsapp"
-        data-unidad="consulta"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={rotuloAgendar(consulta.whatsapp.display)}
-      >
-        Agendar en Consulta Externa: <span class="num">{consulta.whatsapp.display}</span>
-      </a>
-      <a
-        class="btn btn-ghost"
-        href={consulta.llamada.href}
-        data-track="llamada"
-        data-unidad="consulta"
-        aria-label={`Agendar en Consulta Externa: ${consulta.llamada.display}`}
-      >
-        Agendar en Consulta Externa: <span class="num">{consulta.llamada.display}</span>
-      </a>
-    </div>
-    <p>
-      Consulte el <a href="/avisodeprivacidad">Aviso de privacidad</a>.
-    </p>
-  </div>
+  {
+    activo ? (
+      <noscript>
+        <div class="chat-apagado chat-respaldo" data-chat-respaldo>
+          <p>{chatUi.respaldoTitulo}</p>
+          <p>{chatUi.respaldoResidencial}</p>
+          <div class="cta-row">
+            <a
+              class="btn btn-primary"
+              href={whatsappResidencial}
+              data-track="whatsapp"
+              data-unidad="residencial"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={rotuloWhatsapp(residencial.whatsapp.display)}
+            >
+              WhatsApp
+            </a>
+            <a
+              class="btn btn-ghost"
+              href={residencial.llamada.href}
+              data-track="llamada"
+              data-unidad="residencial"
+              aria-label={rotuloLlamada(residencial.llamada.display)}
+            >
+              Llame al <span class="num">{residencial.llamada.display}</span>
+            </a>
+          </div>
+          <p>{chatUi.respaldoConsulta}</p>
+          <div class="cta-row">
+            <a
+              class="btn btn-primary"
+              href={whatsappConsulta}
+              data-track="whatsapp"
+              data-unidad="consulta"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={rotuloAgendar(consulta.whatsapp.display)}
+            >
+              Agendar en Consulta Externa: <span class="num">{consulta.whatsapp.display}</span>
+            </a>
+            <a
+              class="btn btn-ghost"
+              href={consulta.llamada.href}
+              data-track="llamada"
+              data-unidad="consulta"
+              aria-label={`Agendar en Consulta Externa: ${consulta.llamada.display}`}
+            >
+              Agendar en Consulta Externa: <span class="num">{consulta.llamada.display}</span>
+            </a>
+          </div>
+          <p>
+            Consulte el <a href="/avisodeprivacidad">Aviso de privacidad</a>.
+          </p>
+        </div>
+      </noscript>
+    ) : (
+      <div class="chat-apagado chat-respaldo" data-chat-respaldo>
+        <p>{chatUi.respaldoTitulo}</p>
+        <p>{chatUi.respaldoResidencial}</p>
+        <div class="cta-row">
+          <a
+            class="btn btn-primary"
+            href={whatsappResidencial}
+            data-track="whatsapp"
+            data-unidad="residencial"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={rotuloWhatsapp(residencial.whatsapp.display)}
+          >
+            WhatsApp
+          </a>
+          <a
+            class="btn btn-ghost"
+            href={residencial.llamada.href}
+            data-track="llamada"
+            data-unidad="residencial"
+            aria-label={rotuloLlamada(residencial.llamada.display)}
+          >
+            Llame al <span class="num">{residencial.llamada.display}</span>
+          </a>
+        </div>
+        <p>{chatUi.respaldoConsulta}</p>
+        <div class="cta-row">
+          <a
+            class="btn btn-primary"
+            href={whatsappConsulta}
+            data-track="whatsapp"
+            data-unidad="consulta"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={rotuloAgendar(consulta.whatsapp.display)}
+          >
+            Agendar en Consulta Externa: <span class="num">{consulta.whatsapp.display}</span>
+          </a>
+          <a
+            class="btn btn-ghost"
+            href={consulta.llamada.href}
+            data-track="llamada"
+            data-unidad="consulta"
+            aria-label={`Agendar en Consulta Externa: ${consulta.llamada.display}`}
+          >
+            Agendar en Consulta Externa: <span class="num">{consulta.llamada.display}</span>
+          </a>
+        </div>
+        <p>
+          Consulte el <a href="/avisodeprivacidad">Aviso de privacidad</a>.
+        </p>
+      </div>
+    )
+  }
 </section>
 {activo && <script type="module" src="/chat-inicio.js"></script>}

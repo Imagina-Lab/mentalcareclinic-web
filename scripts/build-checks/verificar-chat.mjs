@@ -93,11 +93,11 @@ async function main() {
     if (!inicio.includes("data-chat") || !inicio.includes('src="/chat-inicio.js"')) {
       fallas.push("con el chat activo, falta el módulo JS del chat");
     }
-    if (!inicio.includes("data-chat-respaldo")) {
+    if (!inicio.includes("<noscript") || !inicio.includes("data-chat-respaldo")) {
       fallas.push("con el chat activo, falta el respaldo sin JS");
     }
-    if (!/<div class="chat-caja"[^>]*\shidden/.test(inicio)) {
-      fallas.push("con el chat activo, la caja debe iniciar oculta hasta que cargue el JS");
+    if (/<div class="chat-caja"[^>]*\shidden/.test(inicio)) {
+      fallas.push("con el chat activo, la caja no debe iniciar oculta: eso desplaza el diseño al cargar el JS");
     }
     if (!aviso.includes("2.1 Chat informativo de Inicio") || !aviso.includes("OpenAI")) {
       fallas.push("con el chat activo, el aviso debe incluir el apartado 2.1 y OpenAI");
