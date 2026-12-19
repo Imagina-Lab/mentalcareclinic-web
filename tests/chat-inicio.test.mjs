@@ -165,7 +165,7 @@ test("Paso 2: advertencias, privacidad, formulario habilitado y foco en el campo
       clientHeight: nodo.clientHeight,
     }));
     assert.equal(scroll.overflowY, "auto");
-    assert.ok(scroll.height >= 280 && scroll.height <= 420);
+    assert.ok(scroll.height >= 460 && scroll.height <= 560);
     const visibles = await paginaNavegador.evaluate(() => {
       const historial = document.querySelector("[data-chat-historial]");
       const paso2 = document.querySelector("[data-chat-paso='2']");
@@ -224,6 +224,8 @@ test("Paso 1 es compacto y el Paso 2 muestra el inicio de las advertencias", asy
   await conPagina(async (paginaNavegador) => {
     for (const vista of [
       { width: 320, height: 568 },
+      { width: 320, height: 700 },
+      { width: 360, height: 740 },
       { width: 375, height: 667 },
       { width: 390, height: 844 },
       { width: 768, height: 900 },
@@ -254,6 +256,7 @@ test("Paso 1 es compacto y el Paso 2 muestra el inicio de las advertencias", asy
           scrollY: window.scrollY,
           foco: document.activeElement?.id ?? "",
           overflowY: getComputedStyle(lista).overflowY,
+          alto: lista.getBoundingClientRect().height,
           primeraVisible: primera.top >= caja.top - 1 && primera.bottom <= caja.bottom + 1,
           sinRecorte: primera.top >= caja.top - 1,
           texto: aviso.querySelector("p").textContent ?? "",
@@ -262,9 +265,28 @@ test("Paso 1 es compacto y el Paso 2 muestra el inicio de las advertencias", asy
       assert.equal(paso2.scrollY, paginaAntes, `${vista.width}: la página exterior no debe moverse`);
       assert.equal(paso2.foco, "chat-mensaje", `${vista.width}: foco`);
       assert.equal(paso2.overflowY, "auto", `${vista.width}: overflow Paso 2`);
+      assert.ok(paso2.alto >= 460 && paso2.alto <= 560, `${vista.width}: altura fija ${paso2.alto}`);
       assert.equal(paso2.sinRecorte, true, `${vista.width}: recorte superior`);
       assert.equal(paso2.primeraVisible, true, `${vista.width}: primera advertencia`);
       assert.equal(paso2.texto.includes("asistente informativo automatizado"), true);
+      const obligatorias = await paginaNavegador.evaluate(() => {
+        const lista = document.querySelector("[data-chat-historial]");
+        const paso2 = document.querySelector("[data-chat-paso='2']");
+        const caja = lista.getBoundingClientRect();
+        const dentro = (nodo) => {
+          const rect = nodo?.getBoundingClientRect();
+          return Boolean(rect && rect.top >= caja.top - 1 && rect.bottom <= caja.bottom + 1);
+        };
+        const parrafos = [...paso2.querySelectorAll("p")].slice(0, 4);
+        return {
+          cuatro: parrafos.length === 4 && parrafos.every(dentro),
+          emergencia: dentro(parrafos.find((nodo) => (nodo.textContent ?? "").includes("Línea de la Vida"))),
+          privacidad: dentro(paso2.querySelector("a[href='/avisodeprivacidad']")),
+        };
+      });
+      assert.equal(obligatorias.cuatro, true, `${vista.width}: las 4 advertencias deben caber`);
+      assert.equal(obligatorias.emergencia, true, `${vista.width}: 911 y Línea de la Vida visibles`);
+      assert.equal(obligatorias.privacidad, true, `${vista.width}: aviso de privacidad visible`);
     }
   });
 });

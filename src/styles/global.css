@@ -1128,7 +1128,7 @@ main :is(p, li, blockquote) {
 
 .chat-caja[data-chat-paso-actual="2"] .chat-mensajes,
 .chat-caja[data-chat-paso-actual="2"] .chat-historial {
-  height: clamp(280px, 46vh, 420px);
+  height: clamp(460px, 68vh, 560px);
   overflow-x: hidden;
   overflow-y: auto;
 }
