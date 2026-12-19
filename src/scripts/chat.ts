@@ -56,7 +56,7 @@ function cerrar(caja, mensaje) {
 
 function textoDeRespuesta(datos) {
   if (!datos || typeof datos !== "object") return "";
-  for (const clave of ["respuesta", "mensaje", "texto"]) {
+  for (const clave of ["texto", "respuesta", "mensaje"]) {
     if (typeof datos[clave] === "string" && datos[clave].trim()) return datos[clave].trim();
   }
   return "";
@@ -65,7 +65,12 @@ function textoDeRespuesta(datos) {
 function esLimite(datos, estadoHttp) {
   if (estadoHttp === 409) return true;
   if (!datos || typeof datos !== "object") return false;
-  return datos.limite_sesion === true || datos.error === "limite_sesion" || datos.codigo === "limite_sesion";
+  return (
+    datos.tipo === "limite_sesion" ||
+    datos.limite_sesion === true ||
+    datos.error === "limite_sesion" ||
+    datos.codigo === "limite_sesion"
+  );
 }
 
 async function enviar(caja, mensaje, turno) {
@@ -118,7 +123,7 @@ export function iniciarChat() {
         cerrar(caja, LIMITE);
         return;
       }
-      if (respuesta.status === 429 || respuesta.status === 503 || !respuesta.ok) {
+      if (respuesta.status === 429 || respuesta.status === 503 || !respuesta.ok || datos?.tipo === "no_disponible") {
         cerrar(caja, ERROR_RED);
         return;
       }

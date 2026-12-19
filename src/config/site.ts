@@ -139,7 +139,7 @@ const GA4_RE = /^G-[A-Z0-9]+$/i;
 function leerGa4(): string {
   const desdeProceso = process.env.PUBLIC_GA4_ID;
   if (typeof desdeProceso === "string" && desdeProceso.trim()) return desdeProceso.trim();
-  return (import.meta.env.PUBLIC_GA4_ID ?? "").trim();
+  return (import.meta.env?.PUBLIC_GA4_ID ?? "").trim();
 }
 
 function idGa4(valor: string): string {

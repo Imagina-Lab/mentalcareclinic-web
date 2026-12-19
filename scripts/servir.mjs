@@ -83,6 +83,40 @@ function archivoDestino(raiz, dest) {
   return archivo;
 }
 
+async function cuerpoDe(req) {
+  const trozos = [];
+  for await (const trozo of req) trozos.push(trozo);
+  return Buffer.concat(trozos);
+}
+
+async function responderChat(req, res, host) {
+  const { manejarChat, metodoNoPermitido } = await import("../server/chat/manejar.ts");
+  const metodo = req.method ?? "GET";
+  const encabezados = new Headers();
+  for (const [clave, valor] of Object.entries(req.headers)) {
+    if (typeof valor === "string") encabezados.set(clave, valor);
+    else if (Array.isArray(valor)) encabezados.set(clave, valor.join(", "));
+  }
+  if (!encabezados.has("host")) encabezados.set("host", host);
+  const cuerpo = metodo === "GET" || metodo === "HEAD" ? undefined : await cuerpoDe(req);
+  const request = new Request(`http://${host}${req.url ?? "/api/chat"}`, {
+    method: metodo,
+    headers: encabezados,
+    body: cuerpo && cuerpo.length ? cuerpo : undefined,
+  });
+  const respuesta = metodo === "POST" ? await manejarChat(request) : metodoNoPermitido();
+  const cabeceras = {};
+  respuesta.headers.forEach((valor, clave) => {
+    cabeceras[clave] = valor;
+  });
+  res.writeHead(respuesta.status, cabeceras);
+  if (metodo === "HEAD") {
+    res.end();
+    return;
+  }
+  res.end(Buffer.from(await respuesta.arrayBuffer()));
+}
+
 export async function servir(raiz, puerto) {
   const config = JSON.parse(await readFile(path.resolve("vercel.json"), "utf8"));
   const server = http.createServer(async (req, res) => {
@@ -97,6 +131,11 @@ export async function servir(raiz, puerto) {
     if (ruta.includes("\0") || ruta.includes("..")) {
       res.writeHead(400);
       res.end();
+      return;
+    }
+
+    if (ruta === "/api/chat") {
+      await responderChat(req, res, host);
       return;
     }
 
