@@ -1,6 +1,6 @@
 ---
 import { chatActivoEnBuild } from "../config/chat";
-import { avisoChat, chatUi, saludoChat } from "../content/chat";
+import { chatUi, saludoChat } from "../content/chat";
 import { rotuloLlamada, rotuloWhatsapp, unidades } from "../config/site";
 
 const activo = chatActivoEnBuild();
@@ -9,15 +9,7 @@ const whatsapp = `https://wa.me/${general.whatsapp.waNumero}`;
 ---
 <section class="wrap block chat" aria-labelledby="chat-titulo">
   <h2 id="chat-titulo" class="sr-only">Asistente informativo</h2>
-  <p class="chat-aviso">
-    Este es un asistente informativo automatizado; no sustituye la atención médica ni psicológica. Por favor, no escriba datos médicos, síntomas, diagnósticos ni datos de otras personas. En caso de emergencia, no use este chat: llame al{" "}
-    <a href="tel:911" data-unidad="emergencia" aria-label="Llame al 911">911</a>
-    {" "}o a la Línea de la Vida ({" "}
-    <a href="tel:8009112000" data-unidad="emergencia" aria-label="Llame al 800 911 2000">800 911 2000</a>
-    ). Consulte el{" "}
-    <a href="/avisodeprivacidad">Aviso de privacidad</a>.
-  </p>
-  <p class="sr-only">{avisoChat}</p>
+  <p class="chat-aviso">Este es un asistente informativo automatizado; no sustituye la atención médica ni psicológica. Por favor, no escriba datos médicos, síntomas, diagnósticos ni datos de otras personas. En caso de emergencia, no use este chat: llame al <a href="tel:911" data-unidad="emergencia" aria-label="Llame al 911">911</a> o a la Línea de la Vida (<a href="tel:8009112000" data-unidad="emergencia" aria-label="Llame al 800 911 2000">800 911 2000</a>). Consulte el <a href="/avisodeprivacidad">Aviso de privacidad</a>.</p>
   {
     activo ? (
       <div class="chat-caja" data-chat data-max-turnos={String(chatUi.maxTurnos)}>

@@ -132,6 +132,12 @@ test("4. Origin, Referer y Sec-Fetch-Site", async () => {
   const mismo = await manejarChat(pedido(base), opciones);
   assert.equal(mismo.status, 200);
 
+  const mayusculas = await manejarChat(
+    pedido(base, { headers: { host: "APP.MENTALCARECLINIC.COM", origin: "HTTPS://APP.MENTALCARECLINIC.COM" } }),
+    opciones,
+  );
+  assert.equal(mayusculas.status, 200);
+
   const preview = await manejarChat(
     pedido(base, { headers: { origin: "https://preview.vercel.app" } }),
     opciones,
@@ -234,6 +240,23 @@ test("8. emergencia con y sin acentos; la frase neutra no dispara el filtro", as
   });
   assert.equal(neutra.status, 200);
   assert.equal(llamadas.length, 1);
+
+  const conSaludo = await manejarChat(
+    pedido({
+      mensaje: "Quiero información de horarios publicados.",
+      historial: [
+        {
+          rol: "asistente",
+          texto: "En caso de emergencia, llame al 911 o a la Línea de la Vida (800 911 2000).",
+        },
+      ],
+      turno: 2,
+    }),
+    { env: entorno(), fetchImpl, registrar() {} },
+  );
+  assert.equal(conSaludo.status, 200);
+  assert.equal((await conSaludo.json()).tipo, "respuesta");
+  assert.equal(llamadas.length, 2);
 });
 
 test("9. el cuerpo a OpenAI lleva store false, 800 tokens, effort none y gpt-6-luna", async () => {

@@ -17,7 +17,7 @@ function raiz() {
 
 function historialDe(caja) {
   const mensajes = [];
-  for (const nodo of caja.querySelectorAll("[data-chat-historial] .chat-mensaje")) {
+  for (const nodo of caja.querySelectorAll("[data-chat-historial] .chat-mensaje:not([data-chat-saludo])")) {
     const rol = nodo.classList.contains("chat-mensaje--usuario") ? "usuario" : "asistente";
     const texto = [...nodo.querySelectorAll("p")]
       .map((parrafo) => parrafo.textContent ?? "")
@@ -73,8 +73,7 @@ function esLimite(datos, estadoHttp) {
   );
 }
 
-async function enviar(caja, mensaje, turno) {
-  const historial = historialDe(caja);
+async function enviar(mensaje, historial, turno) {
   const respuesta = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -109,6 +108,7 @@ export function iniciarChat() {
       return;
     }
 
+    const historial = historialDe(caja);
     ocupado = true;
     turno += 1;
     pintar(caja, "usuario", mensaje);
@@ -116,15 +116,15 @@ export function iniciarChat() {
     estado(caja, "");
 
     try {
-      const { respuesta, datos } = await enviar(caja, mensaje, turno);
-      if (esLimite(datos, respuesta.status) || turno >= MAX_TURNOS) {
+      const { respuesta, datos } = await enviar(mensaje, historial, turno);
+      if (respuesta.status === 429 || respuesta.status === 503 || !respuesta.ok || datos?.tipo === "no_disponible") {
+        cerrar(caja, ERROR_RED);
+        return;
+      }
+      if (esLimite(datos, respuesta.status)) {
         const texto = textoDeRespuesta(datos);
         if (texto) pintar(caja, "asistente", texto);
         cerrar(caja, LIMITE);
-        return;
-      }
-      if (respuesta.status === 429 || respuesta.status === 503 || !respuesta.ok || datos?.tipo === "no_disponible") {
-        cerrar(caja, ERROR_RED);
         return;
       }
       const texto = textoDeRespuesta(datos);

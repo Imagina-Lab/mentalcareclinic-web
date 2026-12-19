@@ -38,8 +38,12 @@ async function main() {
   const aviso = await readFile(path.join(raiz, "avisodeprivacidad/index.html"), "utf8");
   const activo = chatActivo();
 
-  if (!textoPlano(inicio).includes(AVISO)) {
+  const avisoVisible = textoPlano(inicio).replace(/\s+([).,])/g, "$1").replace(/([(])\s+/g, "$1");
+  if (!avisoVisible.includes(AVISO)) {
     fallas.push("dist/index.html no trae el aviso de Editor");
+  }
+  if (inicio.includes('class="sr-only">{avisoChat}') || /<p class="sr-only">Este es un asistente informativo/.test(inicio)) {
+    fallas.push("dist/index.html duplica el aviso del chat para lectores de pantalla");
   }
 
   if (activo) {

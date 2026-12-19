@@ -66,8 +66,11 @@ export async function manejarChat(request, opciones = {}) {
     return terminar(respuestaJson(200, { tipo: "limite_sesion", texto: TEXTOS.limiteSesion }), "limite");
   }
 
-  const textosRiesgo = [validado.datos.mensaje, ...validado.datos.historial.map((item) => item.texto)];
-  if (textosRiesgo.some((texto) => esEmergencia(texto))) {
+  const textosUsuario = [
+    validado.datos.mensaje,
+    ...validado.datos.historial.filter((item) => item.rol === "usuario").map((item) => item.texto),
+  ];
+  if (textosUsuario.some((texto) => esEmergencia(texto))) {
     return terminar(respuestaJson(200, { tipo: "emergencia", texto: TEXTOS.emergencia }), "emergencia");
   }
 

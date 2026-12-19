@@ -86,17 +86,17 @@ export const avisoPrivacidad = {
               {
                 tipo: "p" as const,
                 texto:
-                  "Si usted usa el chat informativo de Inicio, el nombre de pila y los mensajes que escriba se envían a OpenAI, en Estados Unidos, que actúa como encargado del tratamiento. MentalCareClinic no almacena las conversaciones en servidores propios ni las usa para entrenar modelos.",
+                  "La página de Inicio tiene un chat informativo automatizado. Para responder, el chat usa un proveedor externo en Estados Unidos, **OpenAI**, que trata los datos por nuestra cuenta como encargado. El chat trata el nombre de pila, si usted lo escribe, y los mensajes que usted decida escribir durante la conversación.",
               },
               {
                 tipo: "p" as const,
                 texto:
-                  "OpenAI puede conservar registros temporales hasta por 30 días, conforme a su política de datos de la API. Esos registros no se usan para entrenar modelos.",
+                  "MentalCareClinic no guarda el historial del chat en sus propios servidores, y el servicio está configurado sin almacenamiento de conversaciones: no guardamos historial de conversaciones en nuestros servidores ni almacenamos la conversación para entrenar modelos. OpenAI puede conservar registros temporales de los mensajes por seguridad o para prevenir abusos, conforme a su política de datos de la API, hasta por 30 días.",
               },
               {
                 tipo: "p" as const,
                 texto:
-                  "El chat es solo informativo: no sustituye la atención médica ni psicológica. No ingrese datos médicos, síntomas, diagnósticos ni datos de otras personas. En caso de emergencia, llame al 911 o a la Línea de la Vida (800 911 2000).",
+                  "El chat es solo informativo y no sustituye la atención médica ni psicológica. Le recomendamos expresamente no ingresar en el chat datos médicos, síntomas, diagnósticos ni datos personales de terceros. No use el chat en una emergencia: llame al 911 o a la Línea de la Vida, 800 911 2000.",
               },
             ],
           },

@@ -16,9 +16,9 @@ function origenDeUrl(valor) {
 export function origenesPermitidos(request, env = process.env) {
   const permitidos = new Set();
   const host = request.headers.get("host");
-  if (host) permitidos.add(`https://${host}`);
-  if (env.VERCEL_BRANCH_URL) permitidos.add(`https://${env.VERCEL_BRANCH_URL}`);
-  if (env.VERCEL_URL) permitidos.add(`https://${env.VERCEL_URL}`);
+  if (host) permitidos.add(`https://${host.toLowerCase()}`);
+  if (env.VERCEL_BRANCH_URL) permitidos.add(`https://${env.VERCEL_BRANCH_URL.toLowerCase()}`);
+  if (env.VERCEL_URL) permitidos.add(`https://${env.VERCEL_URL.toLowerCase()}`);
   if (env.CHAT_DEV_LOCAL === "1" && env.VERCEL !== "1") {
     for (const local of LOCALES) permitidos.add(local);
   }
@@ -30,9 +30,9 @@ export function origenPermitido(request, env = process.env) {
   if (sitio && sitio !== "same-origin") return false;
   const permitidos = origenesPermitidos(request, env);
   const origin = request.headers.get("origin");
-  if (origin) return permitidos.has(origin);
+  if (origin) return permitidos.has(origin.toLowerCase());
   const referer = request.headers.get("referer");
   if (!referer) return false;
   const origen = origenDeUrl(referer);
-  return Boolean(origen) && permitidos.has(origen);
+  return Boolean(origen) && permitidos.has(origen.toLowerCase());
 }
