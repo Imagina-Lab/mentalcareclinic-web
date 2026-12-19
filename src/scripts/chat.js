@@ -28,6 +28,12 @@ function historialDe(caja) {
   return mensajes;
 }
 
+function desplazarAlFinal(caja) {
+  const historial = caja.querySelector("[data-chat-historial]");
+  if (!(historial instanceof HTMLElement)) return;
+  historial.scrollTop = historial.scrollHeight;
+}
+
 function pintar(caja, rol, texto) {
   const historial = caja.querySelector("[data-chat-historial]");
   if (!(historial instanceof HTMLElement)) return;
@@ -37,6 +43,7 @@ function pintar(caja, rol, texto) {
   parrafo.textContent = texto;
   bloque.append(parrafo);
   historial.append(bloque);
+  desplazarAlFinal(caja);
 }
 
 function estado(caja, texto) {
@@ -88,19 +95,49 @@ async function enviar(caja, mensaje, historial, turno) {
   return { respuesta, datos };
 }
 
+function abrirPaso2(caja) {
+  const iniciar = caja.querySelector("[data-chat-iniciar]");
+  const aviso = caja.querySelector("[data-chat-paso='2']");
+  const formulario = caja.querySelector("[data-chat-form]");
+  const campo = caja.querySelector("#chat-mensaje");
+  const enviarBtn = formulario instanceof HTMLFormElement ? formulario.querySelector("button[type='submit']") : null;
+  if (iniciar instanceof HTMLElement) iniciar.hidden = true;
+  const bloqueInicio = caja.querySelector(".chat-iniciar");
+  if (bloqueInicio instanceof HTMLElement) bloqueInicio.hidden = true;
+  if (aviso instanceof HTMLElement) aviso.hidden = false;
+  if (formulario instanceof HTMLFormElement) formulario.hidden = false;
+  if (campo instanceof HTMLTextAreaElement) {
+    campo.disabled = false;
+    campo.focus();
+  }
+  if (enviarBtn instanceof HTMLButtonElement) enviarBtn.disabled = false;
+  desplazarAlFinal(caja);
+}
+
 export function iniciarChat() {
   const caja = raiz();
   if (!caja) return;
+  caja.hidden = false;
   const formulario = caja.querySelector("[data-chat-form]");
   const campo = caja.querySelector("#chat-mensaje");
+  const iniciar = caja.querySelector("[data-chat-iniciar]");
   if (!(formulario instanceof HTMLFormElement) || !(campo instanceof HTMLTextAreaElement)) return;
 
   let turno = 0;
   let ocupado = false;
+  let listo = false;
+
+  if (iniciar instanceof HTMLButtonElement) {
+    iniciar.addEventListener("click", () => {
+      if (listo) return;
+      listo = true;
+      abrirPaso2(caja);
+    });
+  }
 
   formulario.addEventListener("submit", async (evento) => {
     evento.preventDefault();
-    if (ocupado || campo.disabled) return;
+    if (!listo || ocupado || campo.disabled) return;
     const mensaje = campo.value.trim();
     if (!mensaje) return;
     if (turno >= MAX_TURNOS) {

@@ -1078,33 +1078,94 @@ main :is(p, li, blockquote) {
   }
 }
 
-.chat-aviso,
-.chat-caja,
-.chat-apagado {
-  max-width: 62ch;
+.chat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-.chat-historial {
+.chat-caja,
+.chat-apagado,
+.chat-respaldo {
+  box-sizing: border-box;
+  width: min(100%, 720px);
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.chat-caja {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem;
+  border: 1px solid var(--mcc-borde-decorativo);
+  border-radius: 1.15rem;
+  background: var(--mcc-fondo-pagina);
+}
+
+.chat-apagado,
+.chat-respaldo {
   display: grid;
   gap: 0.75rem;
-  margin-bottom: 1rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.chat-apagado .cta-row,
+.chat-respaldo .cta-row {
+  justify-content: center;
+}
+
+.chat-mensajes,
+.chat-historial {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  height: clamp(280px, 46vh, 420px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0.15rem;
 }
 
 .chat-mensaje {
-  background: var(--mcc-fondo-pagina);
+  background: var(--mcc-fondo-seccion);
   border: 1px solid var(--mcc-borde-decorativo);
   border-radius: 1rem;
-  padding: 0.9rem 1rem;
+  padding: 0.85rem 1rem;
+}
+
+.chat-mensaje p:last-child {
+  margin-bottom: 0;
+}
+
+.chat-mensaje a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 24px;
+  min-height: 24px;
 }
 
 .chat-mensaje--usuario {
-  background: var(--mcc-fondo-seccion);
+  background: var(--mcc-fondo-pagina);
+  justify-self: end;
+  max-width: 92%;
+}
+
+.chat-iniciar {
+  margin: 0;
+  position: sticky;
+  bottom: 0;
+}
+
+.chat-iniciar .btn,
+.chat-form .btn {
+  width: 100%;
 }
 
 .chat-form {
   display: grid;
-  gap: 0.6rem;
-  margin-bottom: 1rem;
+  gap: 0.55rem;
+  margin: 0;
 }
 
 .chat-form label {
@@ -1113,19 +1174,24 @@ main :is(p, li, blockquote) {
 
 .chat-form textarea {
   width: 100%;
-  min-height: 6rem;
-  padding: 0.75rem 0.85rem;
+  min-height: 4.25rem;
+  padding: 0.7rem 0.85rem;
   border: 2px solid var(--mcc-borde-componente);
   border-radius: 0.9rem;
   font: inherit;
   color: var(--mcc-texto-cuerpo);
   background: var(--mcc-fondo-pagina);
+  resize: vertical;
 }
 
 .chat-form button:disabled,
 .chat-form textarea:disabled {
   opacity: 0.65;
   cursor: not-allowed;
+}
+
+.chat-estado {
+  margin: 0;
 }
 
 .gallery--estancia {

@@ -7,7 +7,8 @@ import { decodificar } from "../decodificar.mjs";
  * «Cerca» de 961 369 2795: la palabra «agendar» (sin distinguir mayúsculas ni acentos)
  * está en el mismo `<a>`, `<p>` o `<button>`, o a 120 caracteres del número.
  * El 961 100 3707 es el número general y puede salir en cualquier página.
- * El 2795 solo en /consulta-externa, y en el saludo del chat de /, siempre cerca de «agendar».
+ * El 2795 solo en /consulta-externa, en el saludo del chat de / y en el respaldo
+ * sin chat de /, siempre cerca de «agendar».
  * No se publica en /avisodeprivacidad.
  * Antes de buscar se decodifica el HTML, se quitan las etiquetas y se juntan
  * los dígitos separados por espacios, guiones (también Unicode) o %20.
@@ -116,8 +117,13 @@ export function fallasDeTelefonos(archivos) {
       const clave = `${ruta ?? ""}:${candidato.local}:${candidato.indice}`;
       if (vistos.has(clave)) continue;
       vistos.add(clave);
-      if (candidato.local === CONSULTA && ruta === "/" && !decodificado.includes("data-chat-saludo")) {
-        fallas.push("/: 961 369 2795 solo se permite en el saludo del chat");
+      if (
+        candidato.local === CONSULTA &&
+        ruta === "/" &&
+        !decodificado.includes("data-chat-saludo") &&
+        !decodificado.includes("data-chat-respaldo")
+      ) {
+        fallas.push("/: 961 369 2795 solo se permite en el saludo del chat o en el respaldo");
         continue;
       }
       const falla = juzgar(ruta, candidato.local, candidato.contexto, candidato.indice);
