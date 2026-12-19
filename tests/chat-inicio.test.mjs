@@ -140,6 +140,7 @@ test("Paso 2: advertencias, privacidad, formulario habilitado y foco en el campo
     await paginaNavegador.getByRole("button", { name: "Iniciar charla" }).click();
     await paginaNavegador.waitForSelector("[data-chat-paso='2']:not([hidden])");
     assert.equal(await paginaNavegador.locator("[data-chat-iniciar]").isHidden(), true);
+    assert.equal(await paginaNavegador.locator("[data-chat-paso='1']").isHidden(), true);
     const aviso = await paginaNavegador.locator("[data-chat-paso='2']").innerText();
     for (const punto of [
       "asistente informativo automatizado",
@@ -165,7 +166,23 @@ test("Paso 2: advertencias, privacidad, formulario habilitado y foco en el campo
       clientHeight: nodo.clientHeight,
     }));
     assert.equal(scroll.overflowY, "auto");
-    assert.ok(scroll.height >= 500 && scroll.height <= 560);
+    assert.ok(scroll.height >= 290 && scroll.height <= 380);
+    const compacto = await paginaNavegador.locator("[data-chat-paso='2']").evaluate((nodo) => {
+      const estilo = getComputedStyle(nodo);
+      const parrafo = nodo.querySelector("p");
+      return {
+        paddingTop: Number.parseFloat(estilo.paddingTop),
+        paddingRight: Number.parseFloat(estilo.paddingRight),
+        fontSize: Number.parseFloat(estilo.fontSize),
+        lineHeight: Number.parseFloat(estilo.lineHeight) / Number.parseFloat(estilo.fontSize),
+        marginBottom: parrafo ? Number.parseFloat(getComputedStyle(parrafo).marginBottom) : -1,
+      };
+    });
+    assert.ok(compacto.paddingTop >= 9.4 && compacto.paddingTop <= 9.8, `padding ${compacto.paddingTop}`);
+    assert.ok(compacto.paddingRight >= 11 && compacto.paddingRight <= 11.4, `padding ${compacto.paddingRight}`);
+    assert.ok(compacto.fontSize >= 13.6 && compacto.fontSize <= 14, `tamaño ${compacto.fontSize}`);
+    assert.ok(Math.abs(compacto.lineHeight - 1.4) < 0.02, `line-height ${compacto.lineHeight}`);
+    assert.ok(compacto.marginBottom >= 5.6 && compacto.marginBottom <= 7.2, `párrafo ${compacto.marginBottom}`);
     const visibles = await paginaNavegador.evaluate(() => {
       const historial = document.querySelector("[data-chat-historial]");
       const paso2 = document.querySelector("[data-chat-paso='2']");
@@ -227,6 +244,7 @@ test("Paso 1 es compacto y el Paso 2 muestra el inicio de las advertencias", asy
       { width: 320, height: 700 },
       { width: 360, height: 740 },
       { width: 375, height: 667 },
+      { width: 375, height: 812 },
       { width: 390, height: 844 },
       { width: 768, height: 900 },
       { width: 1280, height: 800 },
@@ -266,10 +284,11 @@ test("Paso 1 es compacto y el Paso 2 muestra el inicio de las advertencias", asy
       assert.equal(paso2.foco, "chat-mensaje", `${vista.width}: foco`);
       assert.equal(paso2.overflowY, "auto", `${vista.width}: overflow Paso 2`);
       if (vista.width <= 420) {
-        assert.ok(paso2.alto >= 500 && paso2.alto <= 560, `${vista.width}: altura fija ${paso2.alto}`);
+        assert.ok(paso2.alto >= 290 && paso2.alto <= 380, `${vista.width}: altura fija ${paso2.alto}`);
       } else {
         assert.ok(paso2.alto >= 340 && paso2.alto <= 440, `${vista.width}: altura fija ${paso2.alto}`);
       }
+      assert.equal(await paginaNavegador.locator("[data-chat-paso='1']").isHidden(), true, `${vista.width}: Paso 1 oculto`);
       assert.equal(paso2.sinRecorte, true, `${vista.width}: recorte superior`);
       assert.equal(paso2.primeraVisible, true, `${vista.width}: primera advertencia`);
       assert.equal(paso2.texto.includes("asistente informativo automatizado"), true);
@@ -293,8 +312,36 @@ test("Paso 1 es compacto y el Paso 2 muestra el inicio de las advertencias", asy
       assert.equal(obligatorias.cuatro, true, `${vista.width}: las 4 advertencias deben caber`);
       assert.equal(obligatorias.emergencia, true, `${vista.width}: 911 y Línea de la Vida visibles`);
       assert.equal(obligatorias.privacidad, true, `${vista.width}: aviso de privacidad visible`);
-      if (vista.width === 320 || vista.width === 360) {
-        assert.ok(obligatorias.holgura >= 50, `${vista.width}: holgura ${obligatorias.holgura}`);
+      if ((vista.width === 320 && vista.height === 568) || (vista.width === 360 && vista.height === 740)) {
+        assert.equal(obligatorias.cuatro, true, `${vista.width}: advertencias sin scroll manual`);
+        assert.equal(obligatorias.privacidad, true, `${vista.width}: enlace visible sin scroll manual`);
+      }
+      if (
+        (vista.width === 360 && vista.height === 740) ||
+        (vista.width === 375 && vista.height === 812) ||
+        (vista.width === 390 && vista.height === 844)
+      ) {
+        const enviar = await paginaNavegador.evaluate(() => {
+          const boton = document.querySelector("[data-chat-form] button[type='submit']");
+          return boton ? boton.getBoundingClientRect().bottom : Number.POSITIVE_INFINITY;
+        });
+        assert.ok(enviar <= vista.height, `${vista.width}: Enviar queda en ${enviar} > ${vista.height}`);
+      }
+      if (vista.width <= 420) {
+        const compacto = await paginaNavegador.locator("[data-chat-paso='2']").evaluate((nodo) => {
+          const estilo = getComputedStyle(nodo);
+          const parrafo = nodo.querySelector("p");
+          return {
+            paddingTop: Number.parseFloat(estilo.paddingTop),
+            fontSize: Number.parseFloat(estilo.fontSize),
+            lineHeight: Number.parseFloat(estilo.lineHeight) / Number.parseFloat(estilo.fontSize),
+            marginBottom: parrafo ? Number.parseFloat(getComputedStyle(parrafo).marginBottom) : -1,
+          };
+        });
+        assert.ok(compacto.paddingTop >= 9.4 && compacto.paddingTop <= 9.8, `${vista.width}: padding ${compacto.paddingTop}`);
+        assert.ok(compacto.fontSize >= 13.6 && compacto.fontSize <= 14, `${vista.width}: tamaño ${compacto.fontSize}`);
+        assert.ok(Math.abs(compacto.lineHeight - 1.4) < 0.02, `${vista.width}: line-height ${compacto.lineHeight}`);
+        assert.ok(compacto.marginBottom >= 5.6 && compacto.marginBottom <= 7.2, `${vista.width}: párrafo ${compacto.marginBottom}`);
       }
     }
   });

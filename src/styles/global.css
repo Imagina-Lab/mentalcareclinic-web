@@ -1133,29 +1133,6 @@ main :is(p, li, blockquote) {
   overflow-y: auto;
 }
 
-@media (max-width: 420px) {
-  .chat-mensajes,
-  .chat-historial {
-    gap: 0.5rem;
-    padding: 0.1rem;
-  }
-
-  .chat-mensaje {
-    padding: 0.6rem 0.7rem;
-    font-size: 0.875rem;
-    line-height: 1.42;
-  }
-
-  .chat-mensaje p {
-    margin-bottom: 0.55rem;
-  }
-
-  .chat-caja[data-chat-paso-actual="2"] .chat-mensajes,
-  .chat-caja[data-chat-paso-actual="2"] .chat-historial {
-    height: clamp(500px, 72vh, 560px);
-  }
-}
-
 @media (scripting: none) {
   .chat-caja {
     display: none;
@@ -1184,6 +1161,29 @@ main :is(p, li, blockquote) {
   background: var(--mcc-fondo-pagina);
   justify-self: end;
   max-width: 92%;
+}
+
+@media (max-width: 420px) {
+  .chat-mensajes,
+  .chat-historial {
+    gap: 0.5rem;
+    padding: 0.1rem;
+  }
+
+  .chat-mensaje {
+    padding: 0.6rem 0.7rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .chat-mensaje p {
+    margin-bottom: 0.4rem;
+  }
+
+  .chat-caja[data-chat-paso-actual="2"] .chat-mensajes,
+  .chat-caja[data-chat-paso-actual="2"] .chat-historial {
+    height: clamp(290px, 46vh, 380px);
+  }
 }
 
 .chat-iniciar {
