@@ -3,18 +3,13 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const APERTURA =
-  "Hola. Soy el asistente informativo de MentalCareClinic. ¿Le gustaría que platiquemos sobre Estancia Residencial o Consulta Externa?";
-const ADVERTENCIAS = [
-  "asistente informativo automatizado",
-  "no sustituye la atención médica ni psicológica",
-  "datos médicos, síntomas, diagnósticos",
-  "911",
-  "800 911 2000",
-  "Aviso de privacidad",
-  "961 100 3707",
-  "961 369 2795",
-  "¿Con qué nombre de pila puedo dirigirme a usted?",
-];
+  "Hola, soy LuzMar, el asistente virtual de MentalCareClinic. ¿Le gustaría que platiquemos sobre nuestros servicios o especialidades?";
+const TITULO =
+  "Clínica para la Salud Mental en Tuxtla Gutiérrez, Chiapas ¡Porque la salud es un bien mayor!";
+const PASO2 =
+  "Este es un asistente virtual; no sustituye la atención médica ni psicológica. Por favor, no comparta datos médicos ni datos personales. En caso de emergencia, llame al 911 o a la Línea de la Vida (800 911 2000). Consulte el Aviso de privacidad.";
+const CONTACTO =
+  "Para las Estancias Residenciales puede agendar una cita de información sin costo por WhatsApp al 961 100 3707. Para Consulta Externa (área independiente), puede agendar su cita por WhatsApp al 961 369 2795.";
 
 function chatActivo(env = process.env) {
   return (env.PUBLIC_CHAT_ENABLED ?? "").trim() === "1";
@@ -25,6 +20,8 @@ function textoPlano(html) {
     .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ")
+    .replace(/\s+([).,])/g, "$1")
+    .replace(/\(\s+/g, "(")
     .trim();
 }
 
@@ -51,6 +48,24 @@ async function main() {
   const aviso = await readFile(path.join(raiz, "avisodeprivacidad/index.html"), "utf8");
   const activo = chatActivo();
   const plano = textoPlano(inicio);
+  const { promptDeSistema } = await import(pathToFileURL(path.resolve("server/chat/prompt.mjs")).href);
+  const prompt = promptDeSistema();
+
+  if (!inicio.includes(`<h1>${TITULO}</h1>`)) {
+    fallas.push("dist/index.html debe publicar el encabezado aprobado de Inicio");
+  }
+  if (!inicio.includes('href="https://mcc-plori-piloto.vercel.app"') || !plano.includes("Plori para personal administrativo")) {
+    fallas.push("dist/index.html debe enlazar Plori para personal administrativo al final del pie");
+  }
+  if (!prompt.includes("LuzMar") || !prompt.includes("asistente virtual de MentalCareClinic")) {
+    fallas.push("el system prompt debe identificar a LuzMar, asistente virtual de MentalCareClinic");
+  }
+  if (!/No pida datos personales ni datos médicos/.test(prompt)) {
+    fallas.push("el system prompt debe prohibir pedir datos personales y datos médicos");
+  }
+  if (/nombre de pila/i.test(prompt)) {
+    fallas.push("el system prompt no debe mencionar el nombre de pila");
+  }
 
   if (inicio.includes('class="sr-only">{avisoChat}') || /<p class="sr-only">Este es un asistente informativo/.test(inicio)) {
     fallas.push("dist/index.html duplica el aviso del chat para lectores de pantalla");
@@ -85,10 +100,17 @@ async function main() {
     if (!inicio.includes('data-chat-paso="2"') || !inicio.includes('href="/avisodeprivacidad"')) {
       fallas.push("con el chat activo, falta el mensaje de advertencias del Paso 2");
     }
-    for (const punto of ADVERTENCIAS) {
-      if (!plano.includes(punto)) {
-        fallas.push(`con el chat activo, falta la advertencia «${punto}»`);
-      }
+    if (!plano.includes(PASO2) || !plano.includes(CONTACTO)) {
+      fallas.push("con el chat activo, el Paso 2 debe publicar los dos párrafos aprobados");
+    }
+    if (plano.includes("nombre de pila")) {
+      fallas.push("con el chat activo, el chat no debe pedir el nombre de pila");
+    }
+    if (!inicio.includes('href="https://wa.me/529611003707"') || !inicio.includes('href="https://wa.me/529613692795"')) {
+      fallas.push("con el chat activo, el Paso 2 debe enlazar los WhatsApp oficiales");
+    }
+    if (!inicio.includes('href="tel:911"') || !inicio.includes('href="tel:8009112000"') || !inicio.includes('href="/avisodeprivacidad"')) {
+      fallas.push("con el chat activo, el Paso 2 debe enlazar 911, la Línea de la Vida y el Aviso de privacidad");
     }
     if (!inicio.includes("data-chat") || !inicio.includes('src="/chat-inicio.js"')) {
       fallas.push("con el chat activo, falta el módulo JS del chat");

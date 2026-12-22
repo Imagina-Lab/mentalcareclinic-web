@@ -91,6 +91,24 @@ h1 {
   font-size: 2.15rem;
 }
 
+.inicio-encabezado h1 {
+  max-width: 40rem;
+  margin-inline: auto;
+  margin-bottom: 0.1rem;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.page-inicio {
+  padding-top: 0.35rem;
+}
+
+.page-inicio > .chat.block {
+  padding-top: 0.35rem;
+}
+
 h2 {
   font-size: 1.6rem;
 }
@@ -906,6 +924,20 @@ blockquote {
   color: var(--mcc-texto-sobre-primario);
 }
 
+.footer-plori {
+  margin: 0;
+  padding: 0.85rem 1rem 1.1rem;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.footer-plori a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--mcc-enlace);
+}
+
 .float-unit {
   font-weight: 650;
 }
@@ -998,6 +1030,11 @@ main :is(p, li, blockquote) {
 @media (min-width: 768px) {
   h1 {
     font-size: 2.4rem;
+  }
+
+  .inicio-encabezado h1 {
+    max-width: 46rem;
+    font-size: 1.55rem;
   }
 
   h2 {
@@ -1096,8 +1133,8 @@ main :is(p, li, blockquote) {
 .chat-caja {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-  padding: 1rem;
+  gap: 0.65rem;
+  padding: 0.75rem;
   border: 1px solid var(--mcc-borde-decorativo);
   border-radius: 1.15rem;
   background: var(--mcc-fondo-pagina);
@@ -1183,6 +1220,13 @@ main :is(p, li, blockquote) {
   .chat-caja[data-chat-paso-actual="2"] .chat-mensajes,
   .chat-caja[data-chat-paso-actual="2"] .chat-historial {
     height: clamp(290px, 46vh, 380px);
+  }
+}
+
+@media (max-width: 340px) {
+  .chat-caja[data-chat-paso-actual="2"] .chat-mensajes,
+  .chat-caja[data-chat-paso-actual="2"] .chat-historial {
+    height: clamp(410px, 72vh, 450px);
   }
 }
 
@@ -1313,6 +1357,19 @@ a.mapa-enlace {
 
   h1 {
     font-size: clamp(2.4rem, 4vw, 3.6rem);
+  }
+
+  .page-inicio {
+    padding-top: 0.75rem;
+  }
+
+  .page-inicio > .chat.block {
+    padding-top: 0.85rem;
+  }
+
+  .inicio-encabezado h1 {
+    max-width: 58rem;
+    font-size: 1.7rem;
   }
 
   h2 {

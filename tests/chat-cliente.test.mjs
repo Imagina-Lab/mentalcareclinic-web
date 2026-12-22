@@ -7,7 +7,7 @@ import { manejarChat } from "../server/chat/manejar.mjs";
 import { chromeEjecutable } from "../scripts/servir.mjs";
 
 const APERTURA =
-  "Hola. Soy el asistente informativo de MentalCareClinic. ¿Le gustaría que platiquemos sobre Estancia Residencial o Consulta Externa?";
+  "Hola, soy LuzMar, el asistente virtual de MentalCareClinic. ¿Le gustaría que platiquemos sobre nuestros servicios o especialidades?";
 
 function pagina() {
   return `<!doctype html>
@@ -17,11 +17,8 @@ function pagina() {
       <div class="chat-mensajes" data-chat-historial>
         <div class="chat-mensaje chat-mensaje--asistente" data-chat-saludo data-chat-paso="1"><p>${APERTURA}</p></div>
         <div class="chat-mensaje chat-mensaje--asistente" data-chat-saludo data-chat-paso="2" hidden>
-          <p>Este es un asistente informativo automatizado; no sustituye la atención médica ni psicológica.</p>
-          <p>Por favor, no comparta datos médicos, síntomas, diagnósticos ni datos de otras personas.</p>
-          <p>En caso de emergencia, llame al 911 o a la Línea de la Vida (800 911 2000).</p>
-          <p>Consulte el <a href="/avisodeprivacidad">Aviso de privacidad</a>.</p>
-          <p>¿Con qué nombre de pila puedo dirigirme a usted?</p>
+          <p>Este es un asistente virtual; no sustituye la atención médica ni psicológica. Por favor, no comparta datos médicos ni datos personales.</p>
+          <p>Para las Estancias Residenciales puede agendar una cita de información sin costo por WhatsApp al 961 100 3707.</p>
         </div>
         <p class="chat-iniciar"><button type="button" data-chat-iniciar>Iniciar charla</button></p>
       </div>
@@ -117,7 +114,7 @@ test("el cliente envía turnos 1 y 2 a manejarChat sin el saludo ni el mensaje a
     );
     assert.equal(cuerpos[1].historial.some((item) => item.texto.includes("emergencia")), false);
     assert.equal(
-      cuerpos[1].historial.some((item) => item.texto.includes("asistente informativo")),
+      cuerpos[1].historial.some((item) => item.texto.includes("LuzMar")),
       false,
     );
     const estado = await paginaNavegador.locator("[data-chat-estado]").textContent();

@@ -21,7 +21,7 @@ function pagina() {
   <body>
     <main>
       <div class="page">
-        <header class="wrap"><h1>MentalCareClinic en Tuxtla Gutiérrez</h1></header>
+        <header class="wrap inicio-encabezado"><h1>Clínica para la Salud Mental en Tuxtla Gutiérrez, Chiapas ¡Porque la salud es un bien mayor!</h1></header>
         <section class="wrap block chat" aria-labelledby="chat-titulo">
           <h2 id="chat-titulo" class="sr-only">Asistente informativo</h2>
           <div class="chat-caja" data-chat data-max-turnos="12">

@@ -29,17 +29,12 @@ function pagina() {
               <p>${saludoApertura}</p>
             </div>
             <div class="chat-mensaje chat-mensaje--asistente" data-chat-saludo data-chat-paso="2" hidden>
-              <p>${advertenciasChat.automatizado}</p>
-              <p>${advertenciasChat.datos}</p>
               <p>
-                ${advertenciasChat.emergenciaAntes}<a href="tel:911" aria-label="Llame al 911">911</a>${advertenciasChat.emergenciaEntre}<a href="tel:8009112000" aria-label="Llame al 800 911 2000">800 911 2000</a>${advertenciasChat.emergenciaDespues}
+                ${advertenciasChat.avisoAntes}<a href="tel:911" aria-label="Llame al 911">911</a>${advertenciasChat.emergenciaEntre}<a href="tel:8009112000" aria-label="Llame al 800 911 2000">800 911 2000</a>${advertenciasChat.emergenciaDespues}<a href="/avisodeprivacidad">${advertenciasChat.privacidadEnlace}</a>${advertenciasChat.privacidadDespues}
               </p>
               <p>
-                ${advertenciasChat.privacidadAntes}<a href="/avisodeprivacidad">${advertenciasChat.privacidadEnlace}</a>${advertenciasChat.privacidadDespues}
+                ${advertenciasChat.residencialAntes}<a href="${advertenciasChat.whatsappResidencial}" target="_blank" rel="noopener noreferrer">${advertenciasChat.residencialNumero}</a>${advertenciasChat.residencialDespues}${advertenciasChat.consultaAntes}<a href="${advertenciasChat.whatsappConsulta}" target="_blank" rel="noopener noreferrer">${advertenciasChat.consultaNumero}</a>${advertenciasChat.consultaDespues}
               </p>
-              <p>${advertenciasChat.residencial}</p>
-              <p>${advertenciasChat.consulta}</p>
-              <p>${advertenciasChat.nombre}</p>
             </div>
             <p class="chat-iniciar">
               <button class="btn btn-primary" type="button" data-chat-iniciar>${chatUi.iniciar}</button>
@@ -143,18 +138,20 @@ test("Paso 2: advertencias, privacidad, formulario habilitado y foco en el campo
     assert.equal(await paginaNavegador.locator("[data-chat-paso='1']").isHidden(), true);
     const aviso = await paginaNavegador.locator("[data-chat-paso='2']").innerText();
     for (const punto of [
-      "asistente informativo automatizado",
-      "no sustituye la atención médica ni psicológica",
-      "datos médicos, síntomas, diagnósticos",
+      "Este es un asistente virtual; no sustituye la atención médica ni psicológica.",
+      "Por favor, no comparta datos médicos ni datos personales.",
       "911",
       "800 911 2000",
+      "Aviso de privacidad",
       "961 100 3707",
       "961 369 2795",
-      "nombre de pila",
     ]) {
       assert.equal(aviso.includes(punto), true, punto);
     }
+    assert.equal(aviso.includes("nombre de pila"), false);
     assert.equal(await paginaNavegador.locator("[data-chat-paso='2'] a[href='/avisodeprivacidad']").count(), 1);
+    assert.equal(await paginaNavegador.locator("[data-chat-paso='2'] a[href='https://wa.me/529611003707']").count(), 1);
+    assert.equal(await paginaNavegador.locator("[data-chat-paso='2'] a[href='https://wa.me/529613692795']").count(), 1);
     assert.equal(await paginaNavegador.locator("[data-chat-form]").isVisible(), true);
     assert.equal(await paginaNavegador.locator("#chat-mensaje").isDisabled(), false);
     assert.equal(await paginaNavegador.evaluate(() => document.activeElement?.id), "chat-mensaje");
@@ -167,6 +164,7 @@ test("Paso 2: advertencias, privacidad, formulario habilitado y foco en el campo
     }));
     assert.equal(scroll.overflowY, "auto");
     assert.ok(scroll.height >= 290 && scroll.height <= 380);
+    assert.equal(scroll.scrollTop, 0);
     const compacto = await paginaNavegador.locator("[data-chat-paso='2']").evaluate((nodo) => {
       const estilo = getComputedStyle(nodo);
       const parrafo = nodo.querySelector("p");
@@ -283,7 +281,9 @@ test("Paso 1 es compacto y el Paso 2 muestra el inicio de las advertencias", asy
       assert.equal(paso2.scrollY, paginaAntes, `${vista.width}: la página exterior no debe moverse`);
       assert.equal(paso2.foco, "chat-mensaje", `${vista.width}: foco`);
       assert.equal(paso2.overflowY, "auto", `${vista.width}: overflow Paso 2`);
-      if (vista.width <= 420) {
+      if (vista.width <= 340) {
+        assert.ok(paso2.alto >= 410 && paso2.alto <= 450, `${vista.width}: altura fija ${paso2.alto}`);
+      } else if (vista.width <= 420) {
         assert.ok(paso2.alto >= 290 && paso2.alto <= 380, `${vista.width}: altura fija ${paso2.alto}`);
       } else {
         assert.ok(paso2.alto >= 340 && paso2.alto <= 440, `${vista.width}: altura fija ${paso2.alto}`);
@@ -291,7 +291,7 @@ test("Paso 1 es compacto y el Paso 2 muestra el inicio de las advertencias", asy
       assert.equal(await paginaNavegador.locator("[data-chat-paso='1']").isHidden(), true, `${vista.width}: Paso 1 oculto`);
       assert.equal(paso2.sinRecorte, true, `${vista.width}: recorte superior`);
       assert.equal(paso2.primeraVisible, true, `${vista.width}: primera advertencia`);
-      assert.equal(paso2.texto.includes("asistente informativo automatizado"), true);
+      assert.equal(paso2.texto.includes("Este es un asistente virtual"), true);
       const obligatorias = await paginaNavegador.evaluate(() => {
         const lista = document.querySelector("[data-chat-historial]");
         const paso2 = document.querySelector("[data-chat-paso='2']");
@@ -300,22 +300,17 @@ test("Paso 1 es compacto y el Paso 2 muestra el inicio de las advertencias", asy
           const rect = nodo?.getBoundingClientRect();
           return Boolean(rect && rect.top >= caja.top - 1 && rect.bottom <= caja.bottom + 1);
         };
-        const parrafos = [...paso2.querySelectorAll("p")].slice(0, 4);
-        const enlace = paso2.querySelector("a[href='/avisodeprivacidad']");
+        const parrafos = [...paso2.querySelectorAll("p")];
+        const enlaces = [...paso2.querySelectorAll("a")];
         return {
-          cuatro: parrafos.length === 4 && parrafos.every(dentro),
-          emergencia: dentro(parrafos.find((nodo) => (nodo.textContent ?? "").includes("Línea de la Vida"))),
-          privacidad: dentro(enlace),
-          holgura: enlace ? caja.bottom - enlace.getBoundingClientRect().bottom : -1,
+          parrafos: parrafos.length === 2 && parrafos.every(dentro),
+          enlaces: enlaces.length === 5 && enlaces.every(dentro),
+          scrollTop: lista.scrollTop,
         };
       });
-      assert.equal(obligatorias.cuatro, true, `${vista.width}: las 4 advertencias deben caber`);
-      assert.equal(obligatorias.emergencia, true, `${vista.width}: 911 y Línea de la Vida visibles`);
-      assert.equal(obligatorias.privacidad, true, `${vista.width}: aviso de privacidad visible`);
-      if ((vista.width === 320 && vista.height === 568) || (vista.width === 360 && vista.height === 740)) {
-        assert.equal(obligatorias.cuatro, true, `${vista.width}: advertencias sin scroll manual`);
-        assert.equal(obligatorias.privacidad, true, `${vista.width}: enlace visible sin scroll manual`);
-      }
+      assert.equal(obligatorias.parrafos, true, `${vista.width}: los 2 párrafos del Paso 2 deben caber`);
+      assert.equal(obligatorias.enlaces, true, `${vista.width}: los enlaces del Paso 2 deben caber`);
+      assert.equal(obligatorias.scrollTop, 0, `${vista.width}: scroll interno`);
       if (
         (vista.width === 360 && vista.height === 740) ||
         (vista.width === 375 && vista.height === 812) ||

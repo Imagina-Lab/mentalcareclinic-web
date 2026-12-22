@@ -20,17 +20,12 @@ const whatsappConsulta = whatsappHref("consulta", home.whatsappConsulta);
             <p>{saludoApertura}</p>
           </div>
           <div class="chat-mensaje chat-mensaje--asistente" data-chat-saludo data-chat-paso="2" hidden>
-            <p>{advertenciasChat.automatizado}</p>
-            <p>{advertenciasChat.datos}</p>
             <p>
-              {advertenciasChat.emergenciaAntes}<a href="tel:911" data-unidad="emergencia" aria-label="Llame al 911">911</a>{advertenciasChat.emergenciaEntre}<a href="tel:8009112000" data-unidad="emergencia" aria-label="Llame al 800 911 2000">800 911 2000</a>{advertenciasChat.emergenciaDespues}
+              {advertenciasChat.avisoAntes}<a href="tel:911" data-unidad="emergencia" aria-label="Llame al 911">911</a>{advertenciasChat.emergenciaEntre}<a href="tel:8009112000" data-unidad="emergencia" aria-label="Llame al 800 911 2000">800 911 2000</a>{advertenciasChat.emergenciaDespues}<a href="/avisodeprivacidad">{advertenciasChat.privacidadEnlace}</a>{advertenciasChat.privacidadDespues}
             </p>
             <p>
-              {advertenciasChat.privacidadAntes}<a href="/avisodeprivacidad">{advertenciasChat.privacidadEnlace}</a>{advertenciasChat.privacidadDespues}
+              {advertenciasChat.residencialAntes}<a href={advertenciasChat.whatsappResidencial} data-track="whatsapp" data-unidad="residencial" target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp al ${advertenciasChat.residencialNumero}`}>{advertenciasChat.residencialNumero}</a>{advertenciasChat.residencialDespues}{advertenciasChat.consultaAntes}<a href={advertenciasChat.whatsappConsulta} data-track="whatsapp" data-unidad="consulta" target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp al ${advertenciasChat.consultaNumero}`}>{advertenciasChat.consultaNumero}</a>{advertenciasChat.consultaDespues}
             </p>
-            <p>{advertenciasChat.residencial}</p>
-            <p>{advertenciasChat.consulta}</p>
-            <p>{advertenciasChat.nombre}</p>
           </div>
           <p class="chat-iniciar">
             <button class="btn btn-primary" type="button" data-chat-iniciar>{chatUi.iniciar}</button>

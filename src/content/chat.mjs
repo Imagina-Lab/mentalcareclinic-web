@@ -4,24 +4,24 @@
  */
 
 export const saludoApertura =
-  "Hola. Soy el asistente informativo de MentalCareClinic. ¿Le gustaría que platiquemos sobre Estancia Residencial o Consulta Externa?";
+  "Hola, soy LuzMar, el asistente virtual de MentalCareClinic. ¿Le gustaría que platiquemos sobre nuestros servicios o especialidades?";
 
 export const advertenciasChat = {
-  automatizado:
-    "Este es un asistente informativo automatizado; no sustituye la atención médica ni psicológica.",
-  datos:
-    "Por favor, no comparta datos médicos, síntomas, diagnósticos ni datos de otras personas.",
-  emergenciaAntes: "En caso de emergencia, llame al ",
+  avisoAntes:
+    "Este es un asistente virtual; no sustituye la atención médica ni psicológica. Por favor, no comparta datos médicos ni datos personales. En caso de emergencia, llame al ",
   emergenciaEntre: " o a la Línea de la Vida (",
-  emergenciaDespues: ").",
-  privacidadAntes: "Consulte el ",
+  emergenciaDespues: "). Consulte el ",
   privacidadEnlace: "Aviso de privacidad",
   privacidadDespues: ".",
-  residencial:
-    "Para las Estancias Residenciales puede agendar una cita de información sin costo por WhatsApp al 961 100 3707.",
-  consulta:
-    "Para Consulta Externa (área independiente), puede agendar su cita por WhatsApp al 961 369 2795.",
-  nombre: "¿Con qué nombre de pila puedo dirigirme a usted?",
+  residencialAntes:
+    "Para las Estancias Residenciales puede agendar una cita de información sin costo por WhatsApp al ",
+  residencialDespues: ". ",
+  consultaAntes: "Para Consulta Externa (área independiente), puede agendar su cita por WhatsApp al ",
+  consultaDespues: ".",
+  residencialNumero: "961 100 3707",
+  consultaNumero: "961 369 2795",
+  whatsappResidencial: "https://wa.me/529611003707",
+  whatsappConsulta: "https://wa.me/529613692795",
 };
 
 export const chatUi = {

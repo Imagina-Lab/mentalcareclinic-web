@@ -288,6 +288,10 @@ test("B3. el prompt usa datos oficiales y la regla literal de Legal", () => {
   assert.equal(prompt.includes("961 369 2795"), true);
   assert.equal(prompt.includes("Estancia Breve para Estabilización (EREP)"), true);
   assert.equal(prompt.includes("800 911 2000"), true);
+  assert.equal(prompt.includes("LuzMar"), true);
+  assert.equal(prompt.includes("asistente virtual de MentalCareClinic"), true);
+  assert.equal(prompt.includes("No pida datos personales ni datos médicos"), true);
+  assert.equal(/nombre de pila/i.test(prompt), false);
   assert.equal(/psiquiatrica/i.test(prompt.normalize("NFD").replace(/\p{M}/gu, "")), false);
   assert.equal(prompt.includes("15 años"), false);
   assert.equal(/\$\s*\d|\d+\s*pesos/i.test(prompt), false);
