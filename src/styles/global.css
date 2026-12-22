@@ -109,6 +109,46 @@ h1 {
   padding-top: 0.35rem;
 }
 
+.pagina-encabezado {
+  padding-bottom: 2rem;
+  text-align: center;
+}
+
+.pagina-encabezado h1 {
+  max-width: 40rem;
+  margin-inline: auto;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.pagina-encabezado p,
+.pagina-encabezado .lead {
+  max-width: 42rem;
+  margin-inline: auto;
+}
+
+.pagina-encabezado .cta-block {
+  margin-top: 1rem;
+}
+
+.pagina-encabezado .cta-row,
+.cta-band .cta-row,
+.chat-apagado .cta-row,
+.chat-respaldo .cta-row {
+  justify-content: center;
+}
+
+.pagina-encabezado .cta-unit,
+.cta-band .cta-unit {
+  text-align: center;
+}
+
+.panel:has(.cta-row) {
+  padding-bottom: 1.6rem;
+}
+
 h2 {
   font-size: 1.6rem;
 }
@@ -811,7 +851,7 @@ blockquote {
   color: var(--mcc-texto-cuerpo);
   border: 2px solid var(--mcc-borde-componente);
   border-radius: 1.5rem;
-  padding: 1.4rem 1.2rem;
+  padding: 1.4rem 1.2rem 1.75rem;
 }
 
 .cta-band h2,
@@ -1074,7 +1114,8 @@ main :is(p, li, blockquote) {
     font-size: 2.4rem;
   }
 
-  .inicio-encabezado h1 {
+  .inicio-encabezado h1,
+  .pagina-encabezado h1 {
     max-width: 46rem;
     font-size: 1.55rem;
   }
@@ -1186,7 +1227,7 @@ main :is(p, li, blockquote) {
 .chat-respaldo {
   display: grid;
   gap: 0.75rem;
-  padding: 1rem;
+  padding: 1rem 1rem 1.5rem;
   text-align: center;
 }
 
@@ -1409,7 +1450,8 @@ a.mapa-enlace {
     padding-top: 0.85rem;
   }
 
-  .inicio-encabezado h1 {
+  .inicio-encabezado h1,
+  .pagina-encabezado h1 {
     max-width: 58rem;
     font-size: 1.7rem;
   }

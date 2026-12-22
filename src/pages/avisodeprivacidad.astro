@@ -12,8 +12,10 @@ import { avisoPrivacidad, htmlDelAviso } from "../content/privacidad";
 >
   <div class="page">
     <article class="wrap prose aviso">
-      <h1>{avisoPrivacidad.h1}</h1>
-      <p set:html={htmlDelAviso(avisoPrivacidad.actualizacion)} />
+      <header class="pagina-encabezado">
+        <h1>{avisoPrivacidad.h1}</h1>
+        <p set:html={htmlDelAviso(avisoPrivacidad.actualizacion)} />
+      </header>
       {
         avisoPrivacidad.secciones.map((seccion) => (
           <section>

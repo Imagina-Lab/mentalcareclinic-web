@@ -1,0 +1,77 @@
+import { chromium } from "playwright-core";
+import { chromeEjecutable, servir } from "./servir.mjs";
+
+const puerto = 8792;
+const servidor = await servir("dist", puerto);
+const navegador = await chromium.launch({
+  executablePath: await chromeEjecutable(),
+  headless: true,
+  args: ["--no-sandbox", "--disable-dev-shm-usage"],
+});
+const fallas = [];
+const paginas = ["/", "/estancia-residencial", "/consulta-externa", "/avisodeprivacidad"];
+const vistas = [
+  { width: 320, height: 568 },
+  { width: 360, height: 740 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1280, height: 800 },
+  { width: 1440, height: 900 },
+];
+
+try {
+  for (const vista of vistas) {
+    for (const ruta of paginas) {
+      const contexto = await navegador.newContext({ viewport: vista });
+      const pagina = await contexto.newPage();
+      await pagina.addInitScript(() => {
+        window.__cls = 0;
+        new PerformanceObserver((lista) => {
+          for (const entrada of lista.getEntries()) {
+            if (!entrada.hadRecentInput) window.__cls += entrada.value;
+          }
+        }).observe({ type: "layout-shift", buffered: true });
+      });
+      await pagina.goto(`http://127.0.0.1:${puerto}${ruta}`, { waitUntil: "networkidle" });
+      await pagina.evaluate(() => document.fonts?.ready);
+      const medida = await pagina.evaluate(() => {
+        const h1 = document.querySelector("h1");
+        const estilo = h1 ? getComputedStyle(h1) : null;
+        const bloques = [...document.querySelectorAll(".cta-row, .chat-iniciar, .chat-form")]
+          .filter((bloque) => bloque.getClientRects().length > 0 && getComputedStyle(bloque).display !== "none")
+          .map((bloque) => {
+            const caja = bloque.getBoundingClientRect();
+            const seccion = bloque.closest("header, section, aside, .chat-caja, .chat-respaldo, .chat-apagado");
+            return {
+              debajo: seccion ? Math.round(seccion.getBoundingClientRect().bottom - caja.bottom) : -1,
+            };
+          });
+        return {
+          size: estilo?.fontSize ?? "",
+          align: estilo?.textAlign ?? "",
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          cls: window.__cls ?? 0,
+          bloques,
+        };
+      });
+      const clave = `${ruta} ${vista.width}`;
+      if (medida.align !== "center") fallas.push(`${clave}: h1 align ${medida.align}`);
+      if (medida.overflow !== 0) fallas.push(`${clave}: desborde ${medida.overflow}`);
+      if (medida.cls !== 0) fallas.push(`${clave}: CLS ${medida.cls}`);
+      for (const bloque of medida.bloques) {
+        if (bloque.debajo < 12) fallas.push(`${clave}: botones a ${bloque.debajo}px del borde`);
+      }
+      await contexto.close();
+    }
+  }
+} finally {
+  await navegador.close();
+  await new Promise((resolve, reject) => servidor.close((error) => (error ? reject(error) : resolve())));
+}
+
+if (fallas.length) {
+  console.error(`Cabeceras (${fallas.length}):`);
+  for (const falla of fallas) console.error(`- ${falla}`);
+  process.exit(1);
+}
+console.log("Cabeceras centradas, sin desborde, CLS 0 y con respiro bajo los botones.");
