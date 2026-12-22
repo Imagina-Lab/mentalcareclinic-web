@@ -48,7 +48,7 @@ try {
     await pagina.evaluate(() => document.fonts?.ready);
     const medida = await pagina.evaluate((textos) => {
       const seccion = document.querySelector(".dia-residencia");
-      const modalidades = [...document.querySelectorAll("h2")].find((nodo) => nodo.textContent === "Modalidades");
+      const modalidades = [...document.querySelectorAll("h2")].find((nodo) => nodo.textContent === "Modalidades de estancia y acompañamiento");
       const cierre = [...document.querySelectorAll("h2")].find((nodo) => nodo.textContent === "Cita de información sin costo");
       const texto = seccion?.innerText ?? "";
       return {
@@ -61,6 +61,25 @@ try {
         talleres: seccion ? seccion.querySelectorAll(".dia-talleres li").length : 0,
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         cls: window.__cls ?? 0,
+        cierreUnico: (document.body.innerText.match(/MentalCareClinic \| Un lugar para reencontrarse\./g) ?? []).length,
+        psiquiatrica: /psiquiátric[oa]/i.test(document.body.innerText),
+        modalidades: [
+          "Modalidades de estancia y acompañamiento",
+          "En MentalCareClinic entendemos que cada persona tiene una historia, necesidades y tiempos propios. Por ello, ofrecemos distintas modalidades de acompañamiento que se adaptan a cada etapa de su proceso de recuperación y bienestar.",
+          "Estancia para Valoración Global",
+          "De 2 a 5 días",
+          "Un primer paso para comprender lo que está sucediendo. A través de la observación cotidiana, entrevistas y valoraciones multidisciplinarias, buscamos conocer la situación emocional, psicológica, médica y familiar de cada persona, con el propósito de orientar el diagnóstico y proponer un plan de atención individualizado.",
+          "Estancia Breve para Estabilización (EREP)",
+          "De 15 días a 3 meses, según evolución",
+          "Dirigida a personas que atraviesan un periodo de inestabilidad emocional y requieren mayor acompañamiento. Ofrecemos un entorno residencial estructurado, cuidados de enfermería, acompañamiento terapéutico y seguimiento cotidiano, en coordinación con sus especialistas, para favorecer la estabilización y la recuperación progresiva de sus hábitos de vida.",
+          "Estancia Residencial de Puertas Abiertas (ERPA)",
+          "Duración mínima de 6 meses",
+          "Una experiencia de vida en comunidad, abierta y voluntaria, orientada a fortalecer la autonomía, las relaciones interpersonales y la construcción de un proyecto de vida propio. Integra acompañamiento terapéutico, talleres creativos, actividades recreativas y salidas familiares, favoreciendo la recuperación de habilidades y la reintegración social progresiva.",
+          "Medio Camino",
+          "Programa de día sin pernocta · Turnos matutino y vespertino",
+          "Una alternativa para quienes desean continuar su proceso de recuperación sin dejar de vivir en casa. Mediante actividades grupales, talleres, espacios de escucha y acompañamiento cotidiano, favorecemos la organización de rutinas, el desarrollo de habilidades sociales y la reincorporación gradual a la vida familiar, académica y laboral.",
+          "Todas nuestras modalidades son de carácter voluntario y no hospitalario. La elección del programa se realiza mediante una valoración previa, considerando las necesidades particulares de cada persona y respetando su autonomía.",
+        ].filter((item) => !document.body.innerText.includes(item)),
       };
     }, TEXTOS);
     if (!medida.presente) fallas.push(`${vista.width}: falta la sección`);
@@ -69,6 +88,9 @@ try {
     if (medida.talleres !== 6) fallas.push(`${vista.width}: talleres ${medida.talleres}`);
     if (medida.overflow !== 0) fallas.push(`${vista.width}: desborde ${medida.overflow}`);
     if (medida.cls !== 0) fallas.push(`${vista.width}: CLS ${medida.cls}`);
+    if (medida.cierreUnico !== 1) fallas.push(`${vista.width}: el cierre aparece ${medida.cierreUnico} veces`);
+    if (medida.psiquiatrica) fallas.push(`${vista.width}: aparece psiquiátrica o psiquiátrico`);
+    if (medida.modalidades.length) fallas.push(`${vista.width}: faltan modalidades ${medida.modalidades.join(" | ")}`);
     await contexto.close();
   }
 } finally {

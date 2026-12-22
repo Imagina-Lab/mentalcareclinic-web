@@ -68,7 +68,8 @@ const anchosPatio = [400, 600, 800, 1170];
     </section>
 
     <section class="wrap block">
-      <h2>Modalidades</h2>
+      <h2>{estanciaResidencial.modalidadesTitulo}</h2>
+      <p class="modalidades-intro">{estanciaResidencial.modalidadesIntro}</p>
       <div class="cards">
         {
           estanciaResidencial.servicios.map((servicio) => (
@@ -80,6 +81,7 @@ const anchosPatio = [400, 600, 800, 1170];
           ))
         }
       </div>
+      <p class="modalidades-nota">{estanciaResidencial.modalidadesNota}</p>
     </section>
 
     <section class="wrap block dia-residencia" aria-labelledby="dia-residencia">

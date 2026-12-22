@@ -572,8 +572,14 @@ a:hover {
   margin-top: 1.4rem;
 }
 
+.modalidades-intro,
+.modalidades-nota,
 .dia-residencia p {
   max-width: 62ch;
+}
+
+.modalidades-nota {
+  margin-top: 1rem;
 }
 
 .dia-talleres {

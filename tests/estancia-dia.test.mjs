@@ -29,9 +29,50 @@ test("la sección Un día en MentalCareClinic conserva el texto aprobado", () =>
   assert.equal(estanciaResidencial.cierre.texto.includes("no tiene costo"), true);
 });
 
+test("las modalidades nuevas se publican sin psiquiátrica y el cierre queda una sola vez", () => {
+  assert.equal(estanciaResidencial.modalidadesTitulo, "Modalidades de estancia y acompañamiento");
+  assert.equal(
+    estanciaResidencial.modalidadesIntro,
+    "En MentalCareClinic entendemos que cada persona tiene una historia, necesidades y tiempos propios. Por ello, ofrecemos distintas modalidades de acompañamiento que se adaptan a cada etapa de su proceso de recuperación y bienestar.",
+  );
+  assert.equal(estanciaResidencial.servicios[0].plazo, "De 2 a 5 días");
+  assert.equal(estanciaResidencial.servicios[1].plazo, "De 15 días a 3 meses, según evolución");
+  assert.equal(estanciaResidencial.servicios[2].plazo, "Duración mínima de 6 meses");
+  assert.equal(estanciaResidencial.servicios[3].plazo, "Programa de día sin pernocta · Turnos matutino y vespertino");
+  assert.equal(
+    estanciaResidencial.modalidadesNota,
+    "Todas nuestras modalidades son de carácter voluntario y no hospitalario. La elección del programa se realiza mediante una valoración previa, considerando las necesidades particulares de cada persona y respetando su autonomía.",
+  );
+  const erep = `${estanciaResidencial.servicios[1].nombre} ${estanciaResidencial.servicios[1].plazo} ${estanciaResidencial.servicios[1].descripcion}`;
+  assert.equal(/psiquiátric[oa]/i.test(erep), false);
+  assert.equal(estanciaResidencial.dia.cierre, "MentalCareClinic | Un lugar para reencontrarse.");
+  assert.equal(estanciaResidencial.cierre.texto.includes("961 100 3707"), true);
+});
+
 test("LuzMar conoce Un día en MentalCareClinic", () => {
   const prompt = promptDeSistema();
   for (const texto of TEXTOS) {
     assert.equal(prompt.includes(texto), true, texto);
   }
+});
+
+test("LuzMar conoce las modalidades nuevas y no usa psiquiátrica en EREP", () => {
+  const prompt = promptDeSistema();
+  for (const texto of [
+    estanciaResidencial.modalidadesIntro,
+    estanciaResidencial.servicios[0].descripcion,
+    estanciaResidencial.servicios[1].descripcion,
+    estanciaResidencial.servicios[2].descripcion,
+    estanciaResidencial.servicios[3].descripcion,
+    estanciaResidencial.modalidadesNota,
+    "De 2 a 5 días",
+    "De 15 días a 3 meses, según evolución",
+    "Duración mínima de 6 meses",
+    "Programa de día sin pernocta · Turnos matutino y vespertino",
+  ]) {
+    assert.equal(prompt.includes(texto), true, texto);
+  }
+  const erep = prompt.slice(prompt.indexOf("Estancia Breve para Estabilización (EREP)"), prompt.indexOf("Estancia Residencial de Puertas Abiertas"));
+  assert.equal(/psiquiátric[oa]/i.test(erep), false);
+  assert.equal(/psiquiatric[oa]/i.test(prompt.normalize("NFD").replace(/\p{M}/gu, "")), false);
 });

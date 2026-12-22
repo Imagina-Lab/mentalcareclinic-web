@@ -15,36 +15,41 @@ export const estanciaResidencial = {
     dormitorio:
       "Habitación con cama individual, ventana amplia con luz natural, planta y puerta de baño",
   },
+  modalidadesTitulo: "Modalidades de estancia y acompañamiento",
+  modalidadesIntro:
+    "En MentalCareClinic entendemos que cada persona tiene una historia, necesidades y tiempos propios. Por ello, ofrecemos distintas modalidades de acompañamiento que se adaptan a cada etapa de su proceso de recuperación y bienestar.",
   servicios: [
     {
       id: "valoracion-global",
       nombre: "Estancia para Valoración Global",
-      plazo: "2 a 5 días",
+      plazo: "De 2 a 5 días",
       descripcion:
-        "Estancia breve para valorar, con el equipo, qué modalidad de cuidado corresponde. El ingreso se acuerda después de esa revisión.",
+        "Un primer paso para comprender lo que está sucediendo. A través de la observación cotidiana, entrevistas y valoraciones multidisciplinarias, buscamos conocer la situación emocional, psicológica, médica y familiar de cada persona, con el propósito de orientar el diagnóstico y proponer un plan de atención individualizado.",
     },
     {
       id: "erep",
       nombre: "Estancia Breve para Estabilización (EREP)",
-      plazo: "15 días a 3 meses según evolución",
+      plazo: "De 15 días a 3 meses, según evolución",
       descripcion:
-        "Periodo breve de mayor acompañamiento, observación y organización de la rutina, para preparar la continuidad del cuidado. No es un hospital.",
+        "Dirigida a personas que atraviesan un periodo de inestabilidad emocional y requieren mayor acompañamiento. Ofrecemos un entorno residencial estructurado, cuidados de enfermería, acompañamiento terapéutico y seguimiento cotidiano, en coordinación con sus especialistas, para favorecer la estabilización y la recuperación progresiva de sus hábitos de vida.",
     },
     {
       id: "erpa",
       nombre: "Estancia Residencial de Puertas Abiertas (ERPA)",
-      plazo: "al menos 6 meses",
+      plazo: "Duración mínima de 6 meses",
       descripcion:
-        "Residencia abierta y voluntaria para sostener la vida cotidiana, el tratamiento y la convivencia, con la familia todavía presente.",
+        "Una experiencia de vida en comunidad, abierta y voluntaria, orientada a fortalecer la autonomía, las relaciones interpersonales y la construcción de un proyecto de vida propio. Integra acompañamiento terapéutico, talleres creativos, actividades recreativas y salidas familiares, favoreciendo la recuperación de habilidades y la reintegración social progresiva.",
     },
     {
       id: "medio-camino",
       nombre: "Medio Camino",
-      plazo: "estancia sin pernocta con turno matutino y vespertino",
+      plazo: "Programa de día sin pernocta · Turnos matutino y vespertino",
       descripcion:
-        "Acompañamiento en horarios fijos, sin pernocta, para sostener actividades y rutina durante el día.",
+        "Una alternativa para quienes desean continuar su proceso de recuperación sin dejar de vivir en casa. Mediante actividades grupales, talleres, espacios de escucha y acompañamiento cotidiano, favorecemos la organización de rutinas, el desarrollo de habilidades sociales y la reincorporación gradual a la vida familiar, académica y laboral.",
     },
   ],
+  modalidadesNota:
+    "Todas nuestras modalidades son de carácter voluntario y no hospitalario. La elección del programa se realiza mediante una valoración previa, considerando las necesidades particulares de cada persona y respetando su autonomía.",
   dia: {
     titulo: "Un día en MentalCareClinic",
     parrafos: [
