@@ -572,6 +572,42 @@ a:hover {
   margin-top: 1.4rem;
 }
 
+.dia-residencia p {
+  max-width: 62ch;
+}
+
+.dia-talleres {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0.35rem 0 1.15rem;
+  padding: 0;
+  list-style: none;
+}
+
+.dia-talleres li {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--mcc-borde-decorativo);
+  border-left: 4px solid var(--mcc-boton-primario);
+  border-radius: 0.85rem;
+  background: var(--mcc-fondo-pagina);
+  color: var(--mcc-texto-cuerpo);
+}
+
+.dia-cierre {
+  margin-top: 0.35rem;
+  color: var(--mcc-texto-destacado);
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+@media (min-width: 720px) {
+  .dia-talleres {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 .card,
 .panel {
   background: var(--card);

@@ -289,6 +289,16 @@ test("B3. el prompt usa datos oficiales y la regla literal de Legal", () => {
   assert.equal(prompt.includes("Estancia Breve para Estabilización (EREP)"), true);
   assert.equal(prompt.includes("800 911 2000"), true);
   assert.equal(prompt.includes("LuzMar"), true);
+  assert.equal(prompt.includes("Un día en MentalCareClinic"), true);
+  assert.equal(prompt.includes("autocuidado, expresión emocional y activación física"), true);
+  assert.equal(prompt.includes("psicoterapia grupal, escritura y relajación"), true);
+  assert.equal(prompt.includes("Taller de lectura."), true);
+  assert.equal(prompt.includes("Elaboración de macetas."), true);
+  assert.equal(prompt.includes("Elaboración de velas artesanales."), true);
+  assert.equal(prompt.includes("Taller de pintura creativa."), true);
+  assert.equal(prompt.includes("Juegos de mesa y convivencia."), true);
+  assert.equal(prompt.includes("Documentales y pláticas de interés médico."), true);
+  assert.equal(prompt.includes("reflexión y escucha antes del descanso nocturno"), true);
   assert.equal(prompt.includes("asistente virtual de MentalCareClinic"), true);
   assert.equal(prompt.includes("No pida datos personales ni datos médicos"), true);
   assert.equal(/nombre de pila/i.test(prompt), false);

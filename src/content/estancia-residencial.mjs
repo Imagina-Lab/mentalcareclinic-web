@@ -45,6 +45,25 @@ export const estanciaResidencial = {
         "Acompañamiento en horarios fijos, sin pernocta, para sostener actividades y rutina durante el día.",
     },
   ],
+  dia: {
+    titulo: "Un día en MentalCareClinic",
+    parrafos: [
+      "En nuestra residencia, cada día es una oportunidad para conocerse mejor, descubrir nuevas habilidades y disfrutar de la convivencia en comunidad.",
+      "Las mañanas comienzan con actividades de autocuidado, expresión emocional y activación física, seguidas de espacios de psicoterapia grupal, escritura y relajación.",
+      "Por las tardes, la creatividad y el aprendizaje cobran protagonismo a través de nuestros talleres y actividades recreativas.",
+      "Al finalizar el día, compartimos espacios de reflexión y escucha antes del descanso nocturno.",
+      "Cada actividad está pensada para favorecer el bienestar emocional, fortalecer la autonomía, recuperar hábitos saludables y redescubrir el placer de las pequeñas cosas de la vida cotidiana.",
+    ],
+    talleres: [
+      "📚 Taller de lectura.",
+      "🪴 Elaboración de macetas.",
+      "🕯️ Elaboración de velas artesanales.",
+      "🎨 Taller de pintura creativa.",
+      "🎲 Juegos de mesa y convivencia.",
+      "🎬 Documentales y pláticas de interés médico.",
+    ],
+    cierre: "MentalCareClinic | Un lugar para reencontrarse.",
+  },
   cierre: {
     titulo: "Cita de información sin costo",
     texto:

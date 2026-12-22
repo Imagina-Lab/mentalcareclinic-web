@@ -82,6 +82,19 @@ const anchosPatio = [400, 600, 800, 1170];
       </div>
     </section>
 
+    <section class="wrap block dia-residencia" aria-labelledby="dia-residencia">
+      <h2 id="dia-residencia">{estanciaResidencial.dia.titulo}</h2>
+      <p>{estanciaResidencial.dia.parrafos[0]}</p>
+      <p>{estanciaResidencial.dia.parrafos[1]}</p>
+      <p>{estanciaResidencial.dia.parrafos[2]}</p>
+      <ul class="dia-talleres">
+        {estanciaResidencial.dia.talleres.map((taller) => <li>{taller}</li>)}
+      </ul>
+      <p>{estanciaResidencial.dia.parrafos[3]}</p>
+      <p>{estanciaResidencial.dia.parrafos[4]}</p>
+      <p class="dia-cierre">{estanciaResidencial.dia.cierre}</p>
+    </section>
+
     <section class="wrap block panel panel-accent">
       <h2>{estanciaResidencial.cierre.titulo}</h2>
       <p>{estanciaResidencial.cierre.texto}</p>
