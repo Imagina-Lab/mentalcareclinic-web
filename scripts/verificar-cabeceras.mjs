@@ -26,9 +26,20 @@ try {
       const pagina = await contexto.newPage();
       await pagina.addInitScript(() => {
         window.__cls = 0;
+        window.__clsFuentes = [];
         new PerformanceObserver((lista) => {
           for (const entrada of lista.getEntries()) {
-            if (!entrada.hadRecentInput) window.__cls += entrada.value;
+            if (entrada.hadRecentInput) continue;
+            window.__cls += entrada.value;
+            for (const fuente of entrada.sources || []) {
+              const nodo = fuente.node;
+              window.__clsFuentes.push({
+                value: entrada.value,
+                node: nodo ? `${nodo.nodeName}.${String(nodo.className?.baseVal || nodo.className || "")}` : null,
+                prev: fuente.previousRect,
+                next: fuente.currentRect,
+              });
+            }
           }
         }).observe({ type: "layout-shift", buffered: true });
       });
@@ -51,13 +62,30 @@ try {
           align: estilo?.textAlign ?? "",
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
           cls: window.__cls ?? 0,
+          fuentes: window.__clsFuentes ?? [],
           bloques,
+          separaciones: [...document.querySelectorAll(".cta-row")]
+            .filter((fila) => fila.getClientRects().length > 0)
+            .map((fila) => {
+              const bloque = fila.closest(".cta-block");
+              const siguiente = fila.nextElementSibling || (bloque && bloque.nextElementSibling);
+              if (!siguiente) return null;
+              const arriba = fila.getBoundingClientRect();
+              const abajo = siguiente.getBoundingClientRect();
+              return Math.round((abajo.top - arriba.bottom) * 10) / 10;
+            })
+            .filter((valor) => valor != null),
         };
       });
       const clave = `${ruta} ${vista.width}`;
       if (medida.align !== "center") fallas.push(`${clave}: h1 align ${medida.align}`);
       if (medida.overflow !== 0) fallas.push(`${clave}: desborde ${medida.overflow}`);
-      if (medida.cls !== 0) fallas.push(`${clave}: CLS ${medida.cls}`);
+      if (medida.cls !== 0) {
+        fallas.push(`${clave}: CLS ${medida.cls} ${JSON.stringify(medida.fuentes)}`);
+      }
+      for (const separacion of medida.separaciones) {
+        if (separacion < 18) fallas.push(`${clave}: .cta-row a ${separacion}px del elemento siguiente`);
+      }
       if (ruta === "/avisodeprivacidad") {
         const aviso = await pagina.evaluate(() => {
           const encabezado = document.querySelector("header.pagina-encabezado h1");

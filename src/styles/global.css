@@ -249,21 +249,34 @@ a:hover {
   width: auto;
   height: 2.9rem;
   max-width: 100%;
+  aspect-ratio: 2070.7 / 597.2;
+}
+
+.menu {
+  flex: none;
+  min-height: 48px;
 }
 
 .menu > summary {
   display: inline-flex;
   align-items: center;
+  box-sizing: border-box;
   gap: 0.45rem;
+  min-width: 6.325rem;
   min-height: 48px;
   padding: 0.4rem 0.8rem;
   border: 2px solid var(--mcc-borde-componente);
   border-radius: 999px;
   cursor: pointer;
   font-weight: 700;
+  line-height: 1.2;
   list-style: none;
   color: var(--mcc-texto-cuerpo);
   background: var(--mcc-fondo-pagina);
+}
+
+.menu > summary::marker {
+  content: none;
 }
 
 .header-call {
@@ -379,6 +392,24 @@ a:hover {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+
+.btn-content {
+  display: inline-grid;
+  grid-template-columns: 1.15rem auto;
+  column-gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.btn-content .icon {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.btn-content .btn-text {
+  grid-column: 2;
+  grid-row: 1;
+}
   min-height: 48px;
   padding: 0.7rem 1.15rem;
   border-radius: 999px;
@@ -431,6 +462,11 @@ a:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+}
+
+.cta-row + *,
+.cta-block + * {
+  margin-top: 1.375rem;
 }
 
 .cta-row .btn {
@@ -1217,7 +1253,7 @@ main :is(p, li, blockquote) {
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
-  padding: 0.75rem;
+  padding: 0.75rem 0.75rem 1rem;
   border: 1px solid var(--mcc-borde-decorativo);
   border-radius: 1.15rem;
   background: var(--mcc-fondo-pagina);
