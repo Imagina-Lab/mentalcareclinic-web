@@ -1,29 +1,32 @@
 import { chatActivoEnBuild } from "../config/chat";
 
-/** Aviso de privacidad provisional v0.2. Última actualización: 19 de diciembre de 2026. */
+/** Aviso de privacidad v0.3. Última actualización: 22 de diciembre de 2026. */
 
 const chatActivo = chatActivoEnBuild();
 
 const finalidadUno = chatActivo
-  ? "Atender solicitudes de información, responder en el chat informativo de Inicio y agendar las citas: la cita de Consulta Externa y, para las Estancias Residenciales, la cita de información sin costo, presencial o en línea."
+  ? "Atender solicitudes de información, responder en el chat informativo de Inicio mediante el asistente virtual LuzMar y agendar las citas: la cita de Consulta Externa y, para las Estancias Residenciales, la cita de información sin costo, presencial o en línea."
   : "Atender solicitudes de información y agendar las citas: la cita de Consulta Externa y, para las Estancias Residenciales, la cita de información sin costo, presencial o en línea.";
 
 const encargados = chatActivo
-  ? "Los proveedores que tratan datos por nuestra cuenta, como el hospedaje del sitio, los servicios de correo y mensajería y OpenAI, proveedor del chat informativo de Inicio en Estados Unidos (apartado 2.1), y la persona que lleva la contabilidad y la facturación, actúan como encargados y no como destinatarios de una transferencia. El sitio está alojado en Vercel."
+  ? "Los proveedores que tratan datos por nuestra cuenta, como el hospedaje del sitio, los servicios de correo y mensajería y OpenAI, proveedor del asistente virtual LuzMar del chat informativo de Inicio, en Estados Unidos (apartado 2.1), y la persona que lleva la contabilidad y la facturación, actúan como encargados y no como destinatarios de una transferencia. El sitio está alojado en Vercel."
   : "Los proveedores que tratan datos por nuestra cuenta, como el hospedaje del sitio y los servicios de correo y mensajería, y la persona que lleva la contabilidad y la facturación, actúan como encargados y no como destinatarios de una transferencia. El sitio está alojado en Vercel.";
 
 const datosChat = chatActivo
   ? [
-      "**Chat informativo de Inicio:** el nombre de pila y los mensajes que usted decida escribir durante la conversación (apartado 2.1).",
+      "**Chat informativo de Inicio (asistente virtual LuzMar):** los mensajes que usted decida escribir durante la conversación. LuzMar no solicita nombre de pila ni ningún otro dato personal (apartado 2.1).",
     ]
   : [];
+
+const canalesDeContacto =
+  "**Canales de contacto.** Este sitio no tiene formularios de registro, contacto ni expediente clínico. Usted puede comunicarse con nosotros por WhatsApp, por teléfono o por correo. Si al pedir información o atención por esos canales usted comparte datos sobre su salud, son datos sensibles: le pedimos no enviar información clínica detallada por esos medios, y los trataremos solo para atender su solicitud y con su consentimiento expreso y por escrito cuando corresponda.";
 
 export const avisoPrivacidad = {
   title: "Aviso de privacidad | MentalCareClinic",
   description:
-    "Aviso de privacidad de MentalCareClinic en Tuxtla Gutiérrez. Última actualización: 19 de diciembre de 2026.",
+    "Aviso de privacidad de MentalCareClinic en Tuxtla Gutiérrez. Última actualización: 22 de diciembre de 2026.",
   h1: "Aviso de privacidad",
-  actualizacion: "**Última actualización: 19 de diciembre de 2026**",
+  actualizacion: "**Última actualización: 22 de diciembre de 2026**",
   whatsappMessage: "Hola. Quiero información sobre MentalCareClinic en Tuxtla Gutiérrez.",
   secciones: [
     {
@@ -71,11 +74,7 @@ export const avisoPrivacidad = {
             "**Imagen:** imágenes de las cámaras de videovigilancia instaladas en áreas comunes y exteriores de los establecimientos. No hay cámaras en dormitorios, baños ni consultorios.",
           ],
         },
-        {
-          tipo: "p" as const,
-          texto:
-            "**Canales de contacto.** Este sitio no tiene formularios de registro, contacto ni expediente clínico. Usted puede comunicarse con nosotros por WhatsApp, por teléfono o por correo. Si al pedir información o atención por esos canales usted comparte datos sobre su salud, son datos sensibles: le pedimos no enviar información clínica detallada por esos medios, y los trataremos solo para atender su solicitud y con su consentimiento expreso y por escrito cuando corresponda.",
-        },
+        ...(chatActivo ? [] : [{ tipo: "p" as const, texto: canalesDeContacto }]),
       ],
     },
     ...(chatActivo
@@ -86,18 +85,19 @@ export const avisoPrivacidad = {
               {
                 tipo: "p" as const,
                 texto:
-                  "La página de Inicio tiene un chat informativo automatizado. Para responder, el chat usa un proveedor externo en Estados Unidos, **OpenAI**, que trata los datos por nuestra cuenta como encargado. El chat trata el nombre de pila, si usted lo escribe, y los mensajes que usted decida escribir durante la conversación.",
+                  "La página de Inicio tiene un chat informativo automatizado atendido por el asistente virtual **LuzMar**. **LuzMar no solicita nombre de pila ni ningún otro dato personal**, y le pedimos no compartir datos médicos ni datos personales. Para responder, LuzMar usa un proveedor externo en Estados Unidos, **OpenAI**, que trata los datos por nuestra cuenta como encargado. Si usted escribe voluntariamente algún dato personal o de salud en el texto de su mensaje, ese contenido se procesa únicamente para responder su consulta mediante OpenAI.",
               },
               {
                 tipo: "p" as const,
                 texto:
-                  "MentalCareClinic no guarda el historial del chat en sus propios servidores, y el servicio está configurado sin almacenamiento de conversaciones: no guardamos historial de conversaciones en nuestros servidores ni almacenamos la conversación para entrenar modelos. OpenAI puede conservar registros temporales de los mensajes por seguridad o para prevenir abusos, conforme a su política de datos de la API, hasta por 30 días.",
+                  "MentalCareClinic no guarda historiales de conversación en sus propios servidores, y el servicio está configurado sin almacenamiento de conversaciones: no guardamos historiales de conversación en nuestros servidores ni los usamos para entrenar modelos. OpenAI puede conservar registros temporales de los mensajes por seguridad o para prevenir abusos, conforme a su política de datos de la API, hasta por 30 días.",
               },
               {
                 tipo: "p" as const,
                 texto:
-                  "El chat es solo informativo y no sustituye la atención médica ni psicológica. Le recomendamos expresamente no ingresar en el chat datos médicos, síntomas, diagnósticos ni datos personales de terceros. No use el chat en una emergencia: llame al 911 o a la Línea de la Vida, 800 911 2000.",
+                  "LuzMar es solo un asistente informativo y no sustituye la atención médica ni psicológica. Le recomendamos expresamente no ingresar en el chat datos médicos, síntomas, diagnósticos ni datos personales, propios o de terceros. No use el chat en una emergencia: llame al 911 o a la Línea de la Vida, 800 911 2000.",
               },
+              { tipo: "p" as const, texto: canalesDeContacto },
             ],
           },
         ]

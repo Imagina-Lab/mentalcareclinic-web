@@ -58,6 +58,25 @@ try {
       if (medida.align !== "center") fallas.push(`${clave}: h1 align ${medida.align}`);
       if (medida.overflow !== 0) fallas.push(`${clave}: desborde ${medida.overflow}`);
       if (medida.cls !== 0) fallas.push(`${clave}: CLS ${medida.cls}`);
+      if (ruta === "/avisodeprivacidad") {
+        const aviso = await pagina.evaluate(() => {
+          const encabezado = document.querySelector("header.pagina-encabezado h1");
+          const texto = document.body.innerText;
+          return {
+            encabezado: Boolean(encabezado),
+            align: encabezado ? getComputedStyle(encabezado).textAlign : "",
+            fecha: texto.includes("Última actualización: 22 de diciembre de 2026"),
+            formularios: texto.includes("Este sitio no tiene formularios de registro, contacto ni expediente clínico."),
+            marcadores: ["[BORRADOR", "[VERIFICAR", "[POR CONFIRMAR", "[REVISAR", "[PENDIENTE", "TODO-PUBLICAR"].filter((marcador) =>
+              texto.includes(marcador),
+            ),
+          };
+        });
+        if (!aviso.encabezado || aviso.align !== "center") fallas.push(`${clave}: encabezado del aviso sin centrar`);
+        if (!aviso.fecha) fallas.push(`${clave}: falta la fecha v0.3`);
+        if (!aviso.formularios) fallas.push(`${clave}: falta la frase de canales sin formularios`);
+        if (aviso.marcadores.length) fallas.push(`${clave}: marcadores ${aviso.marcadores.join(", ")}`);
+      }
       for (const bloque of medida.bloques) {
         if (bloque.debajo < 12) fallas.push(`${clave}: botones a ${bloque.debajo}px del borde`);
       }

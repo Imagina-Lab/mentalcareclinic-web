@@ -124,6 +124,15 @@ async function main() {
     if (!aviso.includes("2.1 Chat informativo de Inicio") || !aviso.includes("OpenAI")) {
       fallas.push("con el chat activo, el aviso debe incluir el apartado 2.1 y OpenAI");
     }
+    if (!aviso.includes("LuzMar") || !aviso.includes("no solicita nombre de pila ni ningún otro dato personal")) {
+      fallas.push("con el chat activo, el aviso debe identificar a LuzMar y decir que no solicita datos personales");
+    }
+    if (!aviso.includes("Última actualización: 22 de diciembre de 2026")) {
+      fallas.push("con el chat activo, el aviso debe llevar la fecha v0.3");
+    }
+    if (!aviso.includes("Este sitio no tiene formularios de registro, contacto ni expediente clínico.")) {
+      fallas.push("con el chat activo, el aviso debe conservar la frase de canales sin formularios");
+    }
   } else {
     if (/<form\b/i.test(inicio) || /<textarea\b/i.test(inicio)) {
       fallas.push("con el chat apagado, dist/index.html no debe traer formulario ni textarea");
@@ -136,6 +145,12 @@ async function main() {
     }
     if (aviso.includes("OpenAI") || aviso.includes("Chat informativo")) {
       fallas.push("con el chat apagado, el aviso no debe mencionar OpenAI ni Chat informativo");
+    }
+    if (!aviso.includes("Última actualización: 22 de diciembre de 2026")) {
+      fallas.push("con el chat apagado, el aviso debe llevar la fecha v0.3");
+    }
+    if (!aviso.includes("Este sitio no tiene formularios de registro, contacto ni expediente clínico.")) {
+      fallas.push("con el chat apagado, el aviso debe conservar la frase de canales sin formularios");
     }
   }
 

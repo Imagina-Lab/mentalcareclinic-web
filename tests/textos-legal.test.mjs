@@ -6,20 +6,24 @@ import { contieneMedicinaGeneral } from "../scripts/build-checks/verificar-medic
 const PARRAFO_LEGAL =
   "El amor lo-cura todo, A.C., asociación civil sin fines de lucro, que opera bajo los nombres comerciales «MentalCareClinic - Consulta Externa» y «MentalCareClinic - Estancia Residencial»";
 
-test("el aviso v0.2 trae el responsable, la fecha y no publica marcadores", () => {
+test("el aviso v0.3 trae el responsable, la fecha, LuzMar y no publica marcadores", () => {
   const fuente = readFileSync(new URL("../src/content/privacidad.ts", import.meta.url), "utf8");
   const pagina = readFileSync(new URL("../src/pages/avisodeprivacidad.astro", import.meta.url), "utf8");
   assert.equal(fuente.includes("El amor lo-cura todo, A.C."), true);
   assert.equal(fuente.includes("asociación civil sin fines de lucro"), true);
-  assert.equal(fuente.includes("Última actualización: 19 de diciembre de 2026"), true);
+  assert.equal(fuente.includes("Última actualización: 22 de diciembre de 2026"), true);
+  assert.equal(fuente.includes("Última actualización: 19 de diciembre de 2026"), false);
   assert.equal(fuente.includes("Este sitio no tiene formularios de registro, contacto ni expediente clínico."), true);
   assert.equal(fuente.includes("evaluaciones psiquiátricas, psicológicas y médicas"), true);
-  assert.equal(fuente.includes("[PENDIENTE]"), false);
-  assert.equal(fuente.includes("[ABOGADO]"), false);
-  assert.equal(fuente.includes("[VER ACTA]"), false);
-  assert.equal(fuente.includes("[POR CONFIRMAR]"), false);
+  assert.equal(fuente.includes("LuzMar"), true);
+  assert.equal(fuente.includes("no solicita nombre de pila ni ningún otro dato personal"), true);
+  assert.equal(fuente.includes("LuzMar no solicita nombre de pila ni ningún otro dato personal"), true);
+  for (const marcador of ["[BORRADOR", "[VERIFICAR", "[POR CONFIRMAR", "[REVISAR", "[PENDIENTE", "TODO-PUBLICAR", "[ABOGADO]", "[VER ACTA]"]) {
+    assert.equal(fuente.includes(marcador), false, marcador);
+  }
   assert.equal(fuente.includes("Borrador"), false);
   assert.equal(pagina.includes("avisodeprivacidad"), true);
+  assert.equal(pagina.includes('class="pagina-encabezado"'), true);
   assert.doesNotMatch(fuente, /<form\b/i);
 });
 
