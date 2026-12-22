@@ -392,6 +392,16 @@ a:hover {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.7rem 1.15rem;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  text-decoration: none;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
 
 .btn-content {
   display: inline-grid;
@@ -409,16 +419,6 @@ a:hover {
 .btn-content .btn-text {
   grid-column: 2;
   grid-row: 1;
-}
-  min-height: 48px;
-  padding: 0.7rem 1.15rem;
-  border-radius: 999px;
-  border: 2px solid transparent;
-  text-decoration: none;
-  font: inherit;
-  font-weight: 700;
-  line-height: 1.2;
-  cursor: pointer;
 }
 
 .btn-primary {
