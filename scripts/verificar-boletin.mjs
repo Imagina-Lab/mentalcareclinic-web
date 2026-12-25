@@ -172,6 +172,22 @@ try {
   if ((await pagina.getByText("Estancia Breve para Estabilización (EREP)").count()) < 1) {
     fallar("falta el nombre aprobado de EREP");
   }
+  const sumario = await pagina.evaluate(() => {
+    const lista = document.querySelector(".boletin-sumario ol");
+    if (!lista) return { ok: false, motivo: "falta la lista del sumario" };
+    const estilo = getComputedStyle(lista);
+    const texto = lista.innerText.replace(/\s+/g, " ");
+    return {
+      ok: estilo.listStyleType === "none" && !/\b[1-4]\.\s*0[1-4]\b/.test(texto),
+      estilo: estilo.listStyleType,
+      texto: texto.slice(0, 80),
+    };
+  });
+  if (!sumario.ok) fallar(`Sumario con doble numeración: ${JSON.stringify(sumario)}`);
+  const pie = await pagina.locator(".boletin-pie-legal").innerText();
+  const direccion = "Av. 15 Norte Oriente núm. 539, col. La Pimienta, C.P. 29034, Tuxtla Gutiérrez, Chiapas.";
+  const veces = pie.split(direccion).length - 1;
+  if (veces !== 1) fallar(`la dirección del pie aparece ${veces} veces`);
   await pagina.emulateMedia({ media: "print" });
   const impresion = await pagina.evaluate(() => {
     const oculto = (sel) => {

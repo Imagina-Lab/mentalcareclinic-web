@@ -94,7 +94,7 @@ try {
             encabezado: Boolean(encabezado),
             align: encabezado ? getComputedStyle(encabezado).textAlign : "",
             fecha: texto.includes("Última actualización: 22 de diciembre de 2026"),
-            formularios: texto.includes("Este sitio no tiene formularios de registro, contacto ni expediente clínico."),
+            formularios: texto.includes("Este sitio no tiene formularios de registro de pacientes, contacto ni expediente clínico; el único formulario del sitio es la suscripción voluntaria al boletín mensual en la sección «Publicaciones» (apartado 2.2)."),
             marcadores: ["[BORRADOR", "[VERIFICAR", "[POR CONFIRMAR", "[REVISAR", "[PENDIENTE", "TODO-PUBLICAR"].filter((marcador) =>
               texto.includes(marcador),
             ),

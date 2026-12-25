@@ -1601,9 +1601,13 @@ a.mapa-enlace {
 }
 
 .boletin-lista,
-.boletin-sumario ol,
 .boletin-fuentes {
   padding-left: 1.2rem;
+}
+
+.boletin-sumario ol {
+  list-style: none;
+  padding-left: 0;
 }
 
 .boletin-form {
