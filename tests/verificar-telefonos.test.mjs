@@ -16,6 +16,21 @@ test("el 3707 pasa en cualquier página y el 2795 solo al agendar en consulta", 
   assert.ok(fuera.some((falla) => falla.includes("fuera de Consulta Externa")));
   const aviso = fallasDeTelefonos([{ ruta: "/avisodeprivacidad", cuerpo: agendar }]);
   assert.ok(aviso.some((falla) => falla.includes("aviso")));
+  assert.deepEqual(
+    fallasDeTelefonos([
+      { ruta: "/publicaciones/2026-12", cuerpo: `<p>Consulta Externa, WhatsApp 961 369 2795.</p>` },
+    ]),
+    [],
+  );
+  assert.deepEqual(
+    fallasDeTelefonos([
+      {
+        ruta: "/publicaciones/2026-12",
+        cuerpo: `<p>Ostinelli y cols. · The BMJ · 10.1136/bmj-2026-100600</p><a href="https://www.bmj.com/content/394/bmj-2026-100600">BMJ</a>`,
+      },
+    ]),
+    [],
+  );
   const saludo = fallasDeTelefonos([
     {
       ruta: "/",

@@ -1,6 +1,6 @@
 # MentalCareClinic
 
-Sitio estático de MentalCareClinic, clínica de salud mental en Tuxtla Gutiérrez, Chiapas. Tiene tres pestañas: Inicio, Estancia Residencial y Consulta Externa. El aviso de privacidad se publica en `/avisodeprivacidad`.
+Sitio estático de MentalCareClinic, clínica de salud mental en Tuxtla Gutiérrez, Chiapas. En esta rama tiene cuatro pestañas: Inicio, Estancia Residencial, Consulta Externa y Publicaciones. El aviso de privacidad se publica en `/avisodeprivacidad`.
 
 El sitio de ejemplo de la agencia: pocas piezas, carga rápido y se actualiza editando archivos de texto. No usa base de datos ni un framework en el navegador.
 
@@ -60,6 +60,8 @@ No hay credenciales en este repositorio y este cambio no conecta el proyecto a V
    - `/estabilizacion`, `/residencia-puertas-abiertas`, `/erep`, `/erpa` → `301` `/estancia-residencial`
    - `/privacidad` → `301` `/avisodeprivacidad`
    - `/historia` y `/contacto` → `302` `/`
+   - `/boletin` → `301` `/publicaciones`
+   - `/boletin/2026-12` → `301` `/publicaciones/2026-12`
    La barra final de las demás rutas es una 308 a la ruta sin barra.
 4. Los siete encabezados de seguridad van en cada redirección, en la 308 y en la regla `continue` de las respuestas 200 y 404. La CSP la escribe `scripts/csp.mjs`. Las redirecciones llevan además `X-Robots-Tag: noindex`. En un host `*.vercel.app` o `app.mentalcareclinic.com` ese `noindex` se suma también a la 308, al 200 y al 404.
 5. `robots.txt` y `sitemap.xml` se generan en el build. El sitemap sale de `rutasPublicas`. Mientras `PUBLIC_INDEXAR` no sea `1` en un build de producción, todas las páginas llevan `noindex` y `robots.txt` queda en `Disallow: /`.
@@ -83,6 +85,8 @@ Si el ID es válido, un aviso de cookies ofrece Aceptar y Rechazar. El mapa de I
 | `/` | Inicio: título, chat o WhatsApp, fotos de instalaciones, contacto y mapa |
 | `/estancia-residencial` | Estancia Residencial y sus cuatro modalidades |
 | `/consulta-externa` | Consulta Externa |
+| `/publicaciones` | Archivo del boletín y suscripción simulada |
+| `/publicaciones/2026-12` | Edición de diciembre de 2026 |
 | `/avisodeprivacidad` | Aviso de privacidad provisional v0.2 |
 | `/404` | Página no encontrada |
 

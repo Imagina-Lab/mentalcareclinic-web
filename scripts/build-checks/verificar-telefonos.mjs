@@ -8,7 +8,7 @@ import { decodificar } from "../decodificar.mjs";
  * está en el mismo `<a>`, `<p>` o `<button>`, o a 120 caracteres del número.
  * El 961 100 3707 es el número general y puede salir en cualquier página.
  * El 2795 solo en /consulta-externa, en el saludo del chat de / y en el respaldo
- * sin chat de /, siempre cerca de «agendar».
+ * sin chat de /, siempre cerca de «agendar», y en /publicaciones*.
  * No se publica en /avisodeprivacidad.
  * Antes de buscar se decodifica el HTML, se quitan las etiquetas y se juntan
  * los dígitos separados por espacios, guiones (también Unicode) o %20.
@@ -128,6 +128,9 @@ function juzgar(ruta, local, contexto, indice) {
     if (!cercaDeAgendar(contexto, indice)) return `${ruta}: 961 369 2795 sin «agendar» cerca`;
     return "";
   }
+  if (typeof ruta === "string" && (ruta === "/publicaciones" || ruta.startsWith("/publicaciones/"))) {
+    return "";
+  }
   if (ruta === "/") {
     if (!cercaDeAgendar(contexto, indice)) return `${ruta}: 961 369 2795 sin «agendar» cerca`;
     return "";
@@ -139,16 +142,18 @@ export function fallasDeTelefonos(archivos) {
   const fallas = [];
   for (const { ruta, cuerpo } of archivos) {
     const decodificado = decodificar(cuerpo);
-    const planoHtml = decodificado.replace(/<[^>]*>/g, " ");
+    const planoHtml = decodificado.replace(/<[^>]*>/g, " ").replace(/\b10\.\d{4,}\/[^\s]+/g, " ");
     const vistos = new Set();
     const candidatos = [
       ...localesEn(planoHtml).map((item) => ({ ...item, contexto: planoHtml })),
       ...atributos(decodificado).flatMap((atributo) =>
-        localesEn(atributo.valor).map((item) => ({
-          local: item.local,
-          indice: atributo.indice,
-          contexto: decodificado,
-        })),
+        localesEn(atributo.valor.replace(/\b10\.\d{4,}\/[^\s]+/g, " ").replace(/bmj-\d{4}-\d+/gi, " ")).map(
+          (item) => ({
+            local: item.local,
+            indice: atributo.indice,
+            contexto: decodificado,
+          }),
+        ),
       ),
     ];
     for (const candidato of candidatos) {
