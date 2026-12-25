@@ -14,13 +14,10 @@ test("la portada de Estancia usa mcc-patio una sola vez y la galería tiene 3 ta
   assert.equal(estancia.includes('height="900"'), true);
   assert.equal(estancia.includes("mcc-patio-800.webp 800w"), true);
   assert.equal(estancia.includes("mcc-patio-1600.webp 1600w"), true);
-  assert.equal(estancia.includes('loading="lazy"'), true);
   const fondo = estancia.slice(estancia.indexOf("pagina-encabezado__fondo"), estancia.indexOf("pagina-encabezado__velo"));
   assert.equal(fondo.includes("loading="), false);
   assert.equal(fondo.includes('decoding="async"'), true);
   assert.equal(estancia.includes('nombre: "fachada"'), true);
-  assert.equal(estancia.includes('nombre: "consultorio"'), true);
-  assert.equal(estancia.includes('nombre: "dormitorio"'), true);
   assert.equal(estancia.includes("mcc-${tarjeta.nombre}-800.webp"), true);
   assert.equal(estancia.includes("mcc-${tarjeta.nombre}-480.webp 480w"), true);
   assert.equal(estancia.includes("mcc-${tarjeta.nombre}-1200.webp 1200w"), true);
@@ -28,21 +25,23 @@ test("la portada de Estancia usa mcc-patio una sola vez y la galería tiene 3 ta
   assert.equal(estancia.includes("Consultorio con sofá gris, lámpara de pie y escritorio de madera."), true);
   assert.equal(estancia.includes("Cama individual con cabecera de metal junto a una ventana con vista a los árboles."), true);
   assert.equal(estancia.includes("galeria-patio-fachada"), false);
-  assert.equal(estancia.includes("dormitorio-comun-bano"), false);
 });
 
-test("Consulta Externa usa mcc-consultorio en el encabezado y Inicio conserva su galería", () => {
+test("Inicio y Consulta usan las fotos nuevas de instalaciones", () => {
+  assert.equal(inicio.includes("mcc-${tarjeta.nombre}-800.webp"), true);
+  assert.equal(inicio.includes("Fachada blanca de la residencia con marcos terracota y una mesa bajo la sombrilla."), true);
+  assert.equal(inicio.includes("galeria-patio-fachada"), false);
   assert.equal(consulta.includes("mcc-consultorio-800.webp 800w"), true);
-  assert.equal(consulta.includes("mcc-consultorio-1200.webp 1200w"), true);
+  assert.equal(consulta.includes("/instalaciones/mcc-consultorio-800.webp"), true);
+  assert.equal(consulta.includes("consultorio-psiquiatria-01"), false);
   assert.equal(consulta.includes('alt="Consultorio con sofá gris, lámpara de pie y escritorio de madera."'), true);
-  assert.equal(consulta.includes("consultorio-psiquiatria-01"), true);
-  assert.equal(inicio.includes("galeria-patio-fachada"), true);
-  assert.equal(inicio.includes("mcc-patio"), false);
 });
 
-test("el encabezado panorámico vela la foto y .btn sigue cerrado antes de .btn-content", () => {
-  assert.equal(css.includes(".pagina-encabezado__velo"), true);
-  assert.equal(css.includes("pointer-events: none"), true);
+test("el velo panorámico es un degradado y .btn sigue cerrado antes de .btn-content", () => {
+  assert.equal(css.includes("filter: blur(2px)"), true);
+  assert.equal(css.includes("linear-gradient"), true);
+  assert.equal(css.includes("rgb(255 255 255 / 0.9)"), false);
+  assert.equal(css.includes(".gallery--estancia"), false);
   const btn = css.slice(css.indexOf(".btn {"), css.indexOf(".btn-content {"));
   assert.equal(btn.includes("min-height: 48px"), true);
   assert.equal(btn.includes(".btn-content"), false);

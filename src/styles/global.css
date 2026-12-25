@@ -132,8 +132,8 @@ h1 {
   height: 100%;
   object-fit: cover;
   object-position: center;
-  filter: blur(8px);
-  transform: scale(1.06);
+  filter: blur(2px);
+  transform: scale(1.02);
   pointer-events: none;
 }
 
@@ -141,13 +141,19 @@ h1 {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: rgb(255 255 255 / 0.9);
+  background:
+    linear-gradient(90deg, rgb(255 255 255 / 0.38) 0%, rgb(255 255 255 / 0.8) 22%, rgb(255 255 255 / 0.8) 78%, rgb(255 255 255 / 0.38) 100%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.72) 0%, rgb(255 255 255 / 0.78) 50%, rgb(255 255 255 / 0.7) 100%);
   pointer-events: none;
 }
 
 .pagina-encabezado__contenido {
   position: relative;
   z-index: 2;
+}
+
+.pagina-encabezado--panorama .btn-ghost {
+  background: rgb(255 255 255 / 0.88);
 }
 
 .pagina-encabezado h1 {
@@ -1223,10 +1229,6 @@ main :is(p, li, blockquote) {
 }
 
 @media (min-width: 720px) {
-  .gallery--estancia {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
   .cards,
   .areas,
   .gallery,
@@ -1237,7 +1239,7 @@ main :is(p, li, blockquote) {
 
   .cards:has(> :nth-child(3):last-child),
   .gallery:has(> :nth-child(3):last-child),
-  .gallery.gallery--estancia {
+  .gallery.gallery--instalaciones {
     grid-template-columns: repeat(3, 1fr);
   }
 
@@ -1433,12 +1435,13 @@ main :is(p, li, blockquote) {
   margin: 0;
 }
 
-.gallery--estancia {
+.gallery--instalaciones {
   grid-template-columns: 1fr;
 }
 
-.gallery--estancia .gallery-foto,
-.gallery--estancia img {
+.gallery--instalaciones .gallery-foto,
+.gallery--instalaciones img,
+.gallery-foto--consultorio img {
   max-width: none;
   width: 100%;
   aspect-ratio: 1 / 1;
@@ -1462,9 +1465,6 @@ a.mapa-enlace {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .gallery--estancia {
-    grid-template-columns: repeat(3, 1fr);
-  }
 }
 
 @media (min-width: 1080px) {

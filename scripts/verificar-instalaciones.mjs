@@ -67,9 +67,37 @@ try {
       if (errores.length) fallas.push(`${clave}: ${errores.join(" | ")}`);
 
       if (ruta === "/") {
-        if (!base.inicio.includes("galeria-patio-fachada")) fallas.push(`${clave}: Inicio cambió su portada`);
         if (base.patio !== 0) fallas.push(`${clave}: mcc-patio no debe aparecer en Inicio`);
         if (!base.chat) fallas.push(`${clave}: falta LuzMar o su respaldo`);
+        const galeriaInicio = await pagina.evaluate(async () => {
+          const imgs = [...document.querySelectorAll("#instalaciones .gallery--instalaciones img")];
+          for (const img of imgs) {
+            img.scrollIntoView();
+            if (img.decode) await img.decode();
+          }
+          return imgs.map((img) => ({
+            src: img.getAttribute("src"),
+            srcset: img.getAttribute("srcset"),
+            alt: img.getAttribute("alt"),
+            lazy: img.getAttribute("loading"),
+            width: img.getAttribute("width"),
+            height: img.getAttribute("height"),
+            natural: img.naturalWidth,
+            caja: img.getBoundingClientRect(),
+          }));
+        });
+        if (galeriaInicio.length !== 3) fallas.push(`${clave}: Inicio tiene ${galeriaInicio.length} tarjetas`);
+        galeriaInicio.forEach((img, indice) => {
+          const nombre = ["fachada", "consultorio", "dormitorio"][indice];
+          if (img.alt !== alts[indice]) fallas.push(`${clave}: alt de Inicio ${indice + 1}`);
+          if (img.src !== `/instalaciones/mcc-${nombre}-800.webp`) fallas.push(`${clave}: src de Inicio ${img.src}`);
+          if (!img.srcset.includes("480w") || !img.srcset.includes("800w") || !img.srcset.includes("1200w")) {
+            fallas.push(`${clave}: srcset de Inicio ${nombre}`);
+          }
+          if (img.lazy !== "lazy" || img.width !== "800" || img.height !== "800") fallas.push(`${clave}: atributos de Inicio ${nombre}`);
+          if (img.natural <= 0) fallas.push(`${clave}: ${nombre} de Inicio no cargó`);
+          if (Math.abs(img.caja.width - img.caja.height) > 1) fallas.push(`${clave}: ${nombre} de Inicio no es cuadrada`);
+        });
       }
 
       if (ruta === "/estancia-residencial" || ruta === "/consulta-externa") {
@@ -96,15 +124,29 @@ try {
         if (encabezado.lazy) fallas.push(`${clave}: el fondo del encabezado no debe ser lazy`);
         if (encabezado.natural <= 0) fallas.push(`${clave}: el fondo no cargó`);
         if (encabezado.align !== "center") fallas.push(`${clave}: h1 sin centrar`);
+        const cajas = await pagina.evaluate(() => {
+          const header = document.querySelector(".pagina-encabezado--panorama").getBoundingClientRect();
+          return [...document.querySelectorAll(".pagina-encabezado__contenido h1, .pagina-encabezado__contenido p, .pagina-encabezado__contenido .eyebrow, .pagina-encabezado__contenido .btn")].map((nodo) => {
+            const caja = nodo.getBoundingClientRect();
+            return {
+              color: getComputedStyle(nodo).color,
+              fondoPropio: getComputedStyle(nodo).backgroundColor,
+              boton: nodo.classList.contains("btn"),
+              size: Number.parseFloat(getComputedStyle(nodo).fontSize),
+              weight: Number.parseFloat(getComputedStyle(nodo).fontWeight),
+              x: caja.left - header.left + caja.width / 2,
+              y: caja.top - header.top + caja.height / 2,
+            };
+          });
+        });
         await pagina.evaluate(() => {
-          for (const nodo of document.querySelectorAll(".pagina-encabezado__contenido h1, .pagina-encabezado__contenido p, .pagina-encabezado__contenido a, .pagina-encabezado__contenido .btn")) {
-            nodo.dataset.colorPrevio = nodo.style.color;
-            nodo.style.color = "transparent";
-            nodo.style.webkitTextFillColor = "transparent";
-          }
+          document.querySelector(".pagina-encabezado__contenido").style.visibility = "hidden";
         });
         const captura = await pagina.locator(".pagina-encabezado--panorama").screenshot();
-        const muestra = await pagina.evaluate(async (bytes) => {
+        await pagina.evaluate(() => {
+          document.querySelector(".pagina-encabezado__contenido").style.visibility = "";
+        });
+        const muestra = await pagina.evaluate(async ({ bytes, cajas: puntos }) => {
           const blob = new Blob([new Uint8Array(bytes)], { type: "image/png" });
           const bitmap = await createImageBitmap(blob);
           const lienzo = document.createElement("canvas");
@@ -112,29 +154,45 @@ try {
           lienzo.height = bitmap.height;
           const ctx = lienzo.getContext("2d");
           ctx.drawImage(bitmap, 0, 0);
-          const puntos = [...document.querySelectorAll(".pagina-encabezado__contenido h1, .pagina-encabezado__contenido p, .pagina-encabezado__contenido a, .pagina-encabezado__contenido .btn")].map((nodo) => {
-            nodo.style.color = nodo.dataset.colorPrevio ?? "";
-            nodo.style.webkitTextFillColor = "";
-            const caja = nodo.getBoundingClientRect();
-            const header = document.querySelector(".pagina-encabezado--panorama").getBoundingClientRect();
-            const x = Math.min(bitmap.width - 1, Math.max(0, Math.round(caja.left - header.left + caja.width / 2)));
-            const y = Math.min(bitmap.height - 1, Math.max(0, Math.round(caja.top - header.top + caja.height / 2)));
+          const escalaX = bitmap.width / document.querySelector(".pagina-encabezado--panorama").getBoundingClientRect().width;
+          const escalaY = bitmap.height / document.querySelector(".pagina-encabezado--panorama").getBoundingClientRect().height;
+          const medidos = puntos.map((punto) => {
+            const x = Math.min(bitmap.width - 1, Math.max(0, Math.round(punto.x * escalaX)));
+            const y = Math.min(bitmap.height - 1, Math.max(0, Math.round(punto.y * escalaY)));
             const pixel = ctx.getImageData(x, y, 1, 1).data;
-            return { fondo: [pixel[0], pixel[1], pixel[2]], color: getComputedStyle(nodo).color };
+            return { fondo: [pixel[0], pixel[1], pixel[2]], color: punto.color, fondoPropio: punto.fondoPropio, boton: punto.boton, size: punto.size, weight: punto.weight };
           });
-          return puntos;
-        }, [...captura]);
-        for (const punto of muestra) {
+          const bordes = [
+            [2, 2],
+            [bitmap.width - 3, 2],
+            [2, bitmap.height - 3],
+            [bitmap.width - 3, bitmap.height - 3],
+            [Math.round(bitmap.width / 2), 2],
+            [Math.round(bitmap.width / 2), bitmap.height - 3],
+          ].map(([x, y]) => {
+            const pixel = ctx.getImageData(x, y, 1, 1).data;
+            return (pixel[0] + pixel[1] + pixel[2]) / 3;
+          });
+          return { medidos, bordes };
+        }, { bytes: [...captura], cajas });
+        muestra.medidos = muestra.medidos;
+        for (const punto of muestra.medidos) {
           const rgb = punto.color.match(/\d+/g).map(Number);
-          const ratio = contraste(rgb, punto.fondo);
-          if (ratio < 4.5) fallas.push(`${clave}: contraste ${ratio.toFixed(2)} bajo el texto del encabezado`);
+          const propio = punto.boton ? punto.fondoPropio.match(/\d+/g)?.map(Number) : null;
+          const fondo = propio && propio.length >= 3 && (propio[3] ?? 1) > 0.8 ? propio.slice(0, 3) : punto.fondo;
+          const ratio = contraste(rgb, fondo);
+          const grande = punto.size >= 24 || (punto.size >= 18.66 && punto.weight >= 700);
+          const minimo = grande ? 3 : 4.5;
+          if (ratio < minimo) fallas.push(`${clave}: contraste ${ratio.toFixed(2)} bajo el texto del encabezado`);
         }
+        const promedioBorde = muestra.bordes.reduce((suma, valor) => suma + valor, 0) / muestra.bordes.length;
+        if (promedioBorde > 246) fallas.push(`${clave}: el velo lava la foto en los bordes (${promedioBorde.toFixed(1)})`);
       }
 
       if (ruta === "/estancia-residencial") {
         if (base.patio !== 1) fallas.push(`${clave}: mcc-patio aparece ${base.patio} veces`);
         const galeria = await pagina.evaluate(async (esperados) => {
-          const imgs = [...document.querySelectorAll(".gallery--estancia img")];
+          const imgs = [...document.querySelectorAll(".gallery--instalaciones img")];
           for (const img of imgs) {
             img.scrollIntoView();
             if (img.decode) await img.decode();
@@ -183,8 +241,23 @@ try {
         const fondo = await pagina.locator(".pagina-encabezado__fondo").getAttribute("src");
         const cuerpo = await pagina.locator("main img").evaluateAll((imgs) => imgs.map((img) => img.getAttribute("src")));
         if (!fondo?.includes("mcc-consultorio")) fallas.push(`${clave}: falta mcc-consultorio en el encabezado`);
-        if (!cuerpo.some((src) => src?.includes("consultorio-psiquiatria-01"))) {
-          fallas.push(`${clave}: cambió la foto del cuerpo de Consulta`);
+        const foto = await pagina.locator("figure.gallery-foto--consultorio img").evaluate(async (img) => {
+          img.scrollIntoView();
+          if (img.decode) await img.decode();
+          return {
+            src: img.getAttribute("src"),
+            srcset: img.getAttribute("srcset"),
+            alt: img.getAttribute("alt"),
+            lazy: img.getAttribute("loading"),
+            natural: img.naturalWidth,
+          };
+        });
+        if (foto.src !== "/instalaciones/mcc-consultorio-800.webp") fallas.push(`${clave}: foto del cuerpo ${foto.src}`);
+        if (!foto.srcset.includes("480w") || !foto.srcset.includes("1200w")) fallas.push(`${clave}: srcset del cuerpo`);
+        if (foto.alt !== "Consultorio con sofá gris, lámpara de pie y escritorio de madera.") fallas.push(`${clave}: alt del cuerpo`);
+        if (foto.lazy !== "lazy" || foto.natural <= 0) fallas.push(`${clave}: la foto del cuerpo no cargó`);
+        if (cuerpo.some((src) => src?.includes("consultorio-psiquiatria-01"))) {
+          fallas.push(`${clave}: sigue la foto vieja del consultorio`);
         }
       }
 
