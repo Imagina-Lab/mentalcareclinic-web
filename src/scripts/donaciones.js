@@ -74,12 +74,6 @@ function claveIdempotente(prefijo) {
   return valor;
 }
 
-function nuevaClave(prefijo) {
-  const valor = `${prefijo}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-  guardarSeleccion({ [`ik_${prefijo}`]: valor });
-  return valor;
-}
-
 function montoDe(valor) {
   const limpio = String(valor ?? "")
     .trim()
@@ -201,6 +195,10 @@ function pintarResultado(cuerpo) {
   if (destino) destino.textContent = NOMBRES[op.rubro] || op.rubro;
   if (monto) monto.textContent = `${formatoMxn(op.monto)} MXN`;
   if (estado) estado.textContent = op.estado;
+  if (cartas instanceof HTMLElement) cartas.hidden = true;
+  if (reembolso instanceof HTMLElement) reembolso.hidden = true;
+  if (tardio instanceof HTMLElement) tardio.hidden = true;
+  if (duplicado instanceof HTMLElement) duplicado.hidden = true;
 
   if (op.estado === "confirmada") {
     if (titulo) titulo.textContent = TEXTOS.gracias;

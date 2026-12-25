@@ -165,14 +165,6 @@ export function ejecutarPasoCartas(cartas, paso, escenario) {
   if (cartas.entregada !== true) {
     return rechazo(cartas, cartas.bloqueo || "enlace_vencido");
   }
-  if (escenario === "respuesta_bloqueada") {
-    cartas.paso = 5;
-    return rechazo(cartas, "respuesta_bloqueada");
-  }
-  if (cartas.permisoRespuesta !== true) {
-    cartas.paso = 5;
-    return rechazo(cartas, "respuesta_bloqueada");
-  }
   if (escenario === "cerrar") {
     cartas.intercambioCerrado = true;
     cartas.paso = 5;
@@ -184,6 +176,14 @@ export function ejecutarPasoCartas(cartas, paso, escenario) {
     cartas.paso = 5;
     cartas.bloqueo = "";
     return { ok: true, cartas };
+  }
+  if (escenario === "respuesta_bloqueada") {
+    cartas.paso = 5;
+    return rechazo(cartas, "respuesta_bloqueada");
+  }
+  if (cartas.permisoRespuesta !== true) {
+    cartas.paso = 5;
+    return rechazo(cartas, "respuesta_bloqueada");
   }
   if (cartas.intercambioCerrado) {
     return { ok: false, codigo: "solicitud_invalida", cartas };

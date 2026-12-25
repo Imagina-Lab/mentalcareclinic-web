@@ -96,7 +96,12 @@ export function esRubro(valor) {
 export function montoValido(valor) {
   if (typeof valor !== "number" || !Number.isFinite(valor) || valor <= 0) return false;
   const centavos = Math.round(valor * 100);
+  if (!Number.isSafeInteger(centavos)) return false;
   return Math.abs(valor * 100 - centavos) < 1e-6;
+}
+
+export function eventoIdValido(valor) {
+  return typeof valor === "string" && /^[A-Za-z0-9._:-]{4,80}$/.test(valor);
 }
 
 export function referenciaValida(valor) {

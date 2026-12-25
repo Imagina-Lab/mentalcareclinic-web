@@ -161,18 +161,3 @@ export const donaciones = {
       "LuzMar, en esta página, solo explica el funcionamiento general del fondo. No recibe solicitudes clínicas, cartas ni datos financieros. No sustituye la atención médica ni psicológica.",
   },
 } as const;
-
-export const respuestasLuzMar = {
-  fondo:
-    "El Fondo para el Cuidado Mental reúne aportaciones voluntarias únicas en pesos mexicanos. Usted elige un destino y la asociación asigna los apoyos con criterios de necesidad. Esta página es un prototipo de prueba: no hay cargos reales.",
-  destinos:
-    "Hay cuatro destinos: Valoraciones, Tratamientos, Estancia residencial y Donde más se necesite. Si un rubro está cubierto, su captación se pausa y puede elegir otro. Los fondos no se reasignan en automático.",
-  fiscal:
-    "En el piloto la asociación absorbe las comisiones. El recibo de PayPal y el acuse institucional no son un CFDI de donativo deducible. No se promete deducibilidad fiscal.",
-  privacidad:
-    "Puede consultar el aviso de privacidad sin donar. Cartas del patio es opcional, posterior a la aportación y con casilla desmarcada. Esta demostración no pide datos de salud ni de pago.",
-  cartas:
-    "Cartas del patio es voluntario. Omitir o retirar el permiso no afecta la aportación ni el apoyo. Puede no haber mensaje. No se identifica a la persona apoyada.",
-  canales:
-    "Para Estancias Residenciales puede escribir por WhatsApp al 961 100 3707. Para Consulta Externa, use la página de Consulta Externa o el WhatsApp de esa área. Correo institucional: info@mentalcareclinic.com.",
-} as const;

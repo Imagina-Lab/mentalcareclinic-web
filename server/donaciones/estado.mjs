@@ -159,6 +159,16 @@ export function firmarEstado(estado, secreto) {
     payload = b64url(JSON.stringify(aCable(estado)));
     token = `${payload}.${createHmac("sha256", secreto).update(payload).digest("base64url")}`;
   }
+  while (token.length >= COOKIE_MAX_BYTES && estado.wh.length > 0) {
+    estado.wh.shift();
+    payload = b64url(JSON.stringify(aCable(estado)));
+    token = `${payload}.${createHmac("sha256", secreto).update(payload).digest("base64url")}`;
+  }
+  while (token.length >= COOKIE_MAX_BYTES && Object.keys(estado.ik).length > 0) {
+    delete estado.ik[Object.keys(estado.ik)[0]];
+    payload = b64url(JSON.stringify(aCable(estado)));
+    token = `${payload}.${createHmac("sha256", secreto).update(payload).digest("base64url")}`;
+  }
   return token;
 }
 
@@ -207,15 +217,18 @@ export function leerEstadoDeSolicitud(request, env, ahoraMs = Date.now()) {
   return { ok: true, estado: verificado.estado, secreto, nuevo: false, expirado: verificado.expirado };
 }
 
-export function cookieSerializada(token) {
-  return `${COOKIE_NOMBRE}=${token}; HttpOnly; Secure; SameSite=Lax; Path=${COOKIE_PATH}; Max-Age=${TTL_SEGUNDOS}`;
+export function cookieSerializada(token, request) {
+  const https = !request || new URL(request.url).protocol === "https:";
+  const secure = https ? "; Secure" : "";
+  return `${COOKIE_NOMBRE}=${token}; HttpOnly${secure}; SameSite=Lax; Path=${COOKIE_PATH}; Max-Age=${TTL_SEGUNDOS}`;
 }
 
-export function encabezadosEstado(token) {
-  return {
-    "Set-Cookie": cookieSerializada(token),
-    "X-Donaciones-Estado": token,
-  };
+export function encabezadosEstado(token, request, env = process.env) {
+  const headers = { "Set-Cookie": cookieSerializada(token, request) };
+  const local = env.CHAT_DEV_LOCAL === "1" && env.VERCEL !== "1";
+  const pidioCabecera = Boolean(request?.headers.get("x-donaciones-estado"));
+  if (local || pidioCabecera) headers["X-Donaciones-Estado"] = token;
+  return headers;
 }
 
 export function tamanoToken(token) {

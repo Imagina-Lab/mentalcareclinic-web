@@ -61,11 +61,18 @@ function sesion(env = entorno()) {
       logs.push(linea);
     },
   };
+  function tomarToken(respuesta) {
+    const cabecera = respuesta.headers.get("x-donaciones-estado");
+    if (cabecera) return cabecera;
+    const cookie = respuesta.headers.get("set-cookie") ?? "";
+    const hallado = cookie.match(/mcc_donaciones_demo=([^;]+)/);
+    return hallado?.[1] ?? "";
+  }
   async function llamar(cuerpo, extra = {}) {
     const headers = { ...(extra.headers ?? {}) };
     if (token) headers["x-donaciones-estado"] = token;
     const respuesta = await manejarDonaciones(pedido(cuerpo, { ...extra, headers }), opciones);
-    const nuevo = respuesta.headers.get("x-donaciones-estado");
+    const nuevo = tomarToken(respuesta);
     if (nuevo) token = nuevo;
     return respuesta;
   }
@@ -73,7 +80,7 @@ function sesion(env = entorno()) {
     const headers = { ...(extra.headers ?? {}) };
     if (token) headers["x-donaciones-estado"] = token;
     const respuesta = await manejarWebhook(pedidoWebhook(cuerpo, { ...extra, env, headers }), opciones);
-    const nuevo = respuesta.headers.get("x-donaciones-estado");
+    const nuevo = tomarToken(respuesta);
     if (nuevo) token = nuevo;
     return respuesta;
   }
@@ -715,7 +722,7 @@ test("esqueleto sandbox no usa modo live y el secreto vacío se deriva fuera de 
 
 test("monto inválido responde 400", async () => {
   const s = sesion();
-  for (const montoMxn of [0, -1, 1.234, "10"]) {
+  for (const montoMxn of [0, -1, 1.234, "10", 1e16]) {
     const respuesta = await s.llamar({
       accion: "crear_orden",
       rubro: "valoraciones",
@@ -724,4 +731,81 @@ test("monto inválido responde 400", async () => {
     });
     assert.equal(respuesta.status, 400);
   }
+});
+
+test("la primera respuesta de navegador no expone el token en X-Donaciones-Estado", async () => {
+  const respuesta = await manejarDonaciones(pedido(null, { method: "GET" }), { env: entorno(), registrar() {} });
+  assert.equal(respuesta.status, 200);
+  assert.equal(respuesta.headers.get("x-donaciones-estado"), null);
+  assert.match(respuesta.headers.get("set-cookie") ?? "", /HttpOnly/);
+});
+
+test("un webhook discrepante no degrada una operación ya confirmada", async () => {
+  const s = sesion();
+  const creada = await jsonDe(
+    await s.llamar({
+      accion: "crear_orden",
+      rubro: "valoraciones",
+      montoMxn: 40,
+      idempotencyKey: "crear-terminal-001",
+    }),
+  );
+  await s.llamar({
+    accion: "resolver_orden",
+    ordenId: creada.operacion.id,
+    idempotencyKey: "resolver-terminal-01",
+    resultado: "exito",
+  });
+  const mala = await s.webhook({
+    event_id: "WH-TERM-1",
+    event_type: "PAYMENT.CAPTURE.COMPLETED",
+    resource: { ordenId: creada.operacion.id, monto: 41, moneda: "MXN", receptorId: "SIM-RECEPTOR-MCC" },
+  });
+  assert.equal(mala.status, 200);
+  const cuerpo = await jsonDe(mala);
+  assert.equal(cuerpo.operacion.estado, "confirmada");
+  assert.equal(cuerpo.operacion.contabilizada, true);
+  assert.equal(cuerpo.rubros.valoraciones.saldo, 2040);
+});
+
+test("cerrar y reportar funcionan aunque no se admita respuesta", async () => {
+  const s = sesion();
+  const creada = await jsonDe(
+    await s.llamar({
+      accion: "crear_orden",
+      rubro: "tratamientos",
+      montoMxn: 25,
+      idempotencyKey: "crear-cartas-cerrar1",
+    }),
+  );
+  await s.llamar({
+    accion: "resolver_orden",
+    ordenId: creada.operacion.id,
+    idempotencyKey: "resolver-cartas-cer1",
+    resultado: "exito",
+  });
+  await s.llamar({ accion: "cartas_donante", permiso: "aceptar", ordenId: creada.operacion.id });
+  await s.llamar({ accion: "cartas_paso", paso: 1, escenario: "aceptar_envio" });
+  await s.llamar({ accion: "cartas_paso", paso: 1, escenario: "rechazar_respuesta" });
+  await s.llamar({ accion: "cartas_paso", paso: 2, escenario: "autorizar_con_licencia" });
+  await s.llamar({ accion: "cartas_paso", paso: 3, escenario: "revision_ok" });
+  const entrega = await jsonDe(await s.llamar({ accion: "cartas_paso", paso: 4, escenario: "entregar" }));
+  assert.equal(entrega.cartas.entregada, true);
+  const cierre = await s.llamar({ accion: "cartas_paso", paso: 5, escenario: "cerrar" });
+  assert.equal(cierre.status, 200);
+  assert.equal((await jsonDe(cierre)).cartas.intercambioCerrado, true);
+  const reporte = await s.llamar({ accion: "cartas_paso", paso: 5, escenario: "reportar" });
+  assert.equal(reporte.status, 200);
+  assert.equal((await jsonDe(reporte)).cartas.reporte, true);
+});
+
+test("event_id fuera de formato responde 400", async () => {
+  const s = sesion();
+  await s.llamar(null, { method: "GET" });
+  const mala = await s.webhook({
+    event_id: "x",
+    event_type: "PAYMENT.CAPTURE.COMPLETED",
+    resource: { ordenId: "SIM-ORD-00000000", monto: 10, moneda: "MXN", receptorId: "SIM-RECEPTOR-MCC" },
+  });
+  assert.equal(mala.status, 400);
 });

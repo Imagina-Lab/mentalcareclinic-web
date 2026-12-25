@@ -8,6 +8,7 @@ import {
   contentTypeJson,
   entornoBloqueado,
   esRubro,
+  eventoIdValido,
   idempotencyValida,
   leerCuerpoLimitado,
   modoPayPal,
@@ -57,9 +58,9 @@ function snapshot(estado, env, extra = {}) {
   };
 }
 
-function respuestaConEstado(estadoHttp, cuerpo, estado, secreto, extra = {}) {
+function respuestaConEstado(estadoHttp, cuerpo, estado, secreto, request, env, extra = {}) {
   const token = firmarEstado(estado, secreto);
-  return respuestaJson(estadoHttp, cuerpo, { ...encabezadosEstado(token), ...extra });
+  return respuestaJson(estadoHttp, cuerpo, { ...encabezadosEstado(token, request, env), ...extra });
 }
 
 function contabilizar(estado, op) {
@@ -172,7 +173,7 @@ export async function manejarDonaciones(request, opciones = {}) {
         rubroLog = op.rubro;
       }
     }
-    return terminar(respuestaConEstado(200, snapshot(estado, env, extra), estado, secreto), "ok");
+    return terminar(respuestaConEstado(200, snapshot(estado, env, extra), estado, secreto, request, env), "ok");
   }
 
   const cuerpo = await leerJson(request);
@@ -183,21 +184,21 @@ export async function manejarDonaciones(request, opciones = {}) {
   accion = String(cuerpo.json.accion ?? "");
   try {
     if (accion === "crear_orden") {
-      return terminar(await crearOrden(cuerpo.json, estado, secreto, env, adaptador, ahoraMs, (r) => {
+      return terminar(await crearOrden(request, cuerpo.json, estado, secreto, env, adaptador, ahoraMs, (r) => {
         rubroLog = r;
       }, (e) => {
         estadoOp = e;
       }), "crear");
     }
     if (accion === "resolver_orden") {
-      return terminar(await resolverOrden(cuerpo.json, estado, secreto, env, adaptador, ahoraMs, (r) => {
+      return terminar(await resolverOrden(request, cuerpo.json, estado, secreto, env, adaptador, ahoraMs, (r) => {
         rubroLog = r;
       }, (e) => {
         estadoOp = e;
       }), "resolver");
     }
     if (accion === "reembolsar") {
-      return terminar(await reembolsar(cuerpo.json, estado, secreto, env, adaptador, (r) => {
+      return terminar(await reembolsar(request, cuerpo.json, estado, secreto, env, adaptador, (r) => {
         rubroLog = r;
       }, (e) => {
         estadoOp = e;
@@ -208,14 +209,14 @@ export async function manejarDonaciones(request, opciones = {}) {
       if (!esRubro(rubro)) return terminar(error(400, "solicitud_invalida", TEXTOS.solicitudInvalida), "validacion");
       rubroLog = rubro;
       estado.rubros[rubro].cubierto = !estado.rubros[rubro].cubierto;
-      return terminar(respuestaConEstado(200, snapshot(estado, env), estado, secreto), "ok");
+      return terminar(respuestaConEstado(200, snapshot(estado, env), estado, secreto, request, env), "ok");
     }
     if (accion === "reiniciar_demo") {
       const fresco = estadoInicial(ahoraMs);
-      return terminar(respuestaConEstado(200, snapshot(fresco, env), fresco, secreto), "ok");
+      return terminar(respuestaConEstado(200, snapshot(fresco, env), fresco, secreto, request, env), "ok");
     }
     if (accion === "cartas_donante") {
-      return terminar(cartasDonante(cuerpo.json, estado, secreto, env), "cartas");
+      return terminar(cartasDonante(request, cuerpo.json, estado, secreto, env), "cartas");
     }
     if (accion === "simular_webhook") {
       return terminar(await simularWebhook(request, cuerpo.json, estado, env), "simular_webhook");
@@ -226,11 +227,11 @@ export async function manejarDonaciones(request, opciones = {}) {
       if (!resultado.ok) {
         const http = resultado.codigo === "solicitud_invalida" ? 400 : 409;
         return terminar(
-          respuestaConEstado(http, { tipo: "error", codigo: resultado.codigo, cartas: cartasPublicas(estado.cartas) }, estado, secreto),
+          respuestaConEstado(http, { tipo: "error", codigo: resultado.codigo, cartas: cartasPublicas(estado.cartas) }, estado, secreto, request, env),
           resultado.codigo,
         );
       }
-      return terminar(respuestaConEstado(200, snapshot(estado, env), estado, secreto), "ok");
+      return terminar(respuestaConEstado(200, snapshot(estado, env), estado, secreto, request, env), "ok");
     }
     return terminar(error(400, "solicitud_invalida", TEXTOS.solicitudInvalida), "accion");
   } catch (err) {
@@ -241,7 +242,7 @@ export async function manejarDonaciones(request, opciones = {}) {
   }
 }
 
-async function crearOrden(json, estado, secreto, env, adaptador, ahoraMs, setRubro, setEstado) {
+async function crearOrden(request, json, estado, secreto, env, adaptador, ahoraMs, setRubro, setEstado) {
   const { rubro, montoMxn, idempotencyKey } = json;
   if (!esRubro(rubro) || !montoValido(montoMxn) || !idempotencyValida(idempotencyKey)) {
     return error(400, "solicitud_invalida", TEXTOS.solicitudInvalida);
@@ -255,7 +256,7 @@ async function crearOrden(json, estado, secreto, env, adaptador, ahoraMs, setRub
     const op = buscarOp(estado, previa);
     if (op) {
       setEstado(op.estado);
-      return respuestaConEstado(200, snapshot(estado, env, { duplicada: true, operacion: operacionPublica(op) }), estado, secreto);
+      return respuestaConEstado(200, snapshot(estado, env, { duplicada: true, operacion: operacionPublica(op) }), estado, secreto, request, env);
     }
   }
   const referenciaOpaca = crearReferenciaOpaca(rubro);
@@ -281,10 +282,10 @@ async function crearOrden(json, estado, secreto, env, adaptador, ahoraMs, setRub
   agregarOp(estado, op);
   recordarIk(estado, `c:${idempotencyKey}`, op.id);
   setEstado(op.estado);
-  return respuestaConEstado(200, snapshot(estado, env, { operacion: operacionPublica(op) }), estado, secreto);
+  return respuestaConEstado(200, snapshot(estado, env, { operacion: operacionPublica(op) }), estado, secreto, request, env);
 }
 
-async function resolverOrden(json, estado, secreto, env, adaptador, ahoraMs, setRubro, setEstado) {
+async function resolverOrden(request, json, estado, secreto, env, adaptador, ahoraMs, setRubro, setEstado) {
   const { ordenId, idempotencyKey, resultado } = json;
   if (!ordenIdValido(ordenId) || !idempotencyValida(idempotencyKey) || !RESULTADOS_RESOLVER.includes(resultado)) {
     return error(400, "solicitud_invalida", TEXTOS.solicitudInvalida);
@@ -300,6 +301,8 @@ async function resolverOrden(json, estado, secreto, env, adaptador, ahoraMs, set
         snapshot(estado, env, { duplicada: true, operacion: operacionPublica(op) }),
         estado,
         secreto,
+        request,
+        env,
       );
     }
   }
@@ -314,6 +317,8 @@ async function resolverOrden(json, estado, secreto, env, adaptador, ahoraMs, set
       snapshot(estado, env, { duplicada: true, operacion: operacionPublica(op) }),
       estado,
       secreto,
+      request,
+      env,
     );
   }
 
@@ -327,13 +332,13 @@ async function resolverOrden(json, estado, secreto, env, adaptador, ahoraMs, set
     op.estado = "cancelada";
     recordarIk(estado, `r:${idempotencyKey}`, op.id);
     setEstado(op.estado);
-    return respuestaConEstado(200, snapshot(estado, env, { operacion: operacionPublica(op) }), estado, secreto);
+    return respuestaConEstado(200, snapshot(estado, env, { operacion: operacionPublica(op) }), estado, secreto, request, env);
   }
   if (resultado === "rechazar") {
     op.estado = "rechazada";
     recordarIk(estado, `r:${idempotencyKey}`, op.id);
     setEstado(op.estado);
-    return respuestaConEstado(200, snapshot(estado, env, { operacion: operacionPublica(op) }), estado, secreto);
+    return respuestaConEstado(200, snapshot(estado, env, { operacion: operacionPublica(op) }), estado, secreto, request, env);
   }
   if (resultado === "en_revision") {
     op.estado = "en_revision";
@@ -344,6 +349,8 @@ async function resolverOrden(json, estado, secreto, env, adaptador, ahoraMs, set
       snapshot(estado, env, { operacion: operacionPublica(op), mensaje: TEXTOS.enRevision }),
       estado,
       secreto,
+      request,
+      env,
     );
   }
 
@@ -356,6 +363,8 @@ async function resolverOrden(json, estado, secreto, env, adaptador, ahoraMs, set
       { tipo: "error", codigo: "discrepancia", mensaje: TEXTOS.discrepancia, operacion: operacionPublica(op), rubros: estado.rubros },
       estado,
       secreto,
+      request,
+      env,
     );
   }
 
@@ -371,10 +380,12 @@ async function resolverOrden(json, estado, secreto, env, adaptador, ahoraMs, set
     }),
     estado,
     secreto,
+    request,
+    env,
   );
 }
 
-async function reembolsar(json, estado, secreto, env, adaptador, setRubro, setEstado) {
+async function reembolsar(request, json, estado, secreto, env, adaptador, setRubro, setEstado) {
   const { ordenId, idempotencyKey } = json;
   if (!ordenIdValido(ordenId) || !idempotencyValida(idempotencyKey)) {
     return error(400, "solicitud_invalida", TEXTOS.solicitudInvalida);
@@ -390,6 +401,8 @@ async function reembolsar(json, estado, secreto, env, adaptador, setRubro, setEs
         snapshot(estado, env, { duplicada: true, operacion: operacionPublica(op) }),
         estado,
         secreto,
+        request,
+        env,
       );
     }
   }
@@ -404,6 +417,8 @@ async function reembolsar(json, estado, secreto, env, adaptador, setRubro, setEs
       snapshot(estado, env, { duplicada: true, operacion: operacionPublica(op) }),
       estado,
       secreto,
+      request,
+      env,
     );
   }
   if (op.estado !== "confirmada") {
@@ -415,14 +430,14 @@ async function reembolsar(json, estado, secreto, env, adaptador, setRubro, setEs
   op.estado = "reembolsada";
   recordarIk(estado, `f:${idempotencyKey}`, op.id);
   setEstado(op.estado);
-  return respuestaConEstado(200, snapshot(estado, env, { operacion: operacionPublica(op) }), estado, secreto);
+  return respuestaConEstado(200, snapshot(estado, env, { operacion: operacionPublica(op) }), estado, secreto, request, env);
 }
 
 async function simularWebhook(request, json, estado, env) {
   const ordenId = json.ordenId;
   const eventId = String(json.event_id ?? "");
   const tipo = String(json.event_type ?? "PAYMENT.CAPTURE.COMPLETED");
-  if (!ordenIdValido(ordenId) || !eventId) {
+  if (!ordenIdValido(ordenId) || !eventoIdValido(eventId)) {
     return error(400, "solicitud_invalida", TEXTOS.solicitudInvalida);
   }
   const op = buscarOp(estado, ordenId);
@@ -451,7 +466,7 @@ async function simularWebhook(request, json, estado, env) {
   return manejarWebhook(webhookReq, { env });
 }
 
-function cartasDonante(json, estado, secreto, env) {
+function cartasDonante(request, json, estado, secreto, env) {
   const { permiso, ordenId } = json;
   if (!ordenIdValido(ordenId)) return error(400, "solicitud_invalida", TEXTOS.solicitudInvalida);
   const op = buscarOp(estado, ordenId);
@@ -459,7 +474,7 @@ function cartasDonante(json, estado, secreto, env) {
   const resultado = aplicarPermisoDonante(estado.cartas, permiso);
   if (!resultado.ok) return error(400, "solicitud_invalida", TEXTOS.solicitudInvalida);
   estado.cartas = resultado.cartas;
-  return respuestaConEstado(200, snapshot(estado, env, { operacion: operacionPublica(op) }), estado, secreto);
+  return respuestaConEstado(200, snapshot(estado, env, { operacion: operacionPublica(op) }), estado, secreto, request, env);
 }
 
 export async function manejarWebhook(request, opciones = {}) {
@@ -518,11 +533,11 @@ export async function manejarWebhook(request, opciones = {}) {
   const tipo = String(verificacion.tipo ?? payload.event_type ?? "");
   accion = tipo || "webhook";
 
-  if (!eventId) {
+  if (!eventoIdValido(eventId)) {
     return terminar(error(400, "solicitud_invalida", TEXTOS.solicitudInvalida), "evento");
   }
   if (estado.wh.includes(eventId)) {
-    return terminar(respuestaConEstado(200, { duplicado: true }, estado, secreto), "duplicado");
+    return terminar(respuestaConEstado(200, { duplicado: true }, estado, secreto, request, env), "duplicado");
   }
 
   const recurso = payload.resource ?? {};
@@ -530,7 +545,7 @@ export async function manejarWebhook(request, opciones = {}) {
   const op = buscarOp(estado, ordenId);
   if (!op) {
     recordarWebhook(estado, eventId);
-    return terminar(respuestaConEstado(200, snapshot(estado, env, { ignorado: true }), estado, secreto), "ignorado");
+    return terminar(respuestaConEstado(200, snapshot(estado, env, { ignorado: true }), estado, secreto, request, env), "ignorado");
   }
   rubroLog = op.rubro;
 
@@ -544,15 +559,24 @@ export async function manejarWebhook(request, opciones = {}) {
     Math.round(monto * 100) === Math.round(op.monto * 100);
 
   if (!coincide) {
+    recordarWebhook(estado, eventId);
+    if (op.estado === "confirmada" || op.estado === "reembolsada" || op.contabilizada) {
+      estadoOp = op.estado;
+      return terminar(
+        respuestaConEstado(200, snapshot(estado, env, { ignorado: true, operacion: operacionPublica(op) }), estado, secreto, request, env),
+        "terminal",
+      );
+    }
     op.estado = "discrepancia";
     estadoOp = op.estado;
-    recordarWebhook(estado, eventId);
     return terminar(
       respuestaConEstado(
         422,
         { tipo: "error", codigo: "discrepancia", mensaje: TEXTOS.discrepancia, operacion: operacionPublica(op) },
         estado,
         secreto,
+        request,
+        env,
       ),
       "discrepancia",
     );
@@ -563,14 +587,14 @@ export async function manejarWebhook(request, opciones = {}) {
       recordarWebhook(estado, eventId);
       estadoOp = op.estado;
       return terminar(
-        respuestaConEstado(200, snapshot(estado, env, { duplicado: true, operacion: operacionPublica(op) }), estado, secreto),
+        respuestaConEstado(200, snapshot(estado, env, { duplicado: true, operacion: operacionPublica(op) }), estado, secreto, request, env),
         "duplicado",
       );
     }
     if (op.estado !== "en_revision" && op.estado !== "creada") {
       recordarWebhook(estado, eventId);
       estadoOp = op.estado;
-      return terminar(respuestaConEstado(200, snapshot(estado, env, { operacion: operacionPublica(op) }), estado, secreto), "ok");
+      return terminar(respuestaConEstado(200, snapshot(estado, env, { operacion: operacionPublica(op) }), estado, secreto, request, env), "ok");
     }
     confirmarOp(estado, op, ahoraMs);
     recordarWebhook(estado, eventId);
@@ -585,6 +609,8 @@ export async function manejarWebhook(request, opciones = {}) {
         }),
         estado,
         secreto,
+        request,
+        env,
       ),
       "ok",
     );
@@ -595,7 +621,7 @@ export async function manejarWebhook(request, opciones = {}) {
       recordarWebhook(estado, eventId);
       estadoOp = op.estado;
       return terminar(
-        respuestaConEstado(200, { duplicado: true, operacion: operacionPublica(op) }, estado, secreto),
+        respuestaConEstado(200, { duplicado: true, operacion: operacionPublica(op) }, estado, secreto, request, env),
         "duplicado",
       );
     }
@@ -608,12 +634,12 @@ export async function manejarWebhook(request, opciones = {}) {
     op.estado = "reembolsada";
     recordarWebhook(estado, eventId);
     estadoOp = op.estado;
-    return terminar(respuestaConEstado(200, snapshot(estado, env, { operacion: operacionPublica(op) }), estado, secreto), "ok");
+    return terminar(respuestaConEstado(200, snapshot(estado, env, { operacion: operacionPublica(op) }), estado, secreto, request, env), "ok");
   }
 
   recordarWebhook(estado, eventId);
   estadoOp = op.estado;
-  return terminar(respuestaConEstado(200, snapshot(estado, env, { ignorado: true }), estado, secreto), "ignorado");
+  return terminar(respuestaConEstado(200, snapshot(estado, env, { ignorado: true }), estado, secreto, request, env), "ignorado");
 }
 
 export function metodoNoPermitidoDonaciones() {
