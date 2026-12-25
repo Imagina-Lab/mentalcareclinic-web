@@ -35,14 +35,27 @@ const carteles = {
   whatsappMessage={consulta.whatsappMessage}
 >
   <div class="page">
-    <header class="wrap">
-      <p class="eyebrow">{consulta.eyebrow}</p>
-      <h1>{consulta.h1}</h1>
-      <p class="lead">{consulta.lead}</p>
-      <p>{consulta.avisoIndependiente}</p>
-      <p>{consulta.intro}</p>
-      <p>{consulta.costo}</p>
-      <CtaRow unidad="consulta" message={consulta.whatsappMessage} agendarConsulta />
+    <header class="pagina-encabezado pagina-encabezado--panorama">
+      <img
+        class="pagina-encabezado__fondo"
+        src="/instalaciones/mcc-consultorio-1200.webp"
+        srcset="/instalaciones/mcc-consultorio-800.webp 800w, /instalaciones/mcc-consultorio-1200.webp 1200w"
+        sizes="100vw"
+        width="1200"
+        height="1200"
+        alt="Consultorio con sofá gris, lámpara de pie y escritorio de madera."
+        decoding="async"
+      />
+      <div class="pagina-encabezado__velo" aria-hidden="true"></div>
+      <div class="wrap pagina-encabezado__contenido">
+        <p class="eyebrow">{consulta.eyebrow}</p>
+        <h1>{consulta.h1}</h1>
+        <p class="lead">{consulta.lead}</p>
+        <p>{consulta.avisoIndependiente}</p>
+        <p>{consulta.intro}</p>
+        <p>{consulta.costo}</p>
+        <CtaRow unidad="consulta" message={consulta.whatsappMessage} agendarConsulta />
+      </div>
     </header>
 
     <section class="wrap block">
@@ -50,23 +63,16 @@ const carteles = {
       <p>{consulta.enfoque}</p>
       <p>{consulta.espacio}</p>
       <figure class="frame gallery-foto gallery-foto--consultorio">
-        <picture>
-          <source
-            type="image/webp"
-            srcset="/fotos/consultorio-psiquiatria-01-800.webp 800w, /fotos/consultorio-psiquiatria-01-880-max.webp 880w"
-            sizes="(min-width: 720px) 440px, 100vw"
-          />
-          <img
-            src="/fotos/consultorio-psiquiatria-01-880-max.jpg"
-            srcset="/fotos/consultorio-psiquiatria-01-800.jpg 800w, /fotos/consultorio-psiquiatria-01-880-max.jpg 880w"
-            sizes="(min-width: 720px) 440px, 100vw"
-            width="880"
-            height="1600"
-            alt={consulta.fotoConsultorio}
-            loading="lazy"
-            decoding="async"
-          />
-        </picture>
+        <img
+          src="/instalaciones/mcc-consultorio-800.webp"
+          srcset="/instalaciones/mcc-consultorio-480.webp 480w, /instalaciones/mcc-consultorio-800.webp 800w, /instalaciones/mcc-consultorio-1200.webp 1200w"
+          sizes="(min-width: 720px) 440px, 100vw"
+          width="800"
+          height="800"
+          alt="Consultorio con sofá gris, lámpara de pie y escritorio de madera."
+          loading="lazy"
+          decoding="async"
+        />
       </figure>
       <div class="areas">
         {

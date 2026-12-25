@@ -67,22 +67,9 @@ try {
       }
       if (ruta === "/") {
         const principal = imagenes[0];
-        if (!principal) fallar("/: falta la imagen de la fachada, que es el LCP");
-        else if (principal.loading === "lazy" || principal.prioridad !== "high") {
-          fallar("/: la fachada (LCP) debe ir eager y con fetchpriority=high");
-        }
-        if (vista.width >= 1080) {
-          const servida = await pagina.evaluate(async () => {
-            const img = document.querySelector("main img");
-            if (img.decode) await img.decode();
-            return {
-              muestra: Math.round(img.getBoundingClientRect().width),
-              natural: img.naturalWidth,
-            };
-          });
-          if (!servida.natural || servida.natural > 600) {
-            fallar(`/ escritorio: la portada se sirve a ${servida.natural}px y se muestra a ${servida.muestra}px`);
-          }
+        if (!principal) fallar("/: falta la primera foto de Instalaciones");
+        else if (!principal.ancho || !principal.alto) {
+          fallar("/: la primera foto de Instalaciones debe declarar dimensiones");
         }
       }
 

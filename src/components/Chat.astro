@@ -1,70 +1,160 @@
 ---
 import { chatActivoEnBuild } from "../config/chat";
-import { chatUi, saludoChat } from "../content/chat";
-import { rotuloLlamada, rotuloWhatsapp, unidades } from "../config/site";
+import { advertenciasChat, chatUi, saludoApertura } from "../content/chat";
+import { rotuloAgendar, rotuloLlamada, rotuloWhatsapp, unidades, whatsappHref } from "../config/site";
+import { home } from "../content/home";
 
 const activo = chatActivoEnBuild();
-const general = unidades.residencial;
-const whatsapp = `https://wa.me/${general.whatsapp.waNumero}`;
+const residencial = unidades.residencial;
+const consulta = unidades.consulta;
+const whatsappResidencial = whatsappHref("residencial", home.whatsappMessage);
+const whatsappConsulta = whatsappHref("consulta", home.whatsappConsulta);
 ---
 <section class="wrap block chat" aria-labelledby="chat-titulo">
   <h2 id="chat-titulo" class="sr-only">Asistente informativo</h2>
-  <p class="chat-aviso">Este es un asistente informativo automatizado; no sustituye la atención médica ni psicológica. Por favor, no escriba datos médicos, síntomas, diagnósticos ni datos de otras personas. En caso de emergencia, no use este chat: llame al <a href="tel:911" data-unidad="emergencia" aria-label="Llame al 911">911</a> o a la Línea de la Vida (<a href="tel:8009112000" data-unidad="emergencia" aria-label="Llame al 800 911 2000">800 911 2000</a>). Consulte el <a href="/avisodeprivacidad">Aviso de privacidad</a>.</p>
   {
-    activo ? (
+    activo && (
       <div class="chat-caja" data-chat data-max-turnos={String(chatUi.maxTurnos)}>
-        <div class="chat-historial" data-chat-historial aria-live="polite">
-          <div class="chat-mensaje chat-mensaje--asistente" data-chat-saludo>
-            {saludoChat.map((parrafo) => (
-              <p>{parrafo}</p>
-            ))}
+        <div class="chat-mensajes chat-historial" data-chat-historial aria-live="polite">
+          <div class="chat-mensaje chat-mensaje--asistente" data-chat-saludo data-chat-paso="1">
+            <p>{saludoApertura}</p>
           </div>
+          <div class="chat-mensaje chat-mensaje--asistente" data-chat-saludo data-chat-paso="2" hidden>
+            <p>
+              {advertenciasChat.avisoAntes}<a href="tel:911" data-unidad="emergencia" aria-label="Llame al 911">911</a>{advertenciasChat.emergenciaEntre}<a href="tel:8009112000" data-unidad="emergencia" aria-label="Llame al 800 911 2000">800 911 2000</a>{advertenciasChat.emergenciaDespues}<a href="/avisodeprivacidad">{advertenciasChat.privacidadEnlace}</a>{advertenciasChat.privacidadDespues}
+            </p>
+            <p>
+              {advertenciasChat.residencialAntes}<a href={advertenciasChat.whatsappResidencial} data-track="whatsapp" data-unidad="residencial" target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp al ${advertenciasChat.residencialNumero}`}>{advertenciasChat.residencialNumero}</a>{advertenciasChat.residencialDespues}{advertenciasChat.consultaAntes}<a href={advertenciasChat.whatsappConsulta} data-track="whatsapp" data-unidad="consulta" target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp al ${advertenciasChat.consultaNumero}`}>{advertenciasChat.consultaNumero}</a>{advertenciasChat.consultaDespues}
+            </p>
+          </div>
+          <p class="chat-iniciar">
+            <button class="btn btn-primary" type="button" data-chat-iniciar>{chatUi.iniciar}</button>
+          </p>
         </div>
-        <form class="chat-form" data-chat-form>
+        <form class="chat-form" data-chat-form hidden>
           <label for="chat-mensaje">{chatUi.etiquetaCampo}</label>
-          <textarea id="chat-mensaje" name="mensaje" maxlength={chatUi.maxMensaje} rows="3" required></textarea>
-          <button class="btn btn-primary" type="submit">{chatUi.enviar}</button>
+          <textarea
+            id="chat-mensaje"
+            name="mensaje"
+            maxlength={chatUi.maxMensaje}
+            rows="2"
+            required
+            disabled
+          ></textarea>
+          <button class="btn btn-primary" type="submit" disabled>{chatUi.enviar}</button>
         </form>
         <p class="chat-estado" data-chat-estado hidden></p>
-        <p>
-          <a
-            class="btn btn-ghost"
-            href={whatsapp}
-            data-track="whatsapp"
-            data-unidad="general"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={rotuloWhatsapp(general.whatsapp.display)}
-          >
-            WhatsApp
-          </a>
-        </p>
       </div>
+    )
+  }
+  {
+    activo ? (
+      <noscript>
+        <div class="chat-apagado chat-respaldo" data-chat-respaldo>
+          <p>{chatUi.respaldoTitulo}</p>
+          <p>{chatUi.respaldoResidencial}</p>
+          <div class="cta-row">
+            <a
+              class="btn btn-primary"
+              href={whatsappResidencial}
+              data-track="whatsapp"
+              data-unidad="residencial"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={rotuloWhatsapp(residencial.whatsapp.display)}
+            >
+              WhatsApp
+            </a>
+            <a
+              class="btn btn-ghost"
+              href={residencial.llamada.href}
+              data-track="llamada"
+              data-unidad="residencial"
+              aria-label={rotuloLlamada(residencial.llamada.display)}
+            >
+              Llame al <span class="num">{residencial.llamada.display}</span>
+            </a>
+          </div>
+          <p>{chatUi.respaldoConsulta}</p>
+          <div class="cta-row">
+            <a
+              class="btn btn-primary"
+              href={whatsappConsulta}
+              data-track="whatsapp"
+              data-unidad="consulta"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={rotuloAgendar(consulta.whatsapp.display)}
+            >
+              Agendar en Consulta Externa: <span class="num">{consulta.whatsapp.display}</span>
+            </a>
+            <a
+              class="btn btn-ghost"
+              href={consulta.llamada.href}
+              data-track="llamada"
+              data-unidad="consulta"
+              aria-label={`Agendar en Consulta Externa: ${consulta.llamada.display}`}
+            >
+              Agendar en Consulta Externa: <span class="num">{consulta.llamada.display}</span>
+            </a>
+          </div>
+          <p>
+            Consulte el <a href="/avisodeprivacidad">Aviso de privacidad</a>.
+          </p>
+        </div>
+      </noscript>
     ) : (
-      <div class="panel panel-accent chat-apagado">
-        <p>{chatUi.whatsappApagado}</p>
+      <div class="chat-apagado chat-respaldo" data-chat-respaldo>
+        <p>{chatUi.respaldoTitulo}</p>
+        <p>{chatUi.respaldoResidencial}</p>
         <div class="cta-row">
           <a
             class="btn btn-primary"
-            href={whatsapp}
+            href={whatsappResidencial}
             data-track="whatsapp"
-            data-unidad="general"
+            data-unidad="residencial"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={rotuloWhatsapp(general.whatsapp.display)}
+            aria-label={rotuloWhatsapp(residencial.whatsapp.display)}
           >
             WhatsApp
           </a>
           <a
             class="btn btn-ghost"
-            href={general.llamada.href}
+            href={residencial.llamada.href}
             data-track="llamada"
-            data-unidad="general"
-            aria-label={rotuloLlamada(general.llamada.display)}
+            data-unidad="residencial"
+            aria-label={rotuloLlamada(residencial.llamada.display)}
           >
-            Llame al <span class="num">{general.llamada.display}</span>
+            Llame al <span class="num">{residencial.llamada.display}</span>
           </a>
         </div>
+        <p>{chatUi.respaldoConsulta}</p>
+        <div class="cta-row">
+          <a
+            class="btn btn-primary"
+            href={whatsappConsulta}
+            data-track="whatsapp"
+            data-unidad="consulta"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={rotuloAgendar(consulta.whatsapp.display)}
+          >
+            Agendar en Consulta Externa: <span class="num">{consulta.whatsapp.display}</span>
+          </a>
+          <a
+            class="btn btn-ghost"
+            href={consulta.llamada.href}
+            data-track="llamada"
+            data-unidad="consulta"
+            aria-label={`Agendar en Consulta Externa: ${consulta.llamada.display}`}
+          >
+            Agendar en Consulta Externa: <span class="num">{consulta.llamada.display}</span>
+          </a>
+        </div>
+        <p>
+          Consulte el <a href="/avisodeprivacidad">Aviso de privacidad</a>.
+        </p>
       </div>
     )
   }

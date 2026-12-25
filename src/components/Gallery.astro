@@ -1,72 +1,40 @@
 ---
 import { home } from "../content/home";
 
-const patio =
-  "Patio de la casa con mesa y sillas bajo una sombrilla, y fachada blanca de dos niveles con marcos rojos";
-const anchosPatio = [400, 600, 800, 1170];
-const sizesPatio = "(min-width: 800px) 550px, (min-width: 600px) 585px, 100vw";
+const tarjetas = [
+  {
+    nombre: "fachada",
+    alt: "Fachada blanca de la residencia con marcos terracota y una mesa bajo la sombrilla.",
+  },
+  {
+    nombre: "consultorio",
+    alt: "Consultorio con sofá gris, lámpara de pie y escritorio de madera.",
+  },
+  {
+    nombre: "dormitorio",
+    alt: "Cama individual con cabecera de metal junto a una ventana con vista a los árboles.",
+  },
+];
 ---
 <section class="wrap block" id="instalaciones">
   <h2>{home.galeriaTitulo}</h2>
   <p>{home.galeriaTexto}</p>
-  <div class="gallery">
-    <figure class="frame gallery-foto gallery-foto--patio">
-      <picture>
-        <source
-          type="image/webp"
-          srcset={anchosPatio.map((n) => `/carteles/galeria-patio-fachada-${n}.webp ${n}w`).join(", ")}
-          sizes={sizesPatio}
-        />
-        <img
-          src="/carteles/galeria-patio-fachada-600.jpg"
-          srcset={anchosPatio.map((n) => `/carteles/galeria-patio-fachada-${n}.jpg ${n}w`).join(", ")}
-          sizes={sizesPatio}
-          width="600"
-          height="600"
-          alt={patio}
-          loading="eager"
-          decoding="async"
-          fetchpriority="high"
-        />
-      </picture>
-    </figure>
-    <figure class="frame gallery-foto gallery-foto--consultorio">
-      <picture>
-        <source
-          type="image/webp"
-          srcset="/fotos/consultorio-psiquiatria-01-800.webp 800w, /fotos/consultorio-psiquiatria-01-880-max.webp 880w"
-          sizes="(min-width: 1080px) 340px, (min-width: 720px) min(46vw, 440px), min(100vw, 440px)"
-        />
-        <img
-          src="/fotos/consultorio-psiquiatria-01-880-max.jpg"
-          srcset="/fotos/consultorio-psiquiatria-01-800.jpg 800w, /fotos/consultorio-psiquiatria-01-880-max.jpg 880w"
-          sizes="(min-width: 1080px) 340px, (min-width: 720px) min(46vw, 440px), min(100vw, 440px)"
-          width="880"
-          height="1600"
-          alt="Consultorio con escritorio, silla y sofá"
-          loading="lazy"
-          decoding="async"
-        />
-      </picture>
-    </figure>
-    <figure class="frame gallery-foto gallery-foto--dormitorio">
-      <picture>
-        <source
-          type="image/webp"
-          srcset="/fotos/dormitorio-comun-bano-01-horizontal-800.webp 800w, /fotos/dormitorio-comun-bano-01-horizontal-1600.webp 1600w"
-          sizes="(min-width: 1080px) 360px, (min-width: 720px) min(46vw, 800px), min(100vw, 800px)"
-        />
-        <img
-          src="/fotos/dormitorio-comun-bano-01-horizontal-1600.jpg"
-          srcset="/fotos/dormitorio-comun-bano-01-horizontal-800.jpg 800w, /fotos/dormitorio-comun-bano-01-horizontal-1600.jpg 1600w"
-          sizes="(min-width: 1080px) 360px, (min-width: 720px) min(46vw, 800px), min(100vw, 800px)"
-          width="1600"
-          height="1200"
-          alt="Habitación con cama individual, ventana amplia con luz natural, planta y puerta de baño"
-          loading="lazy"
-          decoding="async"
-        />
-      </picture>
-    </figure>
+  <div class="gallery gallery--instalaciones">
+    {
+      tarjetas.map((tarjeta) => (
+        <figure class="frame gallery-foto">
+          <img
+            src={`/instalaciones/mcc-${tarjeta.nombre}-800.webp`}
+            srcset={`/instalaciones/mcc-${tarjeta.nombre}-480.webp 480w, /instalaciones/mcc-${tarjeta.nombre}-800.webp 800w, /instalaciones/mcc-${tarjeta.nombre}-1200.webp 1200w`}
+            sizes="(min-width: 720px) calc((min(1120px, 100vw - 2rem) - 2.5rem) / 3), calc(100vw - 2rem)"
+            width="800"
+            height="800"
+            alt={tarjeta.alt}
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+      ))
+    }
   </div>
 </section>
