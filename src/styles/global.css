@@ -1661,6 +1661,17 @@ a.mapa-enlace {
   scroll-margin-top: 84px;
 }
 
+.page-donaciones h1[tabindex="-1"],
+.page-donaciones h2[tabindex="-1"] {
+  scroll-margin-top: 84px;
+}
+
+.page-donaciones h1[tabindex="-1"]:focus,
+.page-donaciones h2[tabindex="-1"]:focus {
+  outline: 3px solid var(--mcc-foco);
+  outline-offset: 2px;
+}
+
 .don-rubros {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

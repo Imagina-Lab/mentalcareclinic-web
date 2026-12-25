@@ -18,6 +18,16 @@ const NOMBRES = {
   donde_mas_se_necesite: "Donde más se necesite",
 };
 
+const ETIQUETAS_ESTADO = {
+  creada: "Creada",
+  confirmada: "Confirmada",
+  en_revision: "En revisión",
+  cancelada: "Cancelada",
+  rechazada: "Rechazada",
+  discrepancia: "Discrepancia",
+  reembolsada: "Reembolsada",
+};
+
 const LUZMAR = {
   fondo:
     "El Fondo para el Cuidado Mental reúne aportaciones voluntarias únicas en pesos mexicanos. Usted elige un destino y la asociación asigna los apoyos con criterios de necesidad. Esta página es un prototipo de prueba: no hay cargos reales.",
@@ -120,7 +130,22 @@ async function apiPost(cuerpo) {
   });
 }
 
-function mostrarPaso(nombre) {
+function tituloDelPaso(nombre) {
+  if (nombre === "seleccion") return document.querySelector(".don-portada h1");
+  if (nombre === "revision") return document.querySelector(".don-revision h2");
+  if (nombre === "paypal") return document.querySelector(".don-paypal h2");
+  if (nombre === "resultado") return document.querySelector("[data-resultado-titulo]");
+  return null;
+}
+
+function enfocarTituloPaso(nombre) {
+  const titulo = tituloDelPaso(nombre);
+  if (!(titulo instanceof HTMLElement)) return;
+  if (!titulo.hasAttribute("tabindex")) titulo.setAttribute("tabindex", "-1");
+  titulo.focus({ preventScroll: true });
+}
+
+function mostrarPaso(nombre, opciones = {}) {
   const caja = raiz();
   if (!caja) return;
   for (const nodo of caja.querySelectorAll("[data-paso]")) {
@@ -129,6 +154,21 @@ function mostrarPaso(nombre) {
   }
   guardarSeleccion({ paso: nombre });
   window.scrollTo({ top: 0, behavior: "instant" });
+  if (opciones.enfocar !== false) enfocarTituloPaso(nombre);
+}
+
+function ocultarMensajeSiDuplicaTitulo() {
+  const titulo = document.querySelector("[data-resultado-titulo]");
+  const mensaje = document.querySelector("[data-resultado-mensaje]");
+  if (!(mensaje instanceof HTMLElement)) return;
+  const textoMensaje = (mensaje.textContent || "").trim();
+  const textoTitulo = (titulo?.textContent || "").trim();
+  if (!textoMensaje || textoMensaje === textoTitulo) {
+    mensaje.hidden = true;
+    mensaje.textContent = "";
+    return;
+  }
+  mensaje.hidden = false;
 }
 
 function textoEstado(nodo, texto) {
@@ -164,8 +204,8 @@ function restaurarSeleccion() {
   }
   const monto = document.querySelector("[data-monto]");
   if (monto instanceof HTMLInputElement && sel.monto) monto.value = String(sel.monto);
-  if (sel.paso && sel.paso !== "seleccion") mostrarPaso(sel.paso);
-  else mostrarPaso("seleccion");
+  if (sel.paso && sel.paso !== "seleccion") mostrarPaso(sel.paso, { enfocar: false });
+  else mostrarPaso("seleccion", { enfocar: false });
   if (sel.paso === "revision" || sel.paso === "paypal") llenarRevision();
   if (sel.ordenId && (sel.paso === "resultado" || sel.paso === "paypal")) {
     consultarOrden(sel.ordenId, false);
@@ -183,7 +223,7 @@ function llenarRevision() {
 function pintarResultado(cuerpo) {
   const op = cuerpo?.operacion;
   if (!op) return;
-  mostrarPaso("resultado");
+  mostrarPaso("resultado", { enfocar: false });
   const titulo = document.querySelector("[data-resultado-titulo]");
   const mensaje = document.querySelector("[data-resultado-mensaje]");
   const aclaracion = document.querySelector("[data-resultado-aclaracion]");
@@ -199,7 +239,10 @@ function pintarResultado(cuerpo) {
   if (folio) folio.textContent = op.folio || "Sin folio";
   if (destino) destino.textContent = NOMBRES[op.rubro] || op.rubro;
   if (monto) monto.textContent = `${formatoMxn(op.monto)} MXN`;
-  if (estado) estado.textContent = op.estado;
+  if (estado instanceof HTMLElement) {
+    estado.dataset.estado = op.estado || "";
+    estado.textContent = ETIQUETAS_ESTADO[op.estado] || op.estado;
+  }
   if (cartas instanceof HTMLElement) cartas.hidden = true;
   if (reembolso instanceof HTMLElement) reembolso.hidden = true;
   if (tardio instanceof HTMLElement) tardio.hidden = true;
@@ -207,10 +250,7 @@ function pintarResultado(cuerpo) {
 
   if (op.estado === "confirmada") {
     if (titulo) titulo.textContent = TEXTOS.gracias;
-    if (mensaje instanceof HTMLElement) {
-      mensaje.hidden = true;
-      mensaje.textContent = "";
-    }
+    if (mensaje instanceof HTMLElement) mensaje.textContent = TEXTOS.gracias;
     if (aclaracion) aclaracion.textContent = TEXTOS.aclaracion;
     if (cartas instanceof HTMLElement) cartas.hidden = false;
     if (reembolso instanceof HTMLElement) reembolso.hidden = false;
@@ -218,10 +258,7 @@ function pintarResultado(cuerpo) {
     if (duplicado instanceof HTMLElement) duplicado.hidden = true;
   } else if (op.estado === "en_revision") {
     if (titulo) titulo.textContent = TEXTOS.revision;
-    if (mensaje instanceof HTMLElement) {
-      mensaje.hidden = false;
-      mensaje.textContent = TEXTOS.revision;
-    }
+    if (mensaje instanceof HTMLElement) mensaje.textContent = TEXTOS.revision;
     if (aclaracion) aclaracion.textContent = "Consulte el estado antes de intentar de nuevo. Esta prueba no acredita saldo.";
     if (cartas instanceof HTMLElement) cartas.hidden = true;
     if (reembolso instanceof HTMLElement) reembolso.hidden = true;
@@ -230,7 +267,6 @@ function pintarResultado(cuerpo) {
   } else if (op.estado === "cancelada") {
     if (titulo) titulo.textContent = "Aportación cancelada";
     if (mensaje instanceof HTMLElement) {
-      mensaje.hidden = false;
       mensaje.textContent = "La prueba se canceló. No se modificó el saldo del rubro.";
     }
     if (aclaracion) aclaracion.textContent = TEXTOS.aclaracion;
@@ -239,7 +275,6 @@ function pintarResultado(cuerpo) {
   } else if (op.estado === "rechazada") {
     if (titulo) titulo.textContent = "Aportación rechazada";
     if (mensaje instanceof HTMLElement) {
-      mensaje.hidden = false;
       mensaje.textContent = "La prueba fue rechazada. No se modificó el saldo del rubro.";
     }
     if (aclaracion) aclaracion.textContent = TEXTOS.aclaracion;
@@ -247,7 +282,6 @@ function pintarResultado(cuerpo) {
   } else if (op.estado === "discrepancia") {
     if (titulo) titulo.textContent = "La verificación no coincide";
     if (mensaje instanceof HTMLElement) {
-      mensaje.hidden = false;
       mensaje.textContent = "El monto o el receptor no coinciden. No se sumó al rubro.";
     }
     if (aclaracion) aclaracion.textContent = TEXTOS.aclaracion;
@@ -255,13 +289,14 @@ function pintarResultado(cuerpo) {
   } else if (op.estado === "reembolsada") {
     if (titulo) titulo.textContent = "Aportación reembolsada";
     if (mensaje instanceof HTMLElement) {
-      mensaje.hidden = false;
       mensaje.textContent = "El reembolso de prueba revirtió el saldo del rubro una sola vez.";
     }
     if (aclaracion) aclaracion.textContent = TEXTOS.aclaracion;
     if (cartas instanceof HTMLElement) cartas.hidden = true;
     if (reembolso instanceof HTMLElement) reembolso.hidden = true;
   }
+  ocultarMensajeSiDuplicaTitulo();
+  enfocarTituloPaso("resultado");
   guardarSeleccion({ ordenId: op.id, estadoOp: op.estado, paso: "resultado" });
 }
 

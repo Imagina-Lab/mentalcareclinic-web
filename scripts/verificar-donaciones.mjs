@@ -99,6 +99,38 @@ async function comprobarAterrizaje(pagina, titulo, etiqueta) {
   if (!medida.tituloVisible) fallar(`${etiqueta}: el título del paso no está en el primer pantallazo`);
   if (medida.distintivoTop < 69) fallar(`${etiqueta}: el distintivo quedó bajo el encabezado (top ${medida.distintivoTop})`);
   if (medida.tituloTop < 69) fallar(`${etiqueta}: el título quedó bajo el encabezado (top ${medida.tituloTop})`);
+  const foco = await pagina.evaluate((nombreTitulo) => {
+    const activo = document.activeElement;
+    if (!(activo instanceof HTMLElement)) return { ok: false, texto: "", tag: "" };
+    return {
+      ok: (activo.matches("h1, h2") && (activo.textContent || "").includes(nombreTitulo)),
+      texto: activo.textContent || "",
+      tag: activo.tagName,
+    };
+  }, titulo);
+  if (!foco.ok) fallar(`${etiqueta}: el foco quedó en ${foco.tag || "nada"} (${foco.texto.trim()})`);
+}
+
+async function comprobarResultadoSinDuplicado(pagina, etiqueta) {
+  const medida = await pagina.evaluate(() => {
+    const titulo = document.querySelector("[data-resultado-titulo]");
+    const mensaje = document.querySelector("[data-resultado-mensaje]");
+    const estado = document.querySelector("[data-res-estado]");
+    return {
+      titulo: (titulo?.textContent || "").trim(),
+      mensaje: (mensaje?.textContent || "").trim(),
+      mensajeVisible: Boolean(mensaje && mensaje.getClientRects().length > 0 && !mensaje.hidden),
+      estadoTexto: (estado?.textContent || "").trim(),
+      estadoCodigo: estado?.getAttribute("data-estado") || "",
+    };
+  });
+  if (medida.mensajeVisible && (!medida.mensaje || medida.mensaje === medida.titulo)) {
+    fallar(`${etiqueta}: [data-resultado-mensaje] repite el título «${medida.titulo}»`);
+  }
+  if (medida.estadoCodigo && medida.estadoTexto === medida.estadoCodigo) {
+    fallar(`${etiqueta}: el estado visible sigue siendo el código ${medida.estadoCodigo}`);
+  }
+  return medida;
 }
 
 function contraste(frente, fondo) {
@@ -276,6 +308,10 @@ try {
     fallar("falta la aclaración fiscal del resultado");
   }
   if (!/DEMO-\d{8}-[0-9A-F]{4}/.test(exito)) fallar("falta el folio DEMO");
+  const estadoExito = await comprobarResultadoSinDuplicado(pagina, "éxito");
+  if (estadoExito.estadoTexto !== "Confirmada" || estadoExito.estadoCodigo !== "confirmada") {
+    fallar(`el éxito muestra estado «${estadoExito.estadoTexto}» (${estadoExito.estadoCodigo})`);
+  }
   const casilla = pagina.locator("[data-cartas-casilla]");
   if (await casilla.isChecked()) fallar("la casilla de Cartas del patio no inicia desmarcada");
   await pagina.getByRole("button", { name: "Omitir" }).click();
@@ -285,26 +321,46 @@ try {
 
   await pagina.getByRole("button", { name: "Simular reembolso" }).click();
   await pagina.getByRole("heading", { name: "Aportación reembolsada" }).waitFor();
+  const estadoReembolso = await comprobarResultadoSinDuplicado(pagina, "reembolso");
+  if (estadoReembolso.estadoTexto !== "Reembolsada") fallar(`el reembolso muestra estado «${estadoReembolso.estadoTexto}»`);
 
   await pagina.getByRole("button", { name: "Reiniciar demo" }).click();
   await completarHastaRevision(pagina, "valoraciones", "80");
   await pagina.getByRole("button", { name: "Continuar" }).click();
   await pagina.getByRole("button", { name: "Cancelar" }).click();
   await pagina.getByRole("heading", { name: "Aportación cancelada" }).waitFor();
+  const estadoCancelada = await comprobarResultadoSinDuplicado(pagina, "cancelación");
+  if (estadoCancelada.estadoTexto !== "Cancelada") fallar(`la cancelación muestra estado «${estadoCancelada.estadoTexto}»`);
 
   await pagina.getByRole("button", { name: "Volver a la selección" }).click();
   await completarHastaRevision(pagina, "estancia_residencial", "90");
   await pagina.getByRole("button", { name: "Continuar" }).click();
   await pagina.getByRole("button", { name: "Simular rechazo" }).click();
   await pagina.getByRole("heading", { name: "Aportación rechazada" }).waitFor();
+  const estadoRechazo = await comprobarResultadoSinDuplicado(pagina, "rechazo");
+  if (estadoRechazo.estadoTexto !== "Rechazada") fallar(`el rechazo muestra estado «${estadoRechazo.estadoTexto}»`);
 
   await pagina.getByRole("button", { name: "Volver a la selección" }).click();
   await completarHastaRevision(pagina, "donde_mas_se_necesite", "70");
   await pagina.getByRole("button", { name: "Continuar" }).click();
   await pagina.getByRole("button", { name: "Simular aportación en revisión" }).click();
   await pagina.getByRole("heading", { name: "Aportación en revisión" }).waitFor();
+  const estadoRevision = await comprobarResultadoSinDuplicado(pagina, "en revisión");
+  if (estadoRevision.estadoTexto !== "En revisión" || estadoRevision.estadoCodigo !== "en_revision") {
+    fallar(`la revisión muestra estado «${estadoRevision.estadoTexto}» (${estadoRevision.estadoCodigo})`);
+  }
+  const revisionVisible = await pagina.locator("[data-paso='resultado']").innerText();
+  const vecesRevision = revisionVisible.split("Aportación en revisión").length - 1;
+  if (vecesRevision !== 1) fallar(`el resultado en revisión repite el título ${vecesRevision} veces`);
+  if (revisionVisible.includes("en_revision")) fallar("el resultado en revisión muestra el código técnico en_revision");
   await pagina.getByRole("button", { name: "Consultar estado" }).click();
   await pagina.getByRole("heading", { name: "Aportación en revisión" }).waitFor();
+  await comprobarResultadoSinDuplicado(pagina, "en revisión tras consultar");
+  const revisionConsultada = await pagina.locator("[data-paso='resultado']").innerText();
+  const vecesRevisionConsultada = revisionConsultada.split("Aportación en revisión").length - 1;
+  if (vecesRevisionConsultada !== 1) {
+    fallar(`tras consultar, el resultado en revisión repite el título ${vecesRevisionConsultada} veces`);
+  }
 
   const cookies = await contexto.cookies();
   const cookie = cookies.find((item) => item.name === "mcc_donaciones_demo");
@@ -362,6 +418,7 @@ try {
     if (!cuerpoDup.duplicado) fallar("el webhook duplicado no se reconoció");
     await pagina.getByRole("button", { name: "Simular aviso tardío" }).click();
     await pagina.getByRole("heading", { name: "Gracias por apoyar el acceso al cuidado de la salud mental" }).waitFor();
+    await comprobarResultadoSinDuplicado(pagina, "éxito tras aviso tardío");
   }
   void ordenTexto;
   void secretoEstado;
@@ -371,12 +428,15 @@ try {
   await pagina.getByRole("button", { name: "Continuar" }).click();
   await pagina.getByRole("button", { name: "Simular monto incorrecto" }).click();
   await pagina.getByRole("heading", { name: "La verificación no coincide" }).waitFor();
+  const estadoMonto = await comprobarResultadoSinDuplicado(pagina, "monto incorrecto");
+  if (estadoMonto.estadoTexto !== "Discrepancia") fallar(`el monto incorrecto muestra estado «${estadoMonto.estadoTexto}»`);
 
   await pagina.getByRole("button", { name: "Volver a la selección" }).click();
   await completarHastaRevision(pagina, "tratamientos", "46");
   await pagina.getByRole("button", { name: "Continuar" }).click();
   await pagina.getByRole("button", { name: "Simular receptor incorrecto" }).click();
   await pagina.getByRole("heading", { name: "La verificación no coincide" }).waitFor();
+  await comprobarResultadoSinDuplicado(pagina, "receptor incorrecto");
 
   await pagina.getByRole("button", { name: "Reiniciar demo" }).click();
   await pagina.getByRole("button", { name: "Simular Valoraciones cubierto" }).click();

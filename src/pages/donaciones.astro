@@ -19,7 +19,7 @@ import { distintivoPrueba, donaciones } from "../content/donaciones";
     <section class="don-portada wrap" data-paso="seleccion">
       <div class="don-portada-texto">
         <p class="don-rotulo">{donaciones.eyebrow}</p>
-        <h1>{donaciones.h1}</h1>
+        <h1 tabindex="-1">{donaciones.h1}</h1>
         <p class="don-subtitulo">{donaciones.subtitulo}</p>
       </div>
       <figure class="don-foto">
@@ -76,7 +76,7 @@ import { distintivoPrueba, donaciones } from "../content/donaciones";
     </section>
 
     <section class="wrap don-revision" data-paso="revision" hidden>
-      <h2>Revisión de su aportación</h2>
+      <h2 tabindex="-1">Revisión de su aportación</h2>
       <dl class="don-resumen">
         <div><dt>Destino</dt><dd data-rev-destino></dd></div>
         <div><dt>Importe</dt><dd data-rev-monto></dd></div>
@@ -113,7 +113,7 @@ import { distintivoPrueba, donaciones } from "../content/donaciones";
     </section>
 
     <section class="wrap don-paypal" data-paso="paypal" hidden>
-      <h2>Confirmación de prueba</h2>
+      <h2 tabindex="-1">Confirmación de prueba</h2>
       <section class="don-aviso" aria-labelledby="bloque-b-titulo">
         <h3 id="bloque-b-titulo">{donaciones.bloqueB.titulo}</h3>
         <p>{donaciones.bloqueB.intro}</p>
@@ -139,14 +139,14 @@ import { distintivoPrueba, donaciones } from "../content/donaciones";
     </section>
 
     <section class="wrap don-resultado" data-paso="resultado" hidden>
-      <h2 data-resultado-titulo>Resultado de la prueba</h2>
+      <h2 data-resultado-titulo tabindex="-1">Resultado de la prueba</h2>
       <p data-resultado-mensaje></p>
       <p data-resultado-aclaracion></p>
       <dl class="don-resumen">
         <div><dt>Folio</dt><dd data-res-folio></dd></div>
         <div><dt>Destino</dt><dd data-res-destino></dd></div>
         <div><dt>Monto</dt><dd data-res-monto></dd></div>
-        <div><dt>Estado</dt><dd data-res-estado></dd></div>
+        <div><dt>Estado</dt><dd data-res-estado data-estado=""></dd></div>
       </dl>
       <div class="don-acciones">
         <button type="button" class="btn btn-secondary" data-consultar-orden>Consultar estado</button>
