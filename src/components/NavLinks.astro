@@ -11,7 +11,10 @@ const general = unidades.residencial;
 ---
 {
   navegacion.map((item) => (
-    <a href={item.href} aria-current={item.href === path ? "page" : undefined}>
+    <a
+      href={item.href}
+      aria-current={item.href === path || (item.href !== "/" && path.startsWith(`${item.href}/`)) ? "page" : undefined}
+    >
       {item.label}
     </a>
   ))

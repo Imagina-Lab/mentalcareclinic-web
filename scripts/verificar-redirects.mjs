@@ -5,7 +5,14 @@ import { servir } from "./servir.mjs";
 const puerto = 8791;
 const consulta = "?utm_source=a&utm_medium=b";
 const consultaX = "?utm_source=x&utm_medium=y";
-const paginas = ["/", "/estancia-residencial", "/consulta-externa", "/avisodeprivacidad"];
+const paginas = [
+  "/",
+  "/estancia-residencial",
+  "/consulta-externa",
+  "/publicaciones",
+  "/publicaciones/2026-12",
+  "/avisodeprivacidad",
+];
 const errores = [];
 
 function fallar(mensaje) {
@@ -89,6 +96,8 @@ try {
     ["/privacidad", 301, "/avisodeprivacidad"],
     ["/historia", 302, "/"],
     ["/contacto", 302, "/"],
+    ["/boletin", 301, "/publicaciones"],
+    ["/boletin/2026-12", 301, "/publicaciones/2026-12"],
   ];
   for (const search of [consulta, consultaX]) {
     for (const [origen, status, destino] of reglas) {
@@ -124,6 +133,9 @@ try {
     ["/INICIO", 301, "/"],
     ["/HISTORIA", 302, "/"],
     ["/Contacto", 302, "/"],
+    ["/BOLETIN", 301, "/publicaciones"],
+    ["/Boletin/", 301, "/publicaciones"],
+    ["/BOLETIN/2026-12", 301, "/publicaciones/2026-12"],
   ];
   for (const [origen, status, destino] of mayusculas) {
     const respuesta = await pedir(`${origen}${consulta}`);

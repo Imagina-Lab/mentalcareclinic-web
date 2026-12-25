@@ -89,8 +89,10 @@ async function cuerpoDe(req) {
   return Buffer.concat(trozos);
 }
 
-async function responderChat(req, res, host) {
-  const { manejarChat, metodoNoPermitido } = await import("../server/chat/manejar.mjs");
+async function responderApi(req, res, host, modulo, manejarNombre) {
+  const cargado = await import(modulo);
+  const manejar = cargado[manejarNombre];
+  const metodoNoPermitido = cargado.metodoNoPermitido;
   const metodo = req.method ?? "GET";
   const encabezados = new Headers();
   for (const [clave, valor] of Object.entries(req.headers)) {
@@ -99,12 +101,12 @@ async function responderChat(req, res, host) {
   }
   if (!encabezados.has("host")) encabezados.set("host", host);
   const cuerpo = metodo === "GET" || metodo === "HEAD" ? undefined : await cuerpoDe(req);
-  const request = new Request(`http://${host}${req.url ?? "/api/chat"}`, {
+  const request = new Request(`http://${host}${req.url ?? "/"}`, {
     method: metodo,
     headers: encabezados,
     body: cuerpo && cuerpo.length ? cuerpo : undefined,
   });
-  const respuesta = metodo === "POST" ? await manejarChat(request) : metodoNoPermitido();
+  const respuesta = metodo === "POST" ? await manejar(request) : metodoNoPermitido();
   const cabeceras = {};
   respuesta.headers.forEach((valor, clave) => {
     cabeceras[clave] = valor;
@@ -115,6 +117,14 @@ async function responderChat(req, res, host) {
     return;
   }
   res.end(Buffer.from(await respuesta.arrayBuffer()));
+}
+
+async function responderChat(req, res, host) {
+  await responderApi(req, res, host, "../server/chat/manejar.mjs", "manejarChat");
+}
+
+async function responderBoletin(req, res, host) {
+  await responderApi(req, res, host, "../server/boletin/manejar.mjs", "manejarBoletin");
 }
 
 export async function servir(raiz, puerto) {
@@ -136,6 +146,11 @@ export async function servir(raiz, puerto) {
 
     if (ruta === "/api/chat") {
       await responderChat(req, res, host);
+      return;
+    }
+
+    if (ruta === "/api/boletin") {
+      await responderBoletin(req, res, host);
       return;
     }
 

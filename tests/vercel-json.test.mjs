@@ -20,6 +20,8 @@ test("las rutas viejas responden 301 o 302 en routes, sin redirects ni trailingS
     ["^/[pP][rR][iI][vV][aA][cC][iI][dD][aA][dD]/?$", 301, "/avisodeprivacidad"],
     ["^/[hH][iI][sS][tT][oO][rR][iI][aA]/?$", 302, "/"],
     ["^/[cC][oO][nN][tT][aA][cC][tT][oO]/?$", 302, "/"],
+    ["^/[bB][oO][lL][eE][tT][iI][nN]/?$", 301, "/publicaciones"],
+    ["^/[bB][oO][lL][eE][tT][iI][nN]/([0-9]{4}-[0-9]{2})/?$", 301, "/publicaciones/$1"],
   ];
   for (const [indice, [src, status, destino]] of esperadas.entries()) {
     assert.equal(rutas[indice].src, src);

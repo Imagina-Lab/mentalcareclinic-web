@@ -3,6 +3,8 @@ const LOCALES = new Set([
   "http://localhost:43123",
   "http://127.0.0.1:8791",
   "http://localhost:8791",
+  "http://127.0.0.1:8797",
+  "http://localhost:8797",
 ]);
 
 function origenDeUrl(valor) {

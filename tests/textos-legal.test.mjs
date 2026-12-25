@@ -14,6 +14,9 @@ test("el aviso v0.3 trae el responsable, la fecha, LuzMar y no publica marcadore
   assert.equal(fuente.includes("Última actualización: 22 de diciembre de 2026"), true);
   assert.equal(fuente.includes("Última actualización: 19 de diciembre de 2026"), false);
   assert.equal(fuente.includes("Este sitio no tiene formularios de registro, contacto ni expediente clínico."), true);
+  assert.equal(fuente.includes("2.2 Boletín mensual de salud mental"), true);
+  assert.equal(fuente.includes("Hoy este sitio no tiene boletín ni formularios de suscripción."), false);
+  assert.equal(fuente.includes("Plus Five Five, Inc."), true);
   assert.equal(fuente.includes("evaluaciones psiquiátricas, psicológicas y médicas"), true);
   assert.equal(fuente.includes("LuzMar"), true);
   assert.equal(fuente.includes("no solicita nombre de pila ni ningún otro dato personal"), true);

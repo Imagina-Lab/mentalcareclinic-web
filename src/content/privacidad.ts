@@ -9,14 +9,20 @@ const finalidadUno = chatActivo
   : "Atender solicitudes de información y agendar las citas: la cita de Consulta Externa y, para las Estancias Residenciales, la cita de información sin costo, presencial o en línea.";
 
 const encargados = chatActivo
-  ? "Los proveedores que tratan datos por nuestra cuenta, como el hospedaje del sitio, los servicios de correo y mensajería y OpenAI, proveedor del asistente virtual LuzMar del chat informativo de Inicio, en Estados Unidos (apartado 2.1), y la persona que lleva la contabilidad y la facturación, actúan como encargados y no como destinatarios de una transferencia. El sitio está alojado en Vercel."
-  : "Los proveedores que tratan datos por nuestra cuenta, como el hospedaje del sitio y los servicios de correo y mensajería, y la persona que lleva la contabilidad y la facturación, actúan como encargados y no como destinatarios de una transferencia. El sitio está alojado en Vercel.";
+  ? "Los proveedores que tratan datos por nuestra cuenta, como el hospedaje del sitio, los servicios de correo y mensajería, OpenAI, proveedor del asistente virtual LuzMar del chat informativo de Inicio, en Estados Unidos (apartado 2.1), Plus Five Five, Inc. (Resend), proveedor de envío del boletín mensual, con operaciones principales de tratamiento en Estados Unidos (apartado 2.2), y la persona que lleva la contabilidad y la facturación, actúan como encargados y no como destinatarios de una transferencia. El sitio está alojado en Vercel."
+  : "Los proveedores que tratan datos por nuestra cuenta, como el hospedaje del sitio, los servicios de correo y mensajería, Plus Five Five, Inc. (Resend), proveedor de envío del boletín mensual, con operaciones principales de tratamiento en Estados Unidos (apartado 2.2), y la persona que lleva la contabilidad y la facturación, actúan como encargados y no como destinatarios de una transferencia. El sitio está alojado en Vercel.";
 
 const datosChat = chatActivo
   ? [
       "**Chat informativo de Inicio (asistente virtual LuzMar):** los mensajes que usted decida escribir durante la conversación. LuzMar no solicita nombre de pila ni ningún otro dato personal (apartado 2.1).",
     ]
   : [];
+
+const datosBoletin =
+  "**Boletín mensual de salud mental:** correo electrónico y datos de la suscripción: fecha y hora de la solicitud, de la confirmación y, en su caso, de la baja; versión del aviso y del texto de consentimiento aceptado; y estado de la suscripción. No pedimos nombre, datos de salud ni datos de pago para suscribirse.";
+
+const finalidadesSecundarias =
+  "**Finalidades que no son necesarias (puede negarse):** enviarle el boletín mensual de salud mental, que incluye publicidad institucional de los servicios de MentalCareClinic, así como información institucional, invitaciones a talleres, pláticas o actividades para familias, y pedirle su opinión sobre el servicio. El boletín solo se envía si usted lo solicita y confirma su suscripción. Puede cancelarlo en cualquier momento con el enlace de baja de cada edición o escribiendo a info@mentalcareclinic.com con el asunto «Baja del boletín». Si no desea los demás usos, escriba a info@mentalcareclinic.com con el asunto «No finalidades secundarias». Su negativa no afecta el servicio.";
 
 const canalesDeContacto =
   "**Canales de contacto.** Este sitio no tiene formularios de registro, contacto ni expediente clínico. Usted puede comunicarse con nosotros por WhatsApp, por teléfono o por correo. Si al pedir información o atención por esos canales usted comparte datos sobre su salud, son datos sensibles: le pedimos no enviar información clínica detallada por esos medios, y los trataremos solo para atender su solicitud y con su consentimiento expreso y por escrito cuando corresponda.";
@@ -71,6 +77,7 @@ export const avisoPrivacidad = {
             "**Datos de facturación y pago:** nombre o razón social de quien paga, RFC, régimen fiscal, domicilio fiscal, uso de CFDI y correo para recibir facturas. El pago se hace en efectivo o por transferencia bancaria a la cuenta de la A.C.",
             "**Datos de navegación:** datos técnicos de la visita al sitio y, solo si usted lo acepta, datos de medición de visitas (apartado 11).",
             ...datosChat,
+            datosBoletin,
             "**Imagen:** imágenes de las cámaras de videovigilancia instaladas en áreas comunes y exteriores de los establecimientos. No hay cámaras en dormitorios, baños ni consultorios.",
           ],
         },
@@ -103,6 +110,36 @@ export const avisoPrivacidad = {
         ]
       : []),
     {
+      titulo: "2.2 Boletín mensual de salud mental",
+      bloques: [
+        {
+          tipo: "p" as const,
+          texto:
+            "En la sección «Publicaciones» del sitio puede suscribirse al boletín mensual de salud mental de MentalCareClinic. El boletín reúne noticias e información de salud mental e incluye publicidad institucional de los servicios de MentalCareClinic. La suscripción es voluntaria. Para suscribirse solo pedimos su correo electrónico.",
+        },
+        {
+          tipo: "p" as const,
+          texto:
+            "Usamos confirmación en dos pasos. Al solicitar la suscripción le enviamos un correo de confirmación, sin publicidad. La suscripción solo queda activa si usted confirma mediante el enlace de ese correo. Si no confirma, no le enviaremos el boletín.",
+        },
+        {
+          tipo: "p" as const,
+          texto:
+            "Para enviar el boletín usamos a **Plus Five Five, Inc.**, que opera el servicio **Resend**, con operaciones principales de tratamiento en **Estados Unidos**. Resend trata su correo electrónico y los datos técnicos necesarios para entregar el mensaje, por nuestra cuenta y como encargado. El envío se configura **sin rastreo individual de aperturas ni de clics**. Puede consultar la política de privacidad de Resend en https://resend.com/legal/privacy-policy.",
+        },
+        {
+          tipo: "p" as const,
+          texto:
+            "Puede cancelar su suscripción en cualquier momento, sin costo y sin contraseña, con el enlace «Cancelar suscripción» que aparece en cada edición, o escribiendo a info@mentalcareclinic.com con el asunto «Baja del boletín». La baja detiene los envíos siguientes del boletín. Cancelar el boletín no afecta su atención ni el uso de los demás servicios.",
+        },
+        {
+          tipo: "p" as const,
+          texto:
+            "No usamos los datos de atención clínica, de citas ni de donaciones para suscribir a nadie al boletín, y no usamos la lista del boletín para fines de atención clínica.",
+        },
+      ],
+    },
+    {
       titulo: "3. Finalidades",
       bloques: [
         { tipo: "p" as const, texto: "**Finalidades necesarias para el servicio:**" },
@@ -124,7 +161,7 @@ export const avisoPrivacidad = {
         {
           tipo: "p" as const,
           texto:
-            "**Finalidades que no son necesarias (puede negarse):** enviarle información institucional, invitaciones a talleres, pláticas o actividades para familias, y pedirle su opinión sobre el servicio. Hoy este sitio no tiene boletín ni formularios de suscripción. Si no desea estos usos, escriba a info@mentalcareclinic.com con el asunto «No finalidades secundarias». Su negativa no afecta el servicio.",
+            finalidadesSecundarias,
         },
         {
           tipo: "p" as const,
@@ -193,6 +230,8 @@ export const avisoPrivacidad = {
             "Expediente clínico: al menos cinco años desde la fecha del último acto médico (NOM-004-SSA3-2012).",
             "Datos fiscales y contables: durante el plazo que exijan las leyes fiscales.",
             "Solicitudes de información que no deriven en atención: tres meses.",
+            "Datos de suscripción al boletín: mientras la suscripción esté activa. Si usted no confirma la solicitud, la eliminamos cuando vence el enlace de confirmación.",
+            "Registro de bajas del boletín: conservamos solo el dato mínimo necesario para no volver a enviarle el boletín y para acreditar la baja, durante el tiempo necesario para ese fin.",
           ],
         },
       ],
@@ -208,13 +247,14 @@ export const avisoPrivacidad = {
         {
           tipo: "p" as const,
           texto:
-            "**Dos canales**, uno para Consulta Externa y otro para la Estancia Residencial, con el mismo correo y el mismo domicilio:",
+            "**Canales**, uno para Consulta Externa, otro para la Estancia Residencial y otro para el boletín, con el mismo correo y el mismo domicilio:",
         },
         {
           tipo: "ul" as const,
           items: [
             "**Consulta Externa:** escriba a info@mentalcareclinic.com con el asunto «Solicitud ARCO - Consulta Externa», o entregue su solicitud por escrito en Av. 15 Norte Oriente núm. 539, interior A, col. La Pimienta, C.P. 29034, Tuxtla Gutiérrez, Chiapas, indicando «Consulta Externa».",
             "**Estancia Residencial:** escriba a info@mentalcareclinic.com con el asunto «Solicitud ARCO - Estancia Residencial», o entregue su solicitud por escrito en la misma dirección, indicando «Estancia Residencial».",
+            "**Boletín:** escriba a info@mentalcareclinic.com con el asunto «Solicitud ARCO - Boletín», o entregue su solicitud por escrito en Av. 15 Norte Oriente núm. 539, interior A, col. La Pimienta, C.P. 29034, Tuxtla Gutiérrez, Chiapas, indicando «Boletín».",
           ],
         },
         {
@@ -251,6 +291,11 @@ export const avisoPrivacidad = {
           texto:
             "Puede revocar su consentimiento en cualquier momento, sin efectos retroactivos, por los mismos medios del apartado 8, con el asunto «Revocación». Si revoca el consentimiento para datos de salud necesarios para su atención, es posible que no podamos continuar prestándole el servicio; se lo explicaremos. La revocación no alcanza los datos que debamos conservar por obligación legal.",
         },
+        {
+          tipo: "p" as const,
+          texto:
+            "Si desea dejar de recibir el boletín mensual, use el enlace «Cancelar suscripción» de cualquier edición o escriba a info@mentalcareclinic.com con el asunto «Baja del boletín». La baja no afecta su atención.",
+        },
       ],
     },
     {
@@ -260,6 +305,11 @@ export const avisoPrivacidad = {
           tipo: "p" as const,
           texto:
             "Para dejar de recibir información institucional o invitaciones, escriba a info@mentalcareclinic.com con el asunto «Limitar uso». También puede rechazar la medición de visitas (apartado 11).",
+        },
+        {
+          tipo: "p" as const,
+          texto:
+            "Para dejar de recibir el boletín mensual, use el enlace «Cancelar suscripción» de cualquier edición o escriba a info@mentalcareclinic.com con el asunto «Baja del boletín».",
         },
       ],
     },
@@ -276,6 +326,7 @@ export const avisoPrivacidad = {
           items: [
             "**Medición de visitas:** el sitio puede usar Google Analytics para contar las páginas visitadas y los clics en WhatsApp o en el teléfono. Solo se carga si usted pulsa «Aceptar» en el aviso «Medición de visitas». Si acepta, Google Analytics puede guardar cookies en su navegador. Si pulsa «Rechazar», la medición no se carga y esas cookies se borran. Su decisión se guarda en su navegador, y puede cambiarla con «Cambiar la decisión de cookies», en el pie de página. Si la medición no está activa, el sitio no muestra ese aviso ni carga Google Analytics.",
             "**Mapa:** el mapa del sitio, en Inicio, es de Google y solo se carga cuando usted pulsa «Mostrar mapa».",
+            "**Boletín por correo:** el envío del boletín se configura sin rastreo individual de aperturas ni de clics.",
           ],
         },
         {
@@ -320,6 +371,10 @@ export function htmlDelAviso(texto: string): string {
   html = html.replaceAll(
     "https://protecciondatospersonales.buengobierno.gob.mx/sector-privado.html",
     '<a href="https://protecciondatospersonales.buengobierno.gob.mx/sector-privado.html">https://protecciondatospersonales.buengobierno.gob.mx/sector-privado.html</a>',
+  );
+  html = html.replaceAll(
+    "https://resend.com/legal/privacy-policy",
+    '<a href="https://resend.com/legal/privacy-policy">https://resend.com/legal/privacy-policy</a>',
   );
   html = html.replaceAll(
     "www.mentalcareclinic.com/avisodeprivacidad",
