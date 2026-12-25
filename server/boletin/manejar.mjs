@@ -1,4 +1,3 @@
-import { createHmac } from "node:crypto";
 import { origenPermitido } from "../chat/origen.mjs";
 import { TEXTOS, respuestaJson } from "./contrato.mjs";
 import { emitirToken, leerToken } from "./tokens.mjs";
@@ -19,12 +18,7 @@ function modoSimulado(env) {
 }
 
 export function secretoBoletin(env = process.env) {
-  const explicito = String(env.BOLETIN_TOKEN_SECRET ?? "").trim();
-  if (explicito) return explicito;
-  if (env.VERCEL_ENV === "production") return "";
-  if (!modoSimulado(env)) return "";
-  const semilla = env.VERCEL_GIT_COMMIT_SHA ?? "local-boletin-sim";
-  return createHmac("sha256", "mcc-boletin-sim").update(String(semilla)).digest("hex");
+  return String(env.BOLETIN_TOKEN_SECRET ?? "").trim();
 }
 
 function candadoCerrado(env) {
@@ -32,6 +26,12 @@ function candadoCerrado(env) {
   if (env.VERCEL_ENV === "production") return true;
   if (!secretoBoletin(env)) return true;
   return false;
+}
+
+const ACCIONES = new Set(["suscribir", "confirmar", "baja"]);
+
+function accionDeBitacora(valor) {
+  return ACCIONES.has(valor) ? valor : "invalida";
 }
 
 function urlSimulada(ruta, token) {
@@ -84,7 +84,7 @@ export async function manejarBoletin(request, opciones = {}) {
 
   const validado = validarSolicitud(json);
   if (!validado.ok) {
-    accionLog = typeof json?.accion === "string" ? json.accion : "";
+    accionLog = accionDeBitacora(typeof json?.accion === "string" ? json.accion : "");
     return terminar(error(400, "solicitud_invalida", TEXTOS.solicitudInvalida));
   }
 

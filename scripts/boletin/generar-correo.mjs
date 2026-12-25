@@ -24,6 +24,22 @@ function exigirHttps(nombre, valor) {
   return url.toString().replace(/\/$/, "");
 }
 
+function exigirBaja(valor) {
+  const baja = String(valor ?? "").trim();
+  if (!baja) throw new Error("La copia de revisión necesita la URL de baja.");
+  if (baja.startsWith("https://")) return exigirHttps("baja", baja);
+  if (baja.startsWith("/") && !baja.startsWith("//") && !/[\s"'<>]/.test(baja)) return baja;
+  throw new Error("baja debe ser una URL HTTPS o una ruta interna.");
+}
+
+function escaparHtml(texto) {
+  return String(texto)
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
 export function marcadoresPendientes(texto, { conservarResend = false } = {}) {
   const dobles = [...texto.matchAll(MARCADOR_DOBLE)].map((item) => item[0]);
   const resend = [...texto.matchAll(MARCADORES_RESEND)].map((item) => item[0]);
@@ -76,13 +92,11 @@ export async function generarCorreo(opciones = {}) {
     logo: exigirHttps("logo", opciones.logo),
     edicion: exigirHttps("edicion", opciones.edicion),
     aviso: exigirHttps("aviso", opciones.aviso),
-    baja: String(opciones.baja ?? "").trim(),
+    baja: modo === "revision" ? exigirBaja(opciones.baja) : String(opciones.baja ?? "").trim(),
   };
-  if (modo === "revision" && !valores.baja) {
-    throw new Error("La copia de revisión necesita la URL de baja.");
-  }
+  valores.bajaHtml = modo === "revision" ? escaparHtml(valores.baja) : valores.baja;
 
-  const htmlResuelto = resolverPlantilla(html, valores, { modo });
+  const htmlResuelto = resolverPlantilla(html, { ...valores, baja: valores.bajaHtml }, { modo });
   const txtResuelto = resolverPlantilla(txt, valores, { modo });
 
   const salidaDir = path.resolve(raiz, opciones.salida ?? "emails/boletin/salida");

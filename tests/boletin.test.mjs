@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { createHmac } from "node:crypto";
 import { mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -141,12 +140,14 @@ test("tokens inválidos, adulterados, vencidos y de propósito cruzado responden
   assert.equal(bajaSigue.status, 200);
 });
 
-test("el candado responde 503 en resend, live y production", async () => {
+test("el candado responde 503 en resend, live, production y sin secreto", async () => {
   const cuerpo = { accion: "suscribir", correo: CORREO, consentimiento: true };
   for (const env of [
     entorno({ BOLETIN_MODE: "resend" }),
     entorno({ BOLETIN_MODE: "live" }),
     entorno({ VERCEL_ENV: "production" }),
+    entorno({ BOLETIN_TOKEN_SECRET: "" }),
+    entorno({ VERCEL_ENV: "preview", BOLETIN_TOKEN_SECRET: "", VERCEL_GIT_COMMIT_SHA: "abc123def456" }),
     entorno({ VERCEL_ENV: "production", BOLETIN_TOKEN_SECRET: "" }),
     entorno({ BOLETIN_MODE: "resend", BOLETIN_TOKEN_SECRET: "" }),
     entorno({ BOLETIN_MODE: "live", BOLETIN_TOKEN_SECRET: "" }),
@@ -155,86 +156,11 @@ test("el candado responde 503 en resend, live y production", async () => {
     assert.equal(respuesta.status, 503);
     assert.equal((await respuesta.json()).codigo, "no_disponible");
   }
+  assert.equal(secretoBoletin({ BOLETIN_TOKEN_SECRET: "" }), "");
+  assert.equal(secretoBoletin({ VERCEL_GIT_COMMIT_SHA: "abc123def456" }), "");
+  assert.equal(secretoBoletin(entorno()), SECRETO);
   const simulado = await manejarBoletin(pedido(cuerpo), opciones({ env: { BOLETIN_MODE: "simulado" } }));
   assert.equal(simulado.status, 200);
-});
-
-test("sin BOLETIN_TOKEN_SECRET fuera de producción deriva el secreto de demostración", async () => {
-  const sha = "abc123def456";
-  const derivadoSha = createHmac("sha256", "mcc-boletin-sim").update(sha).digest("hex");
-  const derivadoLocal = createHmac("sha256", "mcc-boletin-sim").update("local-boletin-sim").digest("hex");
-  assert.equal(secretoBoletin({ VERCEL_ENV: "preview", VERCEL_GIT_COMMIT_SHA: sha }), derivadoSha);
-  assert.equal(secretoBoletin({ BOLETIN_MODE: "simulado" }), derivadoLocal);
-  assert.equal(secretoBoletin({ VERCEL_ENV: "production", VERCEL_GIT_COMMIT_SHA: sha }), "");
-  assert.equal(secretoBoletin({ BOLETIN_MODE: "resend", VERCEL_GIT_COMMIT_SHA: sha }), "");
-  assert.equal(secretoBoletin(entorno()), SECRETO);
-
-  const envPreview = entorno({
-    BOLETIN_TOKEN_SECRET: "",
-    BOLETIN_MODE: "simulado",
-    VERCEL_ENV: "preview",
-    VERCEL_GIT_COMMIT_SHA: sha,
-    VERCEL_URL: "preview.vercel.app",
-  });
-  const origenPreview = { headers: { origin: "https://preview.vercel.app" } };
-
-  const alta = await manejarBoletin(
-    pedido({ accion: "suscribir", correo: CORREO, consentimiento: true }, origenPreview),
-    { env: envPreview, registrar() {} },
-  );
-  assert.equal(alta.status, 200);
-  const confirmarUrl = (await alta.json()).simulacion.confirmarUrl;
-  const tokenConfirmar = tokenDe(confirmarUrl);
-  const leido = leerToken(tokenConfirmar, { secreto: derivadoSha, proposito: "confirmar" });
-  assert.equal(leido.ok, true);
-  assert.equal(leido.datos.correo, CORREO);
-
-  const confirmar = await manejarBoletin(
-    pedido({ accion: "confirmar", token: tokenConfirmar }, origenPreview),
-    { env: envPreview, registrar() {} },
-  );
-  assert.equal(confirmar.status, 200);
-  const cuerpoConfirmar = await confirmar.json();
-  assert.equal(cuerpoConfirmar.mensaje, TEXTOS.confirmar);
-
-  const baja = await manejarBoletin(
-    pedido({ accion: "baja", token: tokenDe(cuerpoConfirmar.simulacion.bajaUrl) }, origenPreview),
-    { env: envPreview, registrar() {} },
-  );
-  assert.equal(baja.status, 200);
-  assert.equal((await baja.json()).mensaje, TEXTOS.baja);
-
-  const envLocal = entorno({ BOLETIN_TOKEN_SECRET: "", BOLETIN_MODE: "" });
-  const altaLocal = await manejarBoletin(
-    pedido({ accion: "suscribir", correo: CORREO, consentimiento: true }),
-    { env: envLocal, registrar() {} },
-  );
-  assert.equal(altaLocal.status, 200);
-  const tokenLocal = tokenDe((await altaLocal.json()).simulacion.confirmarUrl);
-  assert.equal(leerToken(tokenLocal, { secreto: derivadoLocal, proposito: "confirmar" }).ok, true);
-
-  const confirmarLocal = await manejarBoletin(
-    pedido({ accion: "confirmar", token: tokenLocal }),
-    { env: envLocal, registrar() {} },
-  );
-  assert.equal(confirmarLocal.status, 200);
-  const bajaLocal = await manejarBoletin(
-    pedido({ accion: "baja", token: tokenDe((await confirmarLocal.json()).simulacion.bajaUrl) }),
-    { env: envLocal, registrar() {} },
-  );
-  assert.equal(bajaLocal.status, 200);
-
-  const tokenAjeno = emitirToken({
-    secreto: derivadoSha,
-    proposito: "confirmar",
-    correo: CORREO,
-    env: envPreview,
-  });
-  const confirmarAjeno = await manejarBoletin(
-    pedido({ accion: "confirmar", token: tokenAjeno }, origenPreview),
-    { env: envPreview, registrar() {} },
-  );
-  assert.equal(confirmarAjeno.status, 200);
 });
 
 test("Origin, Referer y Sec-Fetch-Site ajenos responden 403", async () => {
@@ -280,12 +206,12 @@ test("Origin, Referer y Sec-Fetch-Site ajenos responden 403", async () => {
     VERCEL_URL: "preview.vercel.app",
     VERCEL_GIT_COMMIT_SHA: "abc123def456",
   });
-  const previewSinOrigen = await manejarBoletin(
+  const previewSinSecreto = await manejarBoletin(
     pedido(cuerpo, { headers: { origin: "", referer: "" } }),
     { env: envSinSecreto, registrar() {} },
   );
-  assert.equal(previewSinOrigen.status, 403);
-  assert.equal((await previewSinOrigen.json()).codigo, "origen_no_permitido");
+  assert.equal(previewSinSecreto.status, 503);
+  assert.equal((await previewSinSecreto.json()).codigo, "no_disponible");
 });
 
 test("métodos distintos de POST responden 405 con Allow POST", async () => {
@@ -339,6 +265,20 @@ test("validación: 2 KB, Content-Type, consentimiento y correo", async () => {
 
   const accion = await manejarBoletin(pedido({ accion: "otra", correo: CORREO, consentimiento: true }), opciones());
   assert.equal(accion.status, 400);
+
+  const lineas = [];
+  const conCorreo = await manejarBoletin(
+    pedido({ accion: CORREO, correo: CORREO, consentimiento: true }),
+    {
+      env: entorno(),
+      registrar(linea) {
+        lineas.push(linea);
+      },
+    },
+  );
+  assert.equal(conCorreo.status, 400);
+  assert.equal(JSON.parse(lineas[0]).accion, "invalida");
+  assert.equal(lineas[0].includes(CORREO), false);
 
   const roto = await manejarBoletin(pedido({}, { body: "{no" }), opciones());
   assert.equal(roto.status, 400);
@@ -416,7 +356,7 @@ test("las respuestas llevan Cache-Control no-store, nosniff y noindex", async ()
   assert.equal(respuesta.headers.get("x-content-type-options"), "nosniff");
   assert.equal(respuesta.headers.get("x-robots-tag"), "noindex");
   const post = await POST(pedido({ accion: "suscribir", correo: CORREO, consentimiento: true }));
-  assert.equal(post.status, 200);
+  assert.equal(post.status, 503);
   assert.equal(post.headers.get("cache-control"), "no-store");
 });
 
@@ -472,6 +412,18 @@ test("la plantilla mide 600 px y el generador no deja marcadores en la copia de 
   assert.equal(revision.html.includes("__"), false);
   assert.equal(revision.html.includes("{{{"), false);
   assert.equal(revision.html.includes("/publicaciones/baja?t=revision"), true);
+
+  const revisionHttps = await generarCorreo({
+    modo: "revision",
+    json: jsonPath,
+    logo: "https://preview.example/boletin/logo-correo.png",
+    edicion: "https://preview.example/publicaciones/2026-12",
+    aviso: "https://preview.example/avisodeprivacidad",
+    baja: "https://preview.example/publicaciones/baja?t=a&x=1",
+    salida: tmp,
+  });
+  assert.equal(revisionHttps.html.includes("https://preview.example/publicaciones/baja?t=a&amp;x=1"), true);
+  assert.equal(revisionHttps.txt.includes("https://preview.example/publicaciones/baja?t=a&x=1"), true);
   assert.equal(revision.html.includes("https://preview.example/publicaciones/2026-12#depre"), true);
 
   const broadcast = await generarCorreo({

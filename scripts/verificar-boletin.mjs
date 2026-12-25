@@ -2,7 +2,7 @@ import { chromium } from "playwright-core";
 import AxeBuilder from "@axe-core/playwright";
 import { generarCorreo, marcadoresPendientes } from "./boletin/generar-correo.mjs";
 import { chromeEjecutable, servir } from "./servir.mjs";
-import { mkdtemp, readFile, stat } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -51,11 +51,18 @@ try {
   const webp = await stat("public/boletin/logo-boletin.webp");
   if (png.size >= 40 * 1024) fallar(`logo-correo.png pesa ${png.size} bytes`);
   if (webp.size >= 10 * 1024) fallar(`logo-boletin.webp pesa ${webp.size} bytes`);
-  const original = await stat("/cursor/stores/bot/boletin-2026-12/logo1.png").catch(() => null);
-  if (original && original.size === 782237) {
-    const repo = await stat("logo1.png").catch(() => null);
-    if (repo) fallar("logo1.png original no debe estar en el repo");
+  const originales = [];
+  async function buscarLogoOriginal(dir) {
+    const entradas = await readdir(dir, { withFileTypes: true });
+    for (const entrada of entradas) {
+      if (entrada.name === "node_modules" || entrada.name === ".git" || entrada.name === "dist") continue;
+      const completo = path.join(dir, entrada.name);
+      if (entrada.isDirectory()) await buscarLogoOriginal(completo);
+      else if (entrada.name === "logo1.png") originales.push(completo);
+    }
   }
+  await buscarLogoOriginal(".");
+  if (originales.length) fallar(`logo1.png no debe estar en el repo: ${originales.join(", ")}`);
 
   const tmp = await mkdtemp(path.join(tmpdir(), "mcc-boletin-e2e-"));
   const revision = await generarCorreo({
