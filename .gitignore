@@ -1,6 +1,7 @@
 # build output
 dist/
 public/chat-inicio.js
+public/donaciones.js
 dist-analitica/
 .vercel/
 # generated types

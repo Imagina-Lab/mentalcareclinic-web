@@ -309,6 +309,10 @@ if (!indexar) {
     const es404 = rutaDeArchivo(file) === "/404";
     if (es404) {
       if (!html?.includes('name="robots" content="noindex')) fail(`${file}: la 404 conserva noindex`);
+    } else if (rutaDeArchivo(file) === "/donaciones") {
+      if (!html?.includes('<meta name="robots" content="noindex')) {
+        fail(`${file}: /donaciones conserva noindex`);
+      }
     } else if (!html?.includes('<meta name="robots" content="index, follow">')) {
       fail(`${file}: con indexación debe llevar meta robots index, follow`);
     }

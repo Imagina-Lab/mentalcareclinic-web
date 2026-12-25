@@ -27,7 +27,7 @@ import {
   recordarIk,
   recordarWebhook,
 } from "./estado.mjs";
-import { crearAdaptador, crearReferenciaOpaca, hexAleatorio, payloadCrearOrden } from "./adaptador-paypal.mjs";
+import { crearAdaptador, crearReferenciaOpaca, firmarWebhookSimulado, hexAleatorio, payloadCrearOrden } from "./adaptador-paypal.mjs";
 import { aplicarPermisoDonante, cartasPublicas, ejecutarPasoCartas } from "./cartas.mjs";
 
 function registrar(opciones, linea) {
@@ -216,6 +216,9 @@ export async function manejarDonaciones(request, opciones = {}) {
     }
     if (accion === "cartas_donante") {
       return terminar(cartasDonante(cuerpo.json, estado, secreto, env), "cartas");
+    }
+    if (accion === "simular_webhook") {
+      return terminar(await simularWebhook(request, cuerpo.json, estado, env), "simular_webhook");
     }
     if (accion === "cartas_paso") {
       const resultado = ejecutarPasoCartas(estado.cartas, cuerpo.json.paso, cuerpo.json.escenario);
@@ -413,6 +416,39 @@ async function reembolsar(json, estado, secreto, env, adaptador, setRubro, setEs
   recordarIk(estado, `f:${idempotencyKey}`, op.id);
   setEstado(op.estado);
   return respuestaConEstado(200, snapshot(estado, env, { operacion: operacionPublica(op) }), estado, secreto);
+}
+
+async function simularWebhook(request, json, estado, env) {
+  const ordenId = json.ordenId;
+  const eventId = String(json.event_id ?? "");
+  const tipo = String(json.event_type ?? "PAYMENT.CAPTURE.COMPLETED");
+  if (!ordenIdValido(ordenId) || !eventId) {
+    return error(400, "solicitud_invalida", TEXTOS.solicitudInvalida);
+  }
+  const op = buscarOp(estado, ordenId);
+  if (!op) return error(400, "solicitud_invalida", TEXTOS.solicitudInvalida);
+  const payload = {
+    event_id: eventId,
+    event_type: tipo,
+    resource: {
+      ordenId: op.id,
+      monto: json.monto ?? op.monto,
+      moneda: json.moneda ?? MONEDA,
+      receptorId: json.receptorId ?? RECEPTOR_SIMULADO,
+    },
+  };
+  const texto = JSON.stringify(payload);
+  const headers = new Headers(request.headers);
+  headers.set("content-type", "application/json");
+  headers.set("x-paypal-sim-signature", firmarWebhookSimulado(texto, env));
+  const token = request.headers.get("x-donaciones-estado") || "";
+  if (token) headers.set("x-donaciones-estado", token);
+  const webhookReq = new Request(new URL("/api/donaciones-webhook", request.url), {
+    method: "POST",
+    headers,
+    body: texto,
+  });
+  return manejarWebhook(webhookReq, { env });
 }
 
 function cartasDonante(json, estado, secreto, env) {

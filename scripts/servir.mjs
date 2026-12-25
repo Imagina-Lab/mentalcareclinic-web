@@ -89,6 +89,48 @@ async function cuerpoDe(req) {
   return Buffer.concat(trozos);
 }
 
+async function responderApi(req, res, host, manejador) {
+  if (!process.env.CHAT_DEV_LOCAL) process.env.CHAT_DEV_LOCAL = "1";
+  const metodo = req.method ?? "GET";
+  const encabezados = new Headers();
+  for (const [clave, valor] of Object.entries(req.headers)) {
+    if (typeof valor === "string") encabezados.set(clave, valor);
+    else if (Array.isArray(valor)) encabezados.set(clave, valor.join(", "));
+  }
+  if (!encabezados.has("host")) encabezados.set("host", host);
+  const cuerpo = metodo === "GET" || metodo === "HEAD" ? undefined : await cuerpoDe(req);
+  const request = new Request(`http://${host}${req.url ?? "/"}`, {
+    method: metodo,
+    headers: encabezados,
+    body: cuerpo && cuerpo.length ? cuerpo : undefined,
+  });
+  const respuesta = await manejador(request, metodo);
+  const cabeceras = {};
+  respuesta.headers.forEach((valor, clave) => {
+    cabeceras[clave] = valor;
+  });
+  res.writeHead(respuesta.status, cabeceras);
+  if (metodo === "HEAD") {
+    res.end();
+    return;
+  }
+  res.end(Buffer.from(await respuesta.arrayBuffer()));
+}
+
+async function responderDonaciones(req, res, host) {
+  const { manejarDonaciones, metodoNoPermitidoDonaciones } = await import("../server/donaciones/manejar.mjs");
+  await responderApi(req, res, host, (request, metodo) =>
+    metodo === "GET" || metodo === "POST" ? manejarDonaciones(request) : metodoNoPermitidoDonaciones(),
+  );
+}
+
+async function responderWebhookDonaciones(req, res, host) {
+  const { manejarWebhook, metodoNoPermitidoWebhook } = await import("../server/donaciones/manejar.mjs");
+  await responderApi(req, res, host, (request, metodo) =>
+    metodo === "POST" ? manejarWebhook(request) : metodoNoPermitidoWebhook(),
+  );
+}
+
 async function responderChat(req, res, host) {
   const { manejarChat, metodoNoPermitido } = await import("../server/chat/manejar.mjs");
   const metodo = req.method ?? "GET";
@@ -136,6 +178,14 @@ export async function servir(raiz, puerto) {
 
     if (ruta === "/api/chat") {
       await responderChat(req, res, host);
+      return;
+    }
+    if (ruta === "/api/donaciones" || ruta.startsWith("/api/donaciones?")) {
+      await responderDonaciones(req, res, host);
+      return;
+    }
+    if (ruta === "/api/donaciones-webhook") {
+      await responderWebhookDonaciones(req, res, host);
       return;
     }
 

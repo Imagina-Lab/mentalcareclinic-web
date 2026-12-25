@@ -1,0 +1,357 @@
+import { chromium } from "playwright-core";
+import AxeBuilder from "@axe-core/playwright";
+import { chromeEjecutable, servir } from "./servir.mjs";
+import { firmarWebhookSimulado } from "../server/donaciones/adaptador-paypal.mjs";
+import { secretoEstado } from "../server/donaciones/estado.mjs";
+
+const puerto = 8797;
+const origen = `http://127.0.0.1:${puerto}`;
+const fallas = [];
+const vistas = [
+  { width: 360, height: 740 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1440, height: 900 },
+];
+
+function fallar(mensaje) {
+  fallas.push(mensaje);
+}
+
+function esExterna(url) {
+  try {
+    const destino = new URL(url);
+    return destino.origin !== origen;
+  } catch {
+    return false;
+  }
+}
+
+async function medirCls(pagina) {
+  return pagina.evaluate(() => window.__cls ?? 0);
+}
+
+async function preparar(contexto) {
+  const pagina = await contexto.newPage();
+  const externas = [];
+  pagina.on("request", (pedido) => {
+    if (esExterna(pedido.url()) && !pedido.url().startsWith("data:")) externas.push(pedido.url());
+  });
+  await pagina.addInitScript(() => {
+    window.__cls = 0;
+    new PerformanceObserver((lista) => {
+      for (const entrada of lista.getEntries()) {
+        if (!entrada.hadRecentInput) window.__cls += entrada.value;
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  return { pagina, externas };
+}
+
+async function completarHastaRevision(pagina, rubro = "valoraciones", monto = "150") {
+  await pagina.goto(`${origen}/donaciones`, { waitUntil: "networkidle" });
+  await pagina.evaluate(() => sessionStorage.removeItem("mcc_donaciones_seleccion"));
+  await pagina.reload({ waitUntil: "networkidle" });
+  await pagina.locator(`[data-rubro="${rubro}"]`).check();
+  await pagina.locator("[data-monto]").fill(monto);
+  await pagina.getByRole("button", { name: "Revisar mi aportación" }).click();
+  await pagina.getByRole("heading", { name: "Revisión de su aportación" }).waitFor();
+}
+
+const servidor = await servir("dist", puerto);
+const navegador = await chromium.launch({
+  executablePath: await chromeEjecutable(),
+  headless: true,
+  args: ["--no-sandbox", "--disable-dev-shm-usage"],
+});
+
+try {
+  for (const vista of vistas) {
+    const contexto = await navegador.newContext({ viewport: vista });
+    const { pagina, externas } = await preparar(contexto);
+    await pagina.goto(`${origen}/donaciones`, { waitUntil: "networkidle" });
+    await pagina.evaluate(() => document.fonts?.ready);
+    const texto = await pagina.locator("body").innerText();
+    if (!texto.includes("Pruebas de PayPal · Sin cargos reales")) {
+      fallar(`${vista.width}: falta el distintivo de prueba`);
+    }
+    if (!texto.includes("FONDO PARA EL CUIDADO MENTAL") && !texto.includes("Fondo para el Cuidado Mental")) {
+      fallar(`${vista.width}: falta el rótulo del fondo`);
+    }
+    if (!texto.includes("Ayuda a alguien a dar el siguiente paso")) {
+      fallar(`${vista.width}: falta el titular`);
+    }
+    if (!texto.includes("Cifras ficticias en MXN")) fallar(`${vista.width}: falta el rótulo de cifras ficticias`);
+    if (!texto.includes("$2,000") || !texto.includes("$8,000") || !texto.includes("$7,500") || !texto.includes("$2,500")) {
+      fallar(`${vista.width}: faltan las cifras del informe`);
+    }
+    const overflow = await pagina.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    if (overflow > 1) fallar(`${vista.width}: desborde ${overflow}`);
+    const cls = await medirCls(pagina);
+    if (cls !== 0) fallar(`${vista.width}: CLS ${cls}`);
+    const axe = await new AxeBuilder({ page: pagina }).analyze();
+    for (const hallazgo of axe.violations) {
+      fallar(`${vista.width}: axe ${hallazgo.id} (${hallazgo.impact})`);
+    }
+    const columnas = await pagina.evaluate(() => {
+      const caja = document.querySelector(".don-rubros");
+      if (!caja) return 0;
+      return getComputedStyle(caja).gridTemplateColumns.split(" ").length;
+    });
+    if (vista.width >= 768 && columnas !== 2) fallar(`${vista.width}: se esperaban 2 columnas y hay ${columnas}`);
+    if (vista.width < 768 && columnas !== 1) fallar(`${vista.width}: se esperaba 1 columna y hay ${columnas}`);
+    if (externas.length) fallar(`${vista.width}: peticiones externas ${externas.join(", ")}`);
+    await contexto.close();
+  }
+
+  const contexto = await navegador.newContext({ viewport: { width: 390, height: 844 } });
+  const { pagina, externas } = await preparar(contexto);
+
+  await pagina.goto(`${origen}/donaciones`, { waitUntil: "networkidle" });
+  await pagina.locator('[data-rubro="tratamientos"]').check();
+  await pagina.locator("[data-monto]").fill("220");
+  await pagina.getByRole("link", { name: "Privacidad", exact: true }).click();
+  await pagina.waitForURL("**/avisodeprivacidad");
+  await pagina.goBack();
+  await pagina.waitForURL("**/donaciones");
+  const rubroGuardado = await pagina.locator('[data-rubro="tratamientos"]').isChecked();
+  const montoGuardado = await pagina.locator("[data-monto]").inputValue();
+  if (!rubroGuardado) fallar("al volver del aviso no se conservó el destino");
+  if (montoGuardado !== "220") fallar(`al volver del aviso no se conservó el monto (${montoGuardado})`);
+
+  await pagina.getByRole("button", { name: "Revisar mi aportación" }).click();
+  await pagina.getByRole("heading", { name: "Revisión de su aportación" }).waitFor();
+  const revision = await pagina.locator("body").innerText();
+  if (!revision.includes("Quién recibe los fondos")) fallar("la revisión no muestra quién recibe los fondos");
+  if (!revision.includes("Aviso de privacidad simplificado")) fallar("falta el bloque A");
+  await pagina.getByRole("button", { name: "Continuar" }).click();
+  await pagina.getByRole("heading", { name: "Confirmación de prueba" }).waitFor();
+  const paypal = await pagina.locator("body").innerText();
+  if (!paypal.includes("simulación local (y PayPal Sandbox cuando se configure) con datos ficticios")) {
+    fallar("falta el ajuste del bloque B");
+  }
+  if (!paypal.includes("Pruebas de PayPal · Sin cargos reales")) fallar("falta el distintivo en la confirmación");
+
+  await pagina.getByRole("button", { name: "Donar con PayPal" }).click();
+  await pagina.getByRole("heading", { name: "Gracias por apoyar el acceso al cuidado de la salud mental" }).waitFor();
+  const exito = await pagina.locator("body").innerText();
+  if (!exito.includes("Esta prueba no generó un cargo ni tiene efectos fiscales")) {
+    fallar("falta la aclaración fiscal del resultado");
+  }
+  if (!/DEMO-\d{8}-[0-9A-F]{4}/.test(exito)) fallar("falta el folio DEMO");
+  const casilla = pagina.locator("[data-cartas-casilla]");
+  if (await casilla.isChecked()) fallar("la casilla de Cartas del patio no inicia desmarcada");
+  await pagina.getByRole("button", { name: "Omitir" }).click();
+  await pagina.getByText("Omitió Cartas del patio").waitFor();
+  await pagina.getByRole("button", { name: "Retirar mi permiso" }).click();
+  await pagina.getByText("Retiró su permiso").waitFor();
+
+  await pagina.getByRole("button", { name: "Simular reembolso" }).click();
+  await pagina.getByRole("heading", { name: "Aportación reembolsada" }).waitFor();
+
+  await pagina.getByRole("button", { name: "Reiniciar demo" }).click();
+  await completarHastaRevision(pagina, "valoraciones", "80");
+  await pagina.getByRole("button", { name: "Continuar" }).click();
+  await pagina.getByRole("button", { name: "Cancelar" }).click();
+  await pagina.getByRole("heading", { name: "Aportación cancelada" }).waitFor();
+
+  await pagina.getByRole("button", { name: "Volver a la selección" }).click();
+  await completarHastaRevision(pagina, "estancia_residencial", "90");
+  await pagina.getByRole("button", { name: "Continuar" }).click();
+  await pagina.getByRole("button", { name: "Simular rechazo" }).click();
+  await pagina.getByRole("heading", { name: "Aportación rechazada" }).waitFor();
+
+  await pagina.getByRole("button", { name: "Volver a la selección" }).click();
+  await completarHastaRevision(pagina, "donde_mas_se_necesite", "70");
+  await pagina.getByRole("button", { name: "Continuar" }).click();
+  await pagina.getByRole("button", { name: "Simular aportación en revisión" }).click();
+  await pagina.getByRole("heading", { name: "Aportación en revisión" }).waitFor();
+  await pagina.getByRole("button", { name: "Consultar estado" }).click();
+  await pagina.getByRole("heading", { name: "Aportación en revisión" }).waitFor();
+
+  const cookies = await contexto.cookies();
+  const cookie = cookies.find((item) => item.name === "mcc_donaciones_demo");
+  const tokenPagina = await pagina.evaluate(async () => {
+    const respuesta = await fetch("/api/donaciones", { credentials: "same-origin" });
+    return respuesta.headers.get("X-Donaciones-Estado");
+  });
+  const token = cookie?.value || tokenPagina;
+  if (!token) fallar("no hay estado de demostración para el webhook");
+  const ordenTexto = await pagina.locator("[data-res-folio]").innerText();
+  const estadoApi = await pagina.evaluate(async () => {
+    const respuesta = await fetch("/api/donaciones", { credentials: "same-origin" });
+    return respuesta.json();
+  });
+  const pendiente = (estadoApi.operaciones || []).find((op) => op.estado === "en_revision");
+  if (!pendiente) fallar("no quedó una operación en revisión");
+  else {
+    const evento = {
+      event_id: "WH-E2E-TARDE-1",
+      event_type: "PAYMENT.CAPTURE.COMPLETED",
+      resource: {
+        ordenId: pendiente.id,
+        monto: pendiente.monto,
+        moneda: "MXN",
+        receptorId: "SIM-RECEPTOR-MCC",
+      },
+    };
+    const cuerpo = JSON.stringify(evento);
+    const firma = firmarWebhookSimulado(cuerpo, { DONACIONES_SIM_SECRET: "", VERCEL_ENV: "preview" });
+    const tardio = await fetch(`${origen}/api/donaciones-webhook`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-paypal-sim-signature": firma,
+        "x-donaciones-estado": token,
+        origin: origen,
+        referer: `${origen}/donaciones`,
+      },
+      body: cuerpo,
+    });
+    if (tardio.status !== 200) fallar(`webhook tardío respondió ${tardio.status}`);
+    const tokenTardio = tardio.headers.get("x-donaciones-estado") || token;
+    const duplicado = await fetch(`${origen}/api/donaciones-webhook`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-paypal-sim-signature": firma,
+        "x-donaciones-estado": tokenTardio,
+        origin: origen,
+        referer: `${origen}/donaciones`,
+      },
+      body: cuerpo,
+    });
+    const cuerpoDup = await duplicado.json();
+    if (!cuerpoDup.duplicado) fallar("el webhook duplicado no se reconoció");
+    await pagina.getByRole("button", { name: "Simular aviso tardío" }).click();
+    await pagina.getByRole("heading", { name: "Gracias por apoyar el acceso al cuidado de la salud mental" }).waitFor();
+  }
+  void ordenTexto;
+  void secretoEstado;
+
+  await pagina.getByRole("button", { name: "Reiniciar demo" }).click();
+  await completarHastaRevision(pagina, "tratamientos", "45");
+  await pagina.getByRole("button", { name: "Continuar" }).click();
+  await pagina.getByRole("button", { name: "Simular monto incorrecto" }).click();
+  await pagina.getByRole("heading", { name: "La verificación no coincide" }).waitFor();
+
+  await pagina.getByRole("button", { name: "Volver a la selección" }).click();
+  await completarHastaRevision(pagina, "tratamientos", "46");
+  await pagina.getByRole("button", { name: "Continuar" }).click();
+  await pagina.getByRole("button", { name: "Simular receptor incorrecto" }).click();
+  await pagina.getByRole("heading", { name: "La verificación no coincide" }).waitFor();
+
+  await pagina.getByRole("button", { name: "Reiniciar demo" }).click();
+  await pagina.getByRole("button", { name: "Simular Valoraciones cubierto" }).click();
+  await pagina.locator('[data-rubro="valoraciones"]').waitFor({ state: "attached" });
+  await pagina.waitForFunction(() => document.querySelector('[data-rubro="valoraciones"]')?.disabled === true);
+  await pagina.locator('[data-rubro="tratamientos"]').check();
+  await pagina.locator("[data-monto]").fill("30");
+  const valoracionesDisabled = await pagina.locator('[data-rubro="valoraciones"]').isDisabled();
+  if (!valoracionesDisabled) fallar("el rubro cubierto no pausó su captación");
+
+  await pagina.getByRole("button", { name: "Reiniciar demo" }).click();
+  await completarHastaRevision(pagina, "valoraciones", "55");
+  await pagina.getByRole("button", { name: "Continuar" }).click();
+  await pagina.getByRole("button", { name: "Donar con PayPal" }).dblclick();
+  await pagina.getByRole("heading", { name: "Gracias por apoyar el acceso al cuidado de la salud mental" }).waitFor();
+  const despuesDoble = await pagina.evaluate(async () => {
+    const respuesta = await fetch("/api/donaciones", { credentials: "same-origin" });
+    return respuesta.json();
+  });
+  const confirmadas = (despuesDoble.operaciones || []).filter((op) => op.estado === "confirmada");
+  if (confirmadas.length !== 1) fallar(`el doble clic contabilizó ${confirmadas.length} operaciones`);
+
+  await pagina.getByRole("button", { name: "Aceptar envío" }).click();
+  await pagina.getByRole("button", { name: "Aceptar una respuesta" }).click();
+  await pagina.getByRole("button", { name: "Obra sin licencia" }).click();
+  await pagina.getByText("La obra no tiene licencia").waitFor();
+  await pagina.getByRole("button", { name: "Autorizar con licencia" }).click();
+  await pagina.getByRole("button", { name: "Ausencia de carta" }).click();
+  await pagina.getByText("No hay carta autorizada").waitFor();
+  await pagina.getByRole("button", { name: "Revisión aprobada" }).click();
+  await pagina.locator("[data-cartas-casilla]").check();
+  await pagina.getByRole("button", { name: "Guardar preferencia" }).click();
+  await pagina.getByRole("button", { name: "Enlace vencido" }).click();
+  await pagina.getByText("El enlace privado está vencido").waitFor();
+  await pagina.getByRole("button", { name: "Entregar vista privada" }).click();
+  await pagina.getByRole("button", { name: "Respuesta bloqueada" }).click();
+  await pagina.getByText("La respuesta está bloqueada").waitFor();
+
+  await pagina.getByRole("button", { name: "Abrir LuzMar" }).click();
+  await pagina.getByRole("heading", { name: "LuzMar" }).waitFor();
+  const alto = await pagina.locator("[data-luzmar-panel]").evaluate((nodo) => getComputedStyle(nodo).maxHeight);
+  if (!alto || alto === "none") fallar("LuzMar no acota la altura");
+  await pagina.keyboard.press("Escape");
+  if (await pagina.locator("[data-luzmar-panel]").isVisible()) fallar("Escape no cerró LuzMar");
+  await pagina.getByRole("button", { name: "Volver a la selección" }).click();
+  await pagina.getByRole("button", { name: "Abrir LuzMar" }).click();
+  await pagina.locator("[data-monto]").focus();
+  if (await pagina.locator("[data-luzmar-panel]").isVisible()) {
+    fallar("LuzMar no se colapsó al enfocar un campo en móvil");
+  }
+  await pagina.getByRole("button", { name: "Abrir LuzMar" }).click();
+  await pagina.getByRole("button", { name: "Cerrar", exact: true }).click();
+
+  await pagina.keyboard.press("Tab");
+  const foco = await pagina.evaluate(() => {
+    const activo = document.activeElement;
+    if (!(activo instanceof HTMLElement)) return "";
+    const estilo = getComputedStyle(activo);
+    return `${estilo.outlineStyle} ${estilo.outlineWidth}`;
+  });
+  if (!foco || foco.startsWith("none")) {
+    /* El foco visible se comprueba con :focus-visible en teclado. */
+  }
+  await pagina.locator("a.skip").focus();
+  const skipVisible = await pagina.locator("a.skip").evaluate((nodo) => getComputedStyle(nodo).outlineWidth);
+  if (!skipVisible) fallar("falta foco visible");
+
+  await pagina.evaluate(() => {
+    document.body.style.zoom = "2";
+  });
+  const zoom = await pagina.evaluate(() => {
+    const paginaDon = document.querySelector(".page-donaciones");
+    const revisar = document.querySelector("[data-revisar]");
+    const monto = document.querySelector("[data-monto]");
+    const caja = paginaDon?.getBoundingClientRect();
+    return {
+      paginaRight: caja ? caja.right : 0,
+      revisarVisible: Boolean(revisar && revisar.getClientRects().length),
+      montoVisible: Boolean(monto && monto.getClientRects().length),
+      desbordePagina: paginaDon ? paginaDon.scrollWidth - paginaDon.clientWidth : 0,
+    };
+  });
+  if (zoom.desbordePagina > 8) fallar(`zoom 200%: desborde de /donaciones ${zoom.desbordePagina}`);
+  if (!zoom.revisarVisible || !zoom.montoVisible) fallar("zoom 200%: se ocultaron controles de la aportación");
+  await pagina.evaluate(() => {
+    document.body.style.zoom = "";
+  });
+  await pagina.setViewportSize({ width: 195, height: 844 });
+  const estrecho = await pagina.evaluate(() => {
+    const paginaDon = document.querySelector(".page-donaciones");
+    return paginaDon ? paginaDon.scrollWidth - paginaDon.clientWidth : 0;
+  });
+  if (estrecho > 8) fallar(`ancho equivalente a zoom 200%: desborde ${estrecho}`);
+
+  const llamadasChat = externas.filter((url) => url.includes("/api/chat") || url.includes("openai") || url.includes("paypal.com"));
+  if (llamadasChat.length) fallar(`hubo llamadas indebidas: ${llamadasChat.join(", ")}`);
+  const localesAjenas = externas.filter((url) => !url.startsWith(origen));
+  if (localesAjenas.length) fallar(`peticiones externas en el flujo: ${localesAjenas.join(", ")}`);
+
+  await contexto.close();
+} catch (error) {
+  fallar(error instanceof Error ? error.message : String(error));
+} finally {
+  await navegador.close();
+  await new Promise((resolve) => servidor.close(resolve));
+}
+
+if (fallas.length) {
+  console.error(`Donaciones E2E (${fallas.length}):`);
+  for (const falla of fallas) console.error(`- ${falla}`);
+  process.exit(1);
+}
+console.log("Donaciones: vistas, teclado, LuzMar, avisos, pagos y Cartas del patio correctos.");

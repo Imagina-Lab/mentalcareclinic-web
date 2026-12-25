@@ -1,0 +1,67 @@
+---
+import { donaciones } from "../content/donaciones";
+---
+<section class="wrap block don-panel-cartas" id="panel-cartas-del-patio" aria-labelledby="panel-cartas-titulo">
+  <h2 id="panel-cartas-titulo">Panel de prueba: Cartas del patio</h2>
+  <p>
+    Representación independiente con datos ficticios. El pago nunca autoriza correspondencia. Omitir o retirar permisos no altera el apoyo ni la aportación.
+  </p>
+  <p class="don-ejemplo-rotulo">{donaciones.cartas.ejemploRotulo}</p>
+  <blockquote class="don-ejemplo">{donaciones.cartas.ejemplo}</blockquote>
+
+  <ol class="don-pasos">
+    <li>
+      <h3>1. Decisión libre tras apoyo asignado</h3>
+      <p>Una persona adulta con apoyo ya asignado elige con libertad. El permiso de envío y el de respuesta son independientes.</p>
+      <div class="don-acciones">
+        <button type="button" class="btn btn-secondary" data-cartas-paso="1" data-cartas-escenario="aceptar_envio">Aceptar envío</button>
+        <button type="button" class="btn btn-secondary" data-cartas-paso="1" data-cartas-escenario="rechazar">Rechazar</button>
+        <button type="button" class="btn btn-secondary" data-cartas-paso="1" data-cartas-escenario="silencio">Guardar silencio</button>
+        <button type="button" class="btn btn-secondary" data-cartas-paso="1" data-cartas-escenario="retirar">Retirar permiso de envío</button>
+        <button type="button" class="btn btn-secondary" data-cartas-paso="1" data-cartas-escenario="aceptar_respuesta">Aceptar una respuesta</button>
+        <button type="button" class="btn btn-secondary" data-cartas-paso="1" data-cartas-escenario="rechazar_respuesta">No admitir respuesta</button>
+      </div>
+    </li>
+    <li>
+      <h3>2. Autorización separada y licencia de obra</h3>
+      <p>Licencia escrita, gratuita, no exclusiva y acotada a una copia digital de uso privado. El original permanece con la persona autora.</p>
+      <div class="don-acciones">
+        <button type="button" class="btn btn-secondary" data-cartas-paso="2" data-cartas-escenario="autorizar_con_licencia">Autorizar con licencia</button>
+        <button type="button" class="btn btn-secondary" data-cartas-paso="2" data-cartas-escenario="obra_sin_licencia">Obra sin licencia</button>
+      </div>
+    </li>
+    <li>
+      <h3>3. Revisión de confidencialidad</h3>
+      <p>Una persona designada revisa nombres, firma, letra, rostros, fechas, ubicación, metadatos o referencias clínicas. La persona autora aprueba la versión final.</p>
+      <div class="don-acciones">
+        <button type="button" class="btn btn-secondary" data-cartas-paso="3" data-cartas-escenario="revision_ok">Revisión aprobada</button>
+        <button type="button" class="btn btn-secondary" data-cartas-paso="3" data-cartas-escenario="riesgo_identificacion">Riesgo de identificación</button>
+        <button type="button" class="btn btn-secondary" data-cartas-paso="3" data-cartas-escenario="sin_carta">Ausencia de carta</button>
+      </div>
+    </li>
+    <li>
+      <h3>4. Entrega privada verificada</h3>
+      <p>Vista local con acceso verificado, caducidad y revocación. Sin enlaces públicos ni redes.</p>
+      <div class="don-acciones">
+        <button type="button" class="btn btn-secondary" data-cartas-paso="4" data-cartas-escenario="entregar">Entregar vista privada</button>
+        <button type="button" class="btn btn-secondary" data-cartas-paso="4" data-cartas-escenario="enlace_vencido">Enlace vencido</button>
+        <button type="button" class="btn btn-secondary" data-cartas-paso="4" data-cartas-escenario="permiso_revocado">Permiso revocado</button>
+      </div>
+    </li>
+    <li>
+      <h3>5. Respuesta única moderada</h3>
+      <p>Si ambas partes autorizaron, se permite una respuesta breve de ejemplo. Se bloquean contacto, datos personales, dinero, visitas o consejos clínicos.</p>
+      <div class="don-acciones">
+        <button type="button" class="btn btn-secondary" data-cartas-paso="5" data-cartas-escenario="respuesta_ok">Enviar respuesta de ejemplo</button>
+        <button type="button" class="btn btn-secondary" data-cartas-paso="5" data-cartas-escenario="respuesta_bloqueada">Respuesta bloqueada</button>
+        <button type="button" class="btn btn-secondary" data-cartas-paso="5" data-cartas-escenario="cerrar">Cerrar intercambio</button>
+        <button type="button" class="btn btn-secondary" data-cartas-paso="5" data-cartas-escenario="reportar">Reportar problema</button>
+      </div>
+    </li>
+  </ol>
+  <p class="don-estado" data-cartas-panel-estado role="status"></p>
+  <div class="don-carta-vista" data-cartas-vista hidden>
+    <p>{donaciones.cartas.ejemploRotulo}</p>
+    <p>{donaciones.cartas.ejemplo}</p>
+  </div>
+</section>

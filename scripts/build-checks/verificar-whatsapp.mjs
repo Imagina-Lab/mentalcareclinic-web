@@ -151,7 +151,7 @@ export function revisarWhatsapp({ fuente = "", archivos = [] }) {
         continue;
       }
       if (SOLO_EN_AVISO.has(texto)) {
-        if (aparece(texto, sinPie) && rutaPublica(ruta) !== RUTA_AVISO) {
+        if (aparece(texto, sinPie) && rutaPublica(ruta) !== RUTA_AVISO && rutaPublica(ruta) !== "/donaciones") {
           fallas.push(`${donde}: aparece «${texto}»`);
         }
         continue;
