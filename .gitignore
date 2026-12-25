@@ -24,6 +24,9 @@ pnpm-debug.log*
 # material de trabajo, no es el sitio
 /uploads/
 
+# copias generadas del correo; las plantillas viven en emails/boletin/
+emails/boletin/salida/
+
 # macOS-specific files
 .DS_Store
 
