@@ -46,6 +46,7 @@ import { distintivoPrueba, donaciones } from "../content/donaciones";
               <span class="don-tarjeta-cuerpo">
                 <span class="don-tarjeta-titulo">{rubro.titulo}</span>
                 <span class="don-tarjeta-texto">{rubro.texto}</span>
+                <span class="don-tarjeta-insignia" data-rubro-insignia={rubro.id} hidden>Destino cubierto</span>
                 <span class="don-tarjeta-estado" data-rubro-estado={rubro.id}>Saldo de prueba: $0,000.00</span>
               </span>
             </label>
@@ -76,7 +77,6 @@ import { distintivoPrueba, donaciones } from "../content/donaciones";
 
     <section class="wrap don-revision" data-paso="revision" hidden>
       <h2>Revisión de su aportación</h2>
-      <p class="don-distintivo">{distintivoPrueba}</p>
       <dl class="don-resumen">
         <div><dt>Destino</dt><dd data-rev-destino></dd></div>
         <div><dt>Importe</dt><dd data-rev-monto></dd></div>
@@ -114,7 +114,6 @@ import { distintivoPrueba, donaciones } from "../content/donaciones";
 
     <section class="wrap don-paypal" data-paso="paypal" hidden>
       <h2>Confirmación de prueba</h2>
-      <p class="don-distintivo">{distintivoPrueba}</p>
       <section class="don-aviso" aria-labelledby="bloque-b-titulo">
         <h3 id="bloque-b-titulo">{donaciones.bloqueB.titulo}</h3>
         <p>{donaciones.bloqueB.intro}</p>
@@ -141,7 +140,6 @@ import { distintivoPrueba, donaciones } from "../content/donaciones";
 
     <section class="wrap don-resultado" data-paso="resultado" hidden>
       <h2 data-resultado-titulo>Resultado de la prueba</h2>
-      <p class="don-distintivo">{distintivoPrueba}</p>
       <p data-resultado-mensaje></p>
       <p data-resultado-aclaracion></p>
       <dl class="don-resumen">

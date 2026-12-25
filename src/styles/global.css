@@ -1658,6 +1658,7 @@ a.mapa-enlace {
 .don-resultado {
   padding-top: 1.4rem;
   padding-bottom: 1.4rem;
+  scroll-margin-top: 84px;
 }
 
 .don-rubros {
@@ -1687,9 +1688,33 @@ a.mapa-enlace {
   color: var(--don-verde-texto);
 }
 
-.don-tarjeta:has(input:disabled) {
-  opacity: 0.72;
+.don-tarjeta:has(input:disabled),
+.don-tarjeta--cubierta {
   cursor: not-allowed;
+  background: #f3f6f8;
+  border-color: #49687c;
+  color: #222d38;
+}
+
+.don-tarjeta:has(input:disabled) .don-tarjeta-titulo,
+.don-tarjeta:has(input:disabled) .don-tarjeta-texto,
+.don-tarjeta:has(input:disabled) .don-tarjeta-estado,
+.don-tarjeta--cubierta .don-tarjeta-titulo,
+.don-tarjeta--cubierta .don-tarjeta-texto,
+.don-tarjeta--cubierta .don-tarjeta-estado {
+  color: #222d38;
+}
+
+.don-tarjeta-insignia {
+  display: inline-block;
+  margin: 0.35rem 0 0.15rem;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid #1e523c;
+  border-radius: 999px;
+  background: #edf6f1;
+  color: #1e523c;
+  font-size: 0.92rem;
+  font-weight: 700;
 }
 
 .don-tarjeta input {
@@ -1846,7 +1871,8 @@ body:has(.page-donaciones) .header-call .num {
 }
 
 .don-pasos {
-  padding-left: 1.2rem;
+  list-style: none;
+  padding-left: 0;
 }
 
 .don-casilla {

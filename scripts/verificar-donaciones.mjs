@@ -58,6 +58,68 @@ async function completarHastaRevision(pagina, rubro = "valoraciones", monto = "1
   await pagina.getByRole("heading", { name: "Revisión de su aportación" }).waitFor();
 }
 
+async function distintivosVisibles(pagina) {
+  return pagina.evaluate(() => {
+    const frase = "Pruebas de PayPal · Sin cargos reales";
+    return [...document.querySelectorAll(".don-distintivo")].filter((nodo) => {
+      if (!(nodo instanceof HTMLElement) || nodo.hidden) return false;
+      const estilo = getComputedStyle(nodo);
+      if (estilo.display === "none" || estilo.visibility === "hidden") return false;
+      return nodo.getClientRects().length > 0 && (nodo.textContent || "").includes(frase);
+    }).length;
+  });
+}
+
+async function comprobarAterrizaje(pagina, titulo, etiqueta) {
+  await pagina.waitForFunction(() => window.scrollY < 1);
+  const medida = await pagina.evaluate((nombreTitulo) => {
+    const visibles = (nodo) => {
+      if (!(nodo instanceof HTMLElement) || nodo.hidden) return false;
+      const estilo = getComputedStyle(nodo);
+      if (estilo.display === "none" || estilo.visibility === "hidden") return false;
+      const caja = nodo.getBoundingClientRect();
+      return caja.width > 0 && caja.height > 0 && caja.bottom > 0 && caja.top < window.innerHeight;
+    };
+    const distintivo = [...document.querySelectorAll(".don-distintivo")].find(visibles);
+    const encabezado = [...document.querySelectorAll("h1, h2")].find(
+      (nodo) => visibles(nodo) && (nodo.textContent || "").includes(nombreTitulo),
+    );
+    const cajaDistintivo = distintivo?.getBoundingClientRect();
+    const cajaTitulo = encabezado?.getBoundingClientRect();
+    return {
+      scrollY: window.scrollY,
+      distintivoTop: cajaDistintivo ? cajaDistintivo.top : -1,
+      tituloTop: cajaTitulo ? cajaTitulo.top : -1,
+      distintivoVisible: Boolean(distintivo),
+      tituloVisible: Boolean(encabezado),
+    };
+  }, titulo);
+  if (medida.scrollY !== 0) fallar(`${etiqueta}: quedó scrollY ${medida.scrollY}`);
+  if (!medida.distintivoVisible) fallar(`${etiqueta}: el distintivo no está en el primer pantallazo`);
+  if (!medida.tituloVisible) fallar(`${etiqueta}: el título del paso no está en el primer pantallazo`);
+  if (medida.distintivoTop < 69) fallar(`${etiqueta}: el distintivo quedó bajo el encabezado (top ${medida.distintivoTop})`);
+  if (medida.tituloTop < 69) fallar(`${etiqueta}: el título quedó bajo el encabezado (top ${medida.tituloTop})`);
+}
+
+function contraste(frente, fondo) {
+  const canal = (valor) => {
+    const n = valor / 255;
+    return n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4;
+  };
+  const luma = (rgb) => 0.2126 * canal(rgb[0]) + 0.7152 * canal(rgb[1]) + 0.0722 * canal(rgb[2]);
+  const a = luma(frente);
+  const b = luma(fondo);
+  const claro = Math.max(a, b);
+  const oscuro = Math.min(a, b);
+  return (claro + 0.05) / (oscuro + 0.05);
+}
+
+function rgbDe(texto) {
+  const partes = String(texto).match(/[\d.]+/g);
+  if (!partes || partes.length < 3) return null;
+  return partes.slice(0, 3).map(Number);
+}
+
 const servidor = await servir("dist", puerto);
 const navegador = await chromium.launch({
   executablePath: await chromeEjecutable(),
@@ -74,6 +136,26 @@ try {
     const texto = await pagina.locator("body").innerText();
     if (!texto.includes("Pruebas de PayPal · Sin cargos reales")) {
       fallar(`${vista.width}: falta el distintivo de prueba`);
+    }
+    const rotulosPortada = await distintivosVisibles(pagina);
+    if (rotulosPortada !== 1) fallar(`${vista.width}: la portada muestra ${rotulosPortada} rótulos de prueba`);
+    const pasos = await pagina.evaluate(() => {
+      const lista = document.querySelector("ol.don-pasos");
+      const estilo = lista ? getComputedStyle(lista) : null;
+      return {
+        marcador: estilo?.listStyleType || "",
+        texto: lista?.innerText || "",
+      };
+    });
+    if (pasos.marcador !== "none") fallar(`${vista.width}: Cartas del patio conserva el marcador de lista`);
+    if (/\b1\.\s*1\./.test(pasos.texto) || /\b5\.\s*5\./.test(pasos.texto)) {
+      fallar(`${vista.width}: Cartas del patio duplica la numeración`);
+    }
+    const faq8 = await pagina.locator("#preguntas-frecuentes .don-faq").last().innerText();
+    const vecesAviso = faq8.split("Aviso de privacidad integral").length - 1;
+    if (vecesAviso !== 1) fallar(`${vista.width}: FAQ 8 menciona el aviso integral ${vecesAviso} veces`);
+    if (faq8.includes("Consulte el Aviso de privacidad integral. Consulte el")) {
+      fallar(`${vista.width}: FAQ 8 repite la frase del aviso integral`);
     }
     if (!texto.includes("FONDO PARA EL CUIDADO MENTAL") && !texto.includes("Fondo para el Cuidado Mental")) {
       fallar(`${vista.width}: falta el rótulo del fondo`);
@@ -106,6 +188,48 @@ try {
     await contexto.close();
   }
 
+  for (const vista of vistas) {
+    const contextoPaso = await navegador.newContext({ viewport: vista });
+    const { pagina: paginaPaso } = await preparar(contextoPaso);
+    await completarHastaRevision(paginaPaso, "tratamientos", "120");
+    await comprobarAterrizaje(paginaPaso, "Revisión de su aportación", `${vista.width} revisión`);
+    const rotulosRevisionVista = await distintivosVisibles(paginaPaso);
+    if (rotulosRevisionVista !== 1) {
+      fallar(`${vista.width}: la revisión muestra ${rotulosRevisionVista} rótulos de prueba`);
+    }
+    await paginaPaso.getByRole("button", { name: "Volver y editar" }).click();
+    await paginaPaso.getByRole("heading", { name: "Ayuda a alguien a dar el siguiente paso" }).waitFor();
+    await comprobarAterrizaje(paginaPaso, "Ayuda a alguien a dar el siguiente paso", `${vista.width} vuelta a selección`);
+    const rotulosVuelta = await distintivosVisibles(paginaPaso);
+    if (rotulosVuelta !== 1) fallar(`${vista.width}: la selección muestra ${rotulosVuelta} rótulos de prueba`);
+    await paginaPaso.getByRole("button", { name: "Revisar mi aportación" }).click();
+    await paginaPaso.getByRole("heading", { name: "Revisión de su aportación" }).waitFor();
+    await paginaPaso.getByRole("button", { name: "Continuar" }).click();
+    await paginaPaso.getByRole("heading", { name: "Confirmación de prueba" }).waitFor();
+    await comprobarAterrizaje(paginaPaso, "Confirmación de prueba", `${vista.width} confirmación`);
+    const rotulosPaypalVista = await distintivosVisibles(paginaPaso);
+    if (rotulosPaypalVista !== 1) {
+      fallar(`${vista.width}: la confirmación muestra ${rotulosPaypalVista} rótulos de prueba`);
+    }
+    await paginaPaso.getByRole("button", { name: "Volver y editar" }).click();
+    await paginaPaso.getByRole("heading", { name: "Ayuda a alguien a dar el siguiente paso" }).waitFor();
+    await comprobarAterrizaje(paginaPaso, "Ayuda a alguien a dar el siguiente paso", `${vista.width} vuelta desde confirmación`);
+    await paginaPaso.getByRole("button", { name: "Revisar mi aportación" }).click();
+    await paginaPaso.getByRole("button", { name: "Continuar" }).click();
+    await paginaPaso.getByRole("button", { name: "Donar con PayPal" }).click();
+    await paginaPaso.getByRole("heading", { name: "Gracias por apoyar el acceso al cuidado de la salud mental" }).waitFor();
+    await comprobarAterrizaje(
+      paginaPaso,
+      "Gracias por apoyar el acceso al cuidado de la salud mental",
+      `${vista.width} resultado`,
+    );
+    const rotulosResultadoVista = await distintivosVisibles(paginaPaso);
+    if (rotulosResultadoVista !== 1) {
+      fallar(`${vista.width}: el resultado muestra ${rotulosResultadoVista} rótulos de prueba`);
+    }
+    await contextoPaso.close();
+  }
+
   const contexto = await navegador.newContext({ viewport: { width: 390, height: 844 } });
   const { pagina, externas } = await preparar(contexto);
 
@@ -123,11 +247,17 @@ try {
 
   await pagina.getByRole("button", { name: "Revisar mi aportación" }).click();
   await pagina.getByRole("heading", { name: "Revisión de su aportación" }).waitFor();
+  await comprobarAterrizaje(pagina, "Revisión de su aportación", "390 revisión");
+  const rotulosRevision = await distintivosVisibles(pagina);
+  if (rotulosRevision !== 1) fallar(`la revisión muestra ${rotulosRevision} rótulos de prueba`);
   const revision = await pagina.locator("body").innerText();
   if (!revision.includes("Quién recibe los fondos")) fallar("la revisión no muestra quién recibe los fondos");
   if (!revision.includes("Aviso de privacidad simplificado")) fallar("falta el bloque A");
   await pagina.getByRole("button", { name: "Continuar" }).click();
   await pagina.getByRole("heading", { name: "Confirmación de prueba" }).waitFor();
+  await comprobarAterrizaje(pagina, "Confirmación de prueba", "390 confirmación");
+  const rotulosPaypal = await distintivosVisibles(pagina);
+  if (rotulosPaypal !== 1) fallar(`la confirmación muestra ${rotulosPaypal} rótulos de prueba`);
   const paypal = await pagina.locator("body").innerText();
   if (!paypal.includes("simulación local (y PayPal Sandbox cuando se configure) con datos ficticios")) {
     fallar("falta el ajuste del bloque B");
@@ -136,7 +266,12 @@ try {
 
   await pagina.getByRole("button", { name: "Donar con PayPal" }).click();
   await pagina.getByRole("heading", { name: "Gracias por apoyar el acceso al cuidado de la salud mental" }).waitFor();
+  await comprobarAterrizaje(pagina, "Gracias por apoyar el acceso al cuidado de la salud mental", "390 resultado");
+  const rotulosResultado = await distintivosVisibles(pagina);
+  if (rotulosResultado !== 1) fallar(`el resultado muestra ${rotulosResultado} rótulos de prueba`);
   const exito = await pagina.locator("body").innerText();
+  const vecesGracias = exito.split("Gracias por apoyar el acceso al cuidado de la salud mental").length - 1;
+  if (vecesGracias !== 1) fallar(`el resultado repite el agradecimiento ${vecesGracias} veces`);
   if (!exito.includes("Esta prueba no generó un cargo ni tiene efectos fiscales")) {
     fallar("falta la aclaración fiscal del resultado");
   }
@@ -251,6 +386,42 @@ try {
   await pagina.locator("[data-monto]").fill("30");
   const valoracionesDisabled = await pagina.locator('[data-rubro="valoraciones"]').isDisabled();
   if (!valoracionesDisabled) fallar("el rubro cubierto no pausó su captación");
+  const cubierta = await pagina.locator('[data-rubro="valoraciones"]').evaluate((radio) => {
+    const tarjeta = radio.closest(".don-tarjeta");
+    if (!(tarjeta instanceof HTMLElement)) return null;
+    const estilo = getComputedStyle(tarjeta);
+    const textos = [...tarjeta.querySelectorAll(".don-tarjeta-titulo, .don-tarjeta-texto, .don-tarjeta-estado, .don-tarjeta-insignia")].map(
+      (nodo) => {
+        const propio = getComputedStyle(nodo);
+        return {
+          texto: nodo.textContent || "",
+          color: propio.color,
+          fondo: propio.backgroundColor === "rgba(0, 0, 0, 0)" ? estilo.backgroundColor : propio.backgroundColor,
+          visible: nodo.getClientRects().length > 0,
+        };
+      },
+    );
+    return {
+      opacity: estilo.opacity,
+      fondo: estilo.backgroundColor,
+      textos,
+    };
+  });
+  if (!cubierta) fallar("no se encontró la tarjeta cubierta");
+  else {
+    if (Number(cubierta.opacity) < 1) fallar(`la tarjeta cubierta conserva opacity ${cubierta.opacity}`);
+    for (const item of cubierta.textos) {
+      if (!item.visible) continue;
+      const frente = rgbDe(item.color);
+      const fondo = rgbDe(item.fondo);
+      if (!frente || !fondo) {
+        fallar(`no se pudo medir el contraste de «${item.texto}»`);
+        continue;
+      }
+      const ratio = contraste(frente, fondo);
+      if (ratio < 4.5) fallar(`contraste ${ratio.toFixed(2)}:1 en «${item.texto.trim()}» de la tarjeta cubierta`);
+    }
+  }
 
   await pagina.getByRole("button", { name: "Reiniciar demo" }).click();
   await completarHastaRevision(pagina, "valoraciones", "55");

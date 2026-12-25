@@ -136,7 +136,7 @@ export const donaciones = {
     },
     {
       p: "¿Cómo retiro mi permiso de «Cartas del patio» o ejerzo mis derechos de privacidad (ARCO)?",
-      r: "Puede usar el botón «Retirar mi permiso» cuando esté disponible o escribir en cualquier momento a info@mentalcareclinic.com (asunto «Revocación - Cartas del patio» o «Solicitud ARCO - Donaciones»). Retirar el permiso detiene futuros envíos y nunca afecta su aportación ni el apoyo otorgado. Consulte el Aviso de privacidad integral.",
+      r: "Puede usar el botón «Retirar mi permiso» cuando esté disponible o escribir en cualquier momento a info@mentalcareclinic.com (asunto «Revocación - Cartas del patio» o «Solicitud ARCO - Donaciones»). Retirar el permiso detiene futuros envíos y nunca afecta su aportación ni el apoyo otorgado.",
     },
   ],
   cartas: {

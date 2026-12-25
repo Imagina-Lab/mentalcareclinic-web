@@ -128,6 +128,7 @@ function mostrarPaso(nombre) {
     nodo.hidden = nodo.getAttribute("data-paso") !== nombre;
   }
   guardarSeleccion({ paso: nombre });
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 function textoEstado(nodo, texto) {
@@ -138,12 +139,16 @@ function aplicarRubros(cuerpo) {
   if (!cuerpo?.rubros) return;
   for (const [id, rubro] of Object.entries(cuerpo.rubros)) {
     const estado = document.querySelector(`[data-rubro-estado="${id}"]`);
+    const insignia = document.querySelector(`[data-rubro-insignia="${id}"]`);
     const radio = document.querySelector(`[data-rubro="${id}"]`);
+    const tarjeta = radio instanceof HTMLElement ? radio.closest(".don-tarjeta") : null;
     if (estado) {
       estado.textContent = rubro.cubierto
-        ? "Destino cubierto. Captación pausada. Puede elegir otro de forma voluntaria."
+        ? "Captación pausada. Puede elegir otro de forma voluntaria."
         : `Saldo de prueba: ${formatoMxn(rubro.saldo)}`;
     }
+    if (insignia instanceof HTMLElement) insignia.hidden = !rubro.cubierto;
+    if (tarjeta instanceof HTMLElement) tarjeta.classList.toggle("don-tarjeta--cubierta", Boolean(rubro.cubierto));
     if (radio instanceof HTMLInputElement) {
       radio.disabled = Boolean(rubro.cubierto);
       if (rubro.cubierto && radio.checked) radio.checked = false;
@@ -202,7 +207,10 @@ function pintarResultado(cuerpo) {
 
   if (op.estado === "confirmada") {
     if (titulo) titulo.textContent = TEXTOS.gracias;
-    if (mensaje) mensaje.textContent = TEXTOS.gracias;
+    if (mensaje instanceof HTMLElement) {
+      mensaje.hidden = true;
+      mensaje.textContent = "";
+    }
     if (aclaracion) aclaracion.textContent = TEXTOS.aclaracion;
     if (cartas instanceof HTMLElement) cartas.hidden = false;
     if (reembolso instanceof HTMLElement) reembolso.hidden = false;
@@ -210,7 +218,10 @@ function pintarResultado(cuerpo) {
     if (duplicado instanceof HTMLElement) duplicado.hidden = true;
   } else if (op.estado === "en_revision") {
     if (titulo) titulo.textContent = TEXTOS.revision;
-    if (mensaje) mensaje.textContent = TEXTOS.revision;
+    if (mensaje instanceof HTMLElement) {
+      mensaje.hidden = false;
+      mensaje.textContent = TEXTOS.revision;
+    }
     if (aclaracion) aclaracion.textContent = "Consulte el estado antes de intentar de nuevo. Esta prueba no acredita saldo.";
     if (cartas instanceof HTMLElement) cartas.hidden = true;
     if (reembolso instanceof HTMLElement) reembolso.hidden = true;
@@ -218,23 +229,35 @@ function pintarResultado(cuerpo) {
     if (duplicado instanceof HTMLElement) duplicado.hidden = false;
   } else if (op.estado === "cancelada") {
     if (titulo) titulo.textContent = "Aportación cancelada";
-    if (mensaje) mensaje.textContent = "La prueba se canceló. No se modificó el saldo del rubro.";
+    if (mensaje instanceof HTMLElement) {
+      mensaje.hidden = false;
+      mensaje.textContent = "La prueba se canceló. No se modificó el saldo del rubro.";
+    }
     if (aclaracion) aclaracion.textContent = TEXTOS.aclaracion;
     if (cartas instanceof HTMLElement) cartas.hidden = true;
     if (reembolso instanceof HTMLElement) reembolso.hidden = true;
   } else if (op.estado === "rechazada") {
     if (titulo) titulo.textContent = "Aportación rechazada";
-    if (mensaje) mensaje.textContent = "La prueba fue rechazada. No se modificó el saldo del rubro.";
+    if (mensaje instanceof HTMLElement) {
+      mensaje.hidden = false;
+      mensaje.textContent = "La prueba fue rechazada. No se modificó el saldo del rubro.";
+    }
     if (aclaracion) aclaracion.textContent = TEXTOS.aclaracion;
     if (cartas instanceof HTMLElement) cartas.hidden = true;
   } else if (op.estado === "discrepancia") {
     if (titulo) titulo.textContent = "La verificación no coincide";
-    if (mensaje) mensaje.textContent = "El monto o el receptor no coinciden. No se sumó al rubro.";
+    if (mensaje instanceof HTMLElement) {
+      mensaje.hidden = false;
+      mensaje.textContent = "El monto o el receptor no coinciden. No se sumó al rubro.";
+    }
     if (aclaracion) aclaracion.textContent = TEXTOS.aclaracion;
     if (cartas instanceof HTMLElement) cartas.hidden = true;
   } else if (op.estado === "reembolsada") {
     if (titulo) titulo.textContent = "Aportación reembolsada";
-    if (mensaje) mensaje.textContent = "El reembolso de prueba revirtió el saldo del rubro una sola vez.";
+    if (mensaje instanceof HTMLElement) {
+      mensaje.hidden = false;
+      mensaje.textContent = "El reembolso de prueba revirtió el saldo del rubro una sola vez.";
+    }
     if (aclaracion) aclaracion.textContent = TEXTOS.aclaracion;
     if (cartas instanceof HTMLElement) cartas.hidden = true;
     if (reembolso instanceof HTMLElement) reembolso.hidden = true;
