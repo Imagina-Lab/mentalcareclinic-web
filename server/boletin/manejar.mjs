@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { origenPermitido } from "../chat/origen.mjs";
 import { TEXTOS, respuestaJson } from "./contrato.mjs";
 import { emitirToken, leerToken } from "./tokens.mjs";
@@ -17,14 +18,19 @@ function modoSimulado(env) {
   return modo === "" || modo === "simulado";
 }
 
-function secretoDe(env) {
-  return String(env.BOLETIN_TOKEN_SECRET ?? "").trim();
+export function secretoBoletin(env = process.env) {
+  const explicito = String(env.BOLETIN_TOKEN_SECRET ?? "").trim();
+  if (explicito) return explicito;
+  if (env.VERCEL_ENV === "production") return "";
+  if (!modoSimulado(env)) return "";
+  const semilla = env.VERCEL_GIT_COMMIT_SHA ?? "local-boletin-sim";
+  return createHmac("sha256", "mcc-boletin-sim").update(String(semilla)).digest("hex");
 }
 
 function candadoCerrado(env) {
   if (!modoSimulado(env)) return true;
   if (env.VERCEL_ENV === "production") return true;
-  if (!secretoDe(env)) return true;
+  if (!secretoBoletin(env)) return true;
   return false;
 }
 
@@ -84,7 +90,7 @@ export async function manejarBoletin(request, opciones = {}) {
 
   const { accion } = validado.datos;
   accionLog = accion;
-  const secreto = secretoDe(env);
+  const secreto = secretoBoletin(env);
   const ahora = ahoraFn();
 
   if (accion === "suscribir") {
