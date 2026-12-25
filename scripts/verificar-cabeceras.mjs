@@ -9,7 +9,7 @@ const navegador = await chromium.launch({
   args: ["--no-sandbox", "--disable-dev-shm-usage"],
 });
 const fallas = [];
-const paginas = ["/", "/estancia-residencial", "/consulta-externa", "/avisodeprivacidad"];
+const paginas = ["/", "/estancia-residencial", "/consulta-externa", "/avisodeprivacidad", "/donaciones"];
 const vistas = [
   { width: 320, height: 568 },
   { width: 360, height: 740 },
@@ -78,7 +78,11 @@ try {
         };
       });
       const clave = `${ruta} ${vista.width}`;
-      if (medida.align !== "center") fallas.push(`${clave}: h1 align ${medida.align}`);
+      if (ruta === "/donaciones") {
+        if (medida.align !== "left" && medida.align !== "start") {
+          fallas.push(`${clave}: h1 de donaciones align ${medida.align}`);
+        }
+      } else if (medida.align !== "center") fallas.push(`${clave}: h1 align ${medida.align}`);
       if (medida.overflow !== 0) fallas.push(`${clave}: desborde ${medida.overflow}`);
       if (medida.cls !== 0) {
         fallas.push(`${clave}: CLS ${medida.cls} ${JSON.stringify(medida.fuentes)}`);
@@ -93,7 +97,7 @@ try {
           return {
             encabezado: Boolean(encabezado),
             align: encabezado ? getComputedStyle(encabezado).textAlign : "",
-            fecha: texto.includes("Última actualización: 22 de diciembre de 2026"),
+            fecha: texto.includes("Última actualización: 24 de diciembre de 2026"),
             formularios: texto.includes("Este sitio no tiene formularios de registro, contacto ni expediente clínico."),
             marcadores: ["[BORRADOR", "[VERIFICAR", "[POR CONFIRMAR", "[REVISAR", "[PENDIENTE", "TODO-PUBLICAR"].filter((marcador) =>
               texto.includes(marcador),
@@ -101,7 +105,7 @@ try {
           };
         });
         if (!aviso.encabezado || aviso.align !== "center") fallas.push(`${clave}: encabezado del aviso sin centrar`);
-        if (!aviso.fecha) fallas.push(`${clave}: falta la fecha v0.3`);
+        if (!aviso.fecha) fallas.push(`${clave}: falta la fecha v0.4`);
         if (!aviso.formularios) fallas.push(`${clave}: falta la frase de canales sin formularios`);
         if (aviso.marcadores.length) fallas.push(`${clave}: marcadores ${aviso.marcadores.join(", ")}`);
       }

@@ -101,6 +101,7 @@ export const navegacion = [
   { href: "/", label: "Inicio" },
   { href: "/estancia-residencial", label: "Estancia Residencial" },
   { href: "/consulta-externa", label: "Consulta Externa" },
+  { href: "/donaciones", label: "Donaciones" },
 ] as const;
 
 export const rutasPublicas = ["/", "/estancia-residencial", "/consulta-externa", "/avisodeprivacidad"] as const;
@@ -177,7 +178,7 @@ export function unidadesDe(alcance: AlcancePagina): Unidad[] {
 
 export function alcanceDeRuta(path: string): AlcancePagina {
   const limpia = path.split("?")[0].replace(/\/+$/, "") || "/";
-  if (limpia === "/" || limpia === "/avisodeprivacidad" || limpia === "/404") return "ambas";
+  if (limpia === "/" || limpia === "/avisodeprivacidad" || limpia === "/404" || limpia === "/donaciones") return "ambas";
   if (limpia === "/estancia-residencial") return "residencial";
   if (limpia === "/consulta-externa") return "consulta";
   throw new Error(`No hay alcance para la ruta ${limpia}`);

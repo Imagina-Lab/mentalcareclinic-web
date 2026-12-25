@@ -4,8 +4,8 @@ import { chromeEjecutable, servir } from "./servir.mjs";
 
 const puerto = 8794;
 const origen = `http://127.0.0.1:${puerto}`;
-const paginas = ["/", "/estancia-residencial", "/consulta-externa", "/avisodeprivacidad"];
-const paginasPublicas = ["/", "/estancia-residencial", "/consulta-externa", "/avisodeprivacidad"];
+const paginas = ["/", "/estancia-residencial", "/consulta-externa", "/avisodeprivacidad", "/donaciones"];
+const paginasPublicas = ["/", "/estancia-residencial", "/consulta-externa", "/avisodeprivacidad", "/donaciones"];
 const vistas = [
   { nombre: "móvil", width: 390, height: 844 },
   { nombre: "escritorio", width: 1280, height: 800 },
