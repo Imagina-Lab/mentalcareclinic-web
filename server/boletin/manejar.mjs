@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { origenPermitido } from "../chat/origen.mjs";
 import { TEXTOS, respuestaJson } from "./contrato.mjs";
 import { emitirToken, leerToken } from "./tokens.mjs";
@@ -17,8 +18,19 @@ function modoSimulado(env) {
   return modo === "" || modo === "simulado";
 }
 
+let secretoSimuladoProceso = "";
+
+function secretoAleatorioDeProceso() {
+  if (!secretoSimuladoProceso) secretoSimuladoProceso = randomBytes(32).toString("hex");
+  return secretoSimuladoProceso;
+}
+
 export function secretoBoletin(env = process.env) {
-  return String(env.BOLETIN_TOKEN_SECRET ?? "").trim();
+  const explicito = String(env.BOLETIN_TOKEN_SECRET ?? "").trim();
+  if (explicito) return explicito;
+  if (env.VERCEL_ENV === "production") return "";
+  if (!modoSimulado(env)) return "";
+  return secretoAleatorioDeProceso();
 }
 
 function candadoCerrado(env) {
@@ -47,7 +59,7 @@ export async function manejarBoletin(request, opciones = {}) {
   const terminar = (respuesta, accion = accionLog) => {
     registrar(opciones, {
       evento: "boletin",
-      accion,
+      accion: accion ? accionDeBitacora(accion) : "",
       estado: respuesta.status,
       ms: ahoraFn() - inicio,
     });
@@ -89,7 +101,7 @@ export async function manejarBoletin(request, opciones = {}) {
   }
 
   const { accion } = validado.datos;
-  accionLog = accion;
+  accionLog = accionDeBitacora(accion);
   const secreto = secretoBoletin(env);
   const ahora = ahoraFn();
 

@@ -146,14 +146,14 @@ try {
     fallar("confirmar no debe ejecutarse al cargar");
   }
   await pagina.getByRole("button", { name: "Confirmar mi suscripción" }).click();
-  await pagina.locator("[data-boletin-estado]").getByText("Tu suscripción está activa").waitFor();
+  await pagina.locator("[data-boletin-estado]").getByText("Su suscripción está activa").waitFor();
   await pagina.getByRole("link", { name: "Abrir la página de baja simulada" }).click();
   await pagina.getByRole("button", { name: "Cancelar suscripción" }).waitFor();
   if ((await pagina.locator("[data-boletin-estado]").innerText()).trim()) {
     fallar("la baja no debe ejecutarse al cargar");
   }
   await pagina.getByRole("button", { name: "Cancelar suscripción" }).click();
-  await pagina.locator("[data-boletin-estado]").getByText("Cancelaste tu suscripción").waitFor();
+  await pagina.locator("[data-boletin-estado]").getByText("Canceló su suscripción").waitFor();
 
   await pagina.goto(`${origen}/boletin`, { waitUntil: "networkidle" });
   if (!pagina.url().includes("/publicaciones")) fallar(`/boletin no redirigió: ${pagina.url()}`);

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
 import { mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -8,7 +9,7 @@ import { TEXTOS } from "../server/boletin/contrato.mjs";
 import { manejarBoletin, secretoBoletin } from "../server/boletin/manejar.mjs";
 import { ResendBoletinAdapter } from "../server/boletin/resend-adapter.mjs";
 import { emitirToken, leerToken } from "../server/boletin/tokens.mjs";
-import { generarCorreo, marcadoresPendientes } from "../scripts/boletin/generar-correo.mjs";
+import { escapeHtml, generarCorreo, marcadoresPendientes } from "../scripts/boletin/generar-correo.mjs";
 
 const ORIGEN = "https://app.mentalcareclinic.com";
 const CORREO = "info@mentalcareclinic.com";
@@ -138,16 +139,41 @@ test("tokens inválidos, adulterados, vencidos y de propósito cruzado responden
   });
   const bajaSigue = await manejarBoletin(pedido({ accion: "baja", token: bajaAntigua }), opciones());
   assert.equal(bajaSigue.status, 200);
+
+  const unAnioMs = 365 * 24 * 60 * 60 * 1000;
+  const ahoraBaja = Date.now();
+  const bajaVigente = emitirToken({
+    secreto: SECRETO,
+    proposito: "baja",
+    correo: CORREO,
+    ahora: ahoraBaja,
+    env: entorno(),
+  });
+  const leidoBaja = leerToken(bajaVigente, { secreto: SECRETO, proposito: "baja", ahora: ahoraBaja });
+  assert.equal(leidoBaja.ok, true);
+  assert.equal(leidoBaja.datos.vence, leidoBaja.datos.emitido + unAnioMs / 1000);
+
+  const bajaCaduca = emitirToken({
+    secreto: SECRETO,
+    proposito: "baja",
+    correo: CORREO,
+    ahora: ahoraBaja - unAnioMs - 2000,
+    env: entorno(),
+  });
+  const bajaVencida = leerToken(bajaCaduca, { secreto: SECRETO, proposito: "baja", ahora: ahoraBaja });
+  assert.equal(bajaVencida.ok, false);
+  assert.equal(bajaVencida.motivo, "vencido");
+  const bajaTarde = await manejarBoletin(pedido({ accion: "baja", token: bajaCaduca }), opciones({ ahora: () => ahoraBaja }));
+  assert.equal(bajaTarde.status, 400);
+  assert.equal((await bajaTarde.json()).codigo, "enlace_vencido");
 });
 
-test("el candado responde 503 en resend, live, production y sin secreto", async () => {
+test("el candado responde 503 en resend, live y production", async () => {
   const cuerpo = { accion: "suscribir", correo: CORREO, consentimiento: true };
   for (const env of [
     entorno({ BOLETIN_MODE: "resend" }),
     entorno({ BOLETIN_MODE: "live" }),
     entorno({ VERCEL_ENV: "production" }),
-    entorno({ BOLETIN_TOKEN_SECRET: "" }),
-    entorno({ VERCEL_ENV: "preview", BOLETIN_TOKEN_SECRET: "", VERCEL_GIT_COMMIT_SHA: "abc123def456" }),
     entorno({ VERCEL_ENV: "production", BOLETIN_TOKEN_SECRET: "" }),
     entorno({ BOLETIN_MODE: "resend", BOLETIN_TOKEN_SECRET: "" }),
     entorno({ BOLETIN_MODE: "live", BOLETIN_TOKEN_SECRET: "" }),
@@ -156,11 +182,59 @@ test("el candado responde 503 en resend, live, production y sin secreto", async 
     assert.equal(respuesta.status, 503);
     assert.equal((await respuesta.json()).codigo, "no_disponible");
   }
-  assert.equal(secretoBoletin({ BOLETIN_TOKEN_SECRET: "" }), "");
-  assert.equal(secretoBoletin({ VERCEL_GIT_COMMIT_SHA: "abc123def456" }), "");
+  assert.equal(secretoBoletin({ VERCEL_ENV: "production", BOLETIN_TOKEN_SECRET: "" }), "");
+  assert.equal(secretoBoletin({ BOLETIN_MODE: "resend", BOLETIN_TOKEN_SECRET: "" }), "");
   assert.equal(secretoBoletin(entorno()), SECRETO);
   const simulado = await manejarBoletin(pedido(cuerpo), opciones({ env: { BOLETIN_MODE: "simulado" } }));
   assert.equal(simulado.status, 200);
+});
+
+test("sin BOLETIN_TOKEN_SECRET el modo simulado usa un secreto aleatorio por proceso", async () => {
+  const derivadoPublico = createHmac("sha256", "mcc-boletin-sim").update("abc123def456").digest("hex");
+  const secretoA = secretoBoletin({
+    BOLETIN_TOKEN_SECRET: "",
+    BOLETIN_MODE: "simulado",
+    VERCEL_ENV: "preview",
+    VERCEL_GIT_COMMIT_SHA: "abc123def456",
+  });
+  const secretoB = secretoBoletin({
+    BOLETIN_TOKEN_SECRET: "",
+    BOLETIN_MODE: "",
+    VERCEL_GIT_COMMIT_SHA: "ffffffffffffffffffffffffffffffffffffffff",
+  });
+  assert.equal(secretoA.length, 64);
+  assert.match(secretoA, /^[0-9a-f]+$/);
+  assert.equal(secretoA, secretoB);
+  assert.notEqual(secretoA, derivadoPublico);
+  assert.notEqual(secretoA, "abc123def456");
+
+  const envPreview = entorno({
+    BOLETIN_TOKEN_SECRET: "",
+    BOLETIN_MODE: "simulado",
+    VERCEL_ENV: "preview",
+    VERCEL_GIT_COMMIT_SHA: "abc123def456",
+    VERCEL_URL: "preview.vercel.app",
+  });
+  const origenPreview = { headers: { origin: "https://preview.vercel.app" } };
+  const alta = await manejarBoletin(
+    pedido({ accion: "suscribir", correo: CORREO, consentimiento: true }, origenPreview),
+    { env: envPreview, registrar() {} },
+  );
+  assert.equal(alta.status, 200);
+  const tokenConfirmar = tokenDe((await alta.json()).simulacion.confirmarUrl);
+  assert.equal(leerToken(tokenConfirmar, { secreto: secretoA, proposito: "confirmar" }).ok, true);
+  assert.equal(leerToken(tokenConfirmar, { secreto: derivadoPublico, proposito: "confirmar" }).ok, false);
+
+  const confirmar = await manejarBoletin(
+    pedido({ accion: "confirmar", token: tokenConfirmar }, origenPreview),
+    { env: envPreview, registrar() {} },
+  );
+  assert.equal(confirmar.status, 200);
+  const baja = await manejarBoletin(
+    pedido({ accion: "baja", token: tokenDe((await confirmar.json()).simulacion.bajaUrl) }, origenPreview),
+    { env: envPreview, registrar() {} },
+  );
+  assert.equal(baja.status, 200);
 });
 
 test("Origin, Referer y Sec-Fetch-Site ajenos responden 403", async () => {
@@ -206,12 +280,12 @@ test("Origin, Referer y Sec-Fetch-Site ajenos responden 403", async () => {
     VERCEL_URL: "preview.vercel.app",
     VERCEL_GIT_COMMIT_SHA: "abc123def456",
   });
-  const previewSinSecreto = await manejarBoletin(
+  const previewSinOrigen = await manejarBoletin(
     pedido(cuerpo, { headers: { origin: "", referer: "" } }),
     { env: envSinSecreto, registrar() {} },
   );
-  assert.equal(previewSinSecreto.status, 503);
-  assert.equal((await previewSinSecreto.json()).codigo, "no_disponible");
+  assert.equal(previewSinOrigen.status, 403);
+  assert.equal((await previewSinOrigen.json()).codigo, "origen_no_permitido");
 });
 
 test("métodos distintos de POST responden 405 con Allow POST", async () => {
@@ -356,8 +430,14 @@ test("las respuestas llevan Cache-Control no-store, nosniff y noindex", async ()
   assert.equal(respuesta.headers.get("x-content-type-options"), "nosniff");
   assert.equal(respuesta.headers.get("x-robots-tag"), "noindex");
   const post = await POST(pedido({ accion: "suscribir", correo: CORREO, consentimiento: true }));
-  assert.equal(post.status, 503);
+  assert.equal(post.status, 200);
   assert.equal(post.headers.get("cache-control"), "no-store");
+  assert.equal((await post.json()).mensaje, TEXTOS.suscribir);
+  assert.equal(TEXTOS.suscribir.includes("recibirá"), true);
+  assert.equal(TEXTOS.confirmar.includes("Su suscripción"), true);
+  assert.equal(TEXTOS.baja.includes("Canceló su suscripción"), true);
+  assert.equal(TEXTOS.enlaceVencido.includes("Puede solicitar"), true);
+  assert.equal(/recibirás|Tu suscripción|Cancelaste|Puedes solicitar/.test(Object.values(TEXTOS).join("\n")), false);
 });
 
 test("api/boletin y server/boletin no importan rutas terminadas en .ts", async () => {
@@ -404,27 +484,52 @@ test("la plantilla mide 600 px y el generador no deja marcadores en la copia de 
     logo: "https://preview.example/boletin/logo-correo.png",
     edicion: "https://preview.example/publicaciones/2026-12",
     aviso: "https://preview.example/avisodeprivacidad",
-    baja: "/publicaciones/baja?t=revision",
+    baja: "https://preview.example/publicaciones/baja?t=revision",
     salida: tmp,
   });
   assert.deepEqual(marcadoresPendientes(revision.html), []);
   assert.deepEqual(marcadoresPendientes(revision.txt), []);
   assert.equal(revision.html.includes("__"), false);
   assert.equal(revision.html.includes("{{{"), false);
-  assert.equal(revision.html.includes("/publicaciones/baja?t=revision"), true);
+  assert.equal(revision.html.includes("https://preview.example/publicaciones/baja?t=revision"), true);
+  assert.equal(revision.html.includes("https://preview.example/publicaciones/2026-12#depre"), true);
 
   const revisionHttps = await generarCorreo({
     modo: "revision",
     json: jsonPath,
     logo: "https://preview.example/boletin/logo-correo.png",
-    edicion: "https://preview.example/publicaciones/2026-12",
+    edicion: "https://preview.example/publicaciones/2026-12?x=1&y=2",
     aviso: "https://preview.example/avisodeprivacidad",
     baja: "https://preview.example/publicaciones/baja?t=a&x=1",
     salida: tmp,
   });
   assert.equal(revisionHttps.html.includes("https://preview.example/publicaciones/baja?t=a&amp;x=1"), true);
   assert.equal(revisionHttps.txt.includes("https://preview.example/publicaciones/baja?t=a&x=1"), true);
-  assert.equal(revision.html.includes("https://preview.example/publicaciones/2026-12#depre"), true);
+  assert.equal(revisionHttps.html.includes("https://preview.example/publicaciones/2026-12?x=1&amp;y=2#depre"), true);
+  assert.equal(revisionHttps.html.includes('onclick="alert(1)"'), false);
+  assert.equal(escapeHtml('a&b"c<d>'), "a&amp;b&quot;c&lt;d&gt;");
+
+  for (const bajaInvalida of [
+    "",
+    "/publicaciones/baja?t=revision",
+    "http://preview.example/publicaciones/baja",
+    "javascript:alert(1)",
+    "https://preview.example/publicaciones/baja\" onclick=\"alert(1)",
+  ]) {
+    await assert.rejects(
+      () =>
+        generarCorreo({
+          modo: "revision",
+          json: jsonPath,
+          logo: "https://preview.example/boletin/logo-correo.png",
+          edicion: "https://preview.example/publicaciones/2026-12",
+          aviso: "https://preview.example/avisodeprivacidad",
+          baja: bajaInvalida,
+          salida: tmp,
+        }),
+      /baja/,
+    );
+  }
 
   const broadcast = await generarCorreo({
     modo: "broadcast",

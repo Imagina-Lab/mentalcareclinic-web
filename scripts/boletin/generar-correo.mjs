@@ -27,12 +27,16 @@ function exigirHttps(nombre, valor) {
 function exigirBaja(valor) {
   const baja = String(valor ?? "").trim();
   if (!baja) throw new Error("La copia de revisión necesita la URL de baja.");
-  if (baja.startsWith("https://")) return exigirHttps("baja", baja);
-  if (baja.startsWith("/") && !baja.startsWith("//") && !/[\s"'<>]/.test(baja)) return baja;
-  throw new Error("baja debe ser una URL HTTPS o una ruta interna.");
+  if (!baja.startsWith("https://")) {
+    throw new Error("baja debe comenzar con https://.");
+  }
+  if (/[\s"'<>]/.test(baja)) {
+    throw new Error("baja no puede incluir espacios ni caracteres HTML.");
+  }
+  return exigirHttps("baja", baja);
 }
 
-function escaparHtml(texto) {
+export function escapeHtml(texto) {
   return String(texto)
     .replaceAll("&", "&amp;")
     .replaceAll('"', "&quot;")
@@ -94,9 +98,14 @@ export async function generarCorreo(opciones = {}) {
     aviso: exigirHttps("aviso", opciones.aviso),
     baja: modo === "revision" ? exigirBaja(opciones.baja) : String(opciones.baja ?? "").trim(),
   };
-  valores.bajaHtml = modo === "revision" ? escaparHtml(valores.baja) : valores.baja;
+  const valoresHtml = {
+    logo: escapeHtml(valores.logo),
+    edicion: escapeHtml(valores.edicion),
+    aviso: escapeHtml(valores.aviso),
+    baja: escapeHtml(valores.baja),
+  };
 
-  const htmlResuelto = resolverPlantilla(html, { ...valores, baja: valores.bajaHtml }, { modo });
+  const htmlResuelto = resolverPlantilla(html, valoresHtml, { modo });
   const txtResuelto = resolverPlantilla(txt, valores, { modo });
 
   const salidaDir = path.resolve(raiz, opciones.salida ?? "emails/boletin/salida");

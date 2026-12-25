@@ -3,6 +3,7 @@ import { createCipheriv, createDecipheriv, createHmac, hkdfSync, randomBytes, ti
 const VERSION = 1;
 const INFO = Buffer.from("mcc-boletin-tokens");
 const SAL = Buffer.from("mentalcareclinic-boletin");
+const BAJA_VIGENCIA_MS = 365 * 24 * 60 * 60 * 1000;
 
 function horasDeConfirmacion(env = process.env) {
   const crudo = String(env.BOLETIN_CONFIRMAR_HORAS ?? "48").trim();
@@ -44,7 +45,9 @@ export function emitirToken({ secreto, proposito, correo, ahora = Date.now(), en
   const { cifrado, firma } = clavesDe(secreto);
   const emitido = Math.floor(ahora / 1000);
   const vence =
-    proposito === "confirmar" ? emitido + Math.round(horasDeConfirmacion(env) * 3600) : 0;
+    proposito === "confirmar"
+      ? emitido + Math.round(horasDeConfirmacion(env) * 3600)
+      : emitido + Math.round(BAJA_VIGENCIA_MS / 1000);
   const carga = JSON.stringify({
     v: VERSION,
     p: proposito,
@@ -97,11 +100,9 @@ export function leerToken(token, { secreto, proposito, ahora = Date.now() }) {
   if (typeof datos.c !== "string" || !datos.c) return { ok: false, motivo: "invalido" };
   if (proposito && datos.p !== proposito) return { ok: false, motivo: "invalido" };
 
-  if (datos.p === "confirmar") {
-    const ahoraSeg = Math.floor(ahora / 1000);
-    if (typeof datos.exp !== "number" || ahoraSeg > datos.exp) {
-      return { ok: false, motivo: "vencido" };
-    }
+  const ahoraSeg = Math.floor(ahora / 1000);
+  if (typeof datos.exp !== "number" || ahoraSeg > datos.exp) {
+    return { ok: false, motivo: "vencido" };
   }
 
   return { ok: true, datos: { proposito: datos.p, correo: datos.c, emitido: datos.iat, vence: datos.exp } };
