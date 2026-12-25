@@ -13,7 +13,7 @@
     "preview": "astro preview --host 127.0.0.1 --port 43123",
     "csp": "node scripts/og.mjs && node scripts/compilar-chat.mjs && astro build && node scripts/csp.mjs",
     "test:unit": "node --test tests/*.test.mjs",
-    "test:e2e": "node scripts/verificar-redirects.mjs && node scripts/verificar-accesibilidad.mjs && node scripts/verificar-analitica.mjs && node scripts/verificar-estancia-dia.mjs && node scripts/verificar-cabeceras.mjs && node scripts/recorridos.mjs",
+    "test:e2e": "node scripts/verificar-redirects.mjs && node scripts/verificar-accesibilidad.mjs && node scripts/verificar-analitica.mjs && node scripts/verificar-estancia-dia.mjs && node scripts/verificar-cabeceras.mjs && node scripts/verificar-instalaciones.mjs && node scripts/recorridos.mjs",
     "test": "npm run test:unit && npm run build && npm run test:e2e",
     "astro": "astro"
   },

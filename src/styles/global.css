@@ -114,6 +114,42 @@ h1 {
   text-align: center;
 }
 
+.pagina-encabezado--panorama {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding: 1.25rem max(1rem, calc((100% - 1120px) / 2)) 2rem;
+}
+
+.pagina-encabezado__fondo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: blur(8px);
+  transform: scale(1.06);
+  pointer-events: none;
+}
+
+.pagina-encabezado__velo {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgb(255 255 255 / 0.9);
+  pointer-events: none;
+}
+
+.pagina-encabezado__contenido {
+  position: relative;
+  z-index: 2;
+}
+
 .pagina-encabezado h1 {
   max-width: 40rem;
   margin-inline: auto;
@@ -1187,6 +1223,10 @@ main :is(p, li, blockquote) {
 }
 
 @media (min-width: 720px) {
+  .gallery--estancia {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
   .cards,
   .areas,
   .gallery,
@@ -1196,7 +1236,8 @@ main :is(p, li, blockquote) {
   }
 
   .cards:has(> :nth-child(3):last-child),
-  .gallery:has(> :nth-child(3):last-child) {
+  .gallery:has(> :nth-child(3):last-child),
+  .gallery.gallery--estancia {
     grid-template-columns: repeat(3, 1fr);
   }
 
@@ -1396,6 +1437,15 @@ main :is(p, li, blockquote) {
   grid-template-columns: 1fr;
 }
 
+.gallery--estancia .gallery-foto,
+.gallery--estancia img {
+  max-width: none;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center;
+}
+
 .aviso a {
   overflow-wrap: anywhere;
 }
@@ -1413,7 +1463,7 @@ a.mapa-enlace {
   }
 
   .gallery--estancia {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 

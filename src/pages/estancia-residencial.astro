@@ -4,9 +4,20 @@ import CtaRow from "../components/CtaRow.astro";
 import { estanciaResidencial } from "../content/estancia-residencial";
 import { alcanceDeRuta, mapas } from "../config/site";
 
-const patio = estanciaResidencial.fotos.patio;
-const dormitorio = estanciaResidencial.fotos.dormitorio;
-const anchosPatio = [400, 600, 800, 1170];
+const tarjetas = [
+  {
+    nombre: "fachada",
+    alt: "Fachada blanca de la residencia con marcos terracota y una mesa bajo la sombrilla.",
+  },
+  {
+    nombre: "consultorio",
+    alt: "Consultorio con sofá gris, lámpara de pie y escritorio de madera.",
+  },
+  {
+    nombre: "dormitorio",
+    alt: "Cama individual con cabecera de metal junto a una ventana con vista a los árboles.",
+  },
+];
 ---
 <Base
   title={estanciaResidencial.title}
@@ -16,54 +27,44 @@ const anchosPatio = [400, 600, 800, 1170];
   whatsappMessage={estanciaResidencial.whatsappMessage}
 >
   <div class="page">
-    <header class="wrap pagina-encabezado">
-      <h1>{estanciaResidencial.h1}</h1>
-      <p class="lead">{estanciaResidencial.intro}</p>
-      <CtaRow unidad="residencial" message={estanciaResidencial.whatsappMessage} />
+    <header class="pagina-encabezado pagina-encabezado--panorama">
+      <img
+        class="pagina-encabezado__fondo"
+        src="/instalaciones/mcc-patio-1600.webp"
+        srcset="/instalaciones/mcc-patio-800.webp 800w, /instalaciones/mcc-patio-1600.webp 1600w"
+        sizes="100vw"
+        width="1600"
+        height="900"
+        alt="Patio de la estancia residencial con mesas, sombrillas y árboles junto a los edificios."
+        decoding="async"
+      />
+      <div class="pagina-encabezado__velo" aria-hidden="true"></div>
+      <div class="wrap pagina-encabezado__contenido">
+        <h1>{estanciaResidencial.h1}</h1>
+        <p class="lead">{estanciaResidencial.intro}</p>
+        <CtaRow unidad="residencial" message={estanciaResidencial.whatsappMessage} />
+      </div>
     </header>
 
     <section class="wrap block">
       <h2>Instalaciones</h2>
       <div class="gallery gallery--estancia">
-        <figure class="frame gallery-foto gallery-foto--patio">
-          <picture>
-            <source
-              type="image/webp"
-              srcset={anchosPatio.map((n) => `/carteles/galeria-patio-fachada-${n}.webp ${n}w`).join(", ")}
-              sizes="(min-width: 800px) 550px, 100vw"
-            />
-            <img
-              src="/carteles/galeria-patio-fachada-600.jpg"
-              srcset={anchosPatio.map((n) => `/carteles/galeria-patio-fachada-${n}.jpg ${n}w`).join(", ")}
-              sizes="(min-width: 800px) 550px, 100vw"
-              width="600"
-              height="600"
-              alt={patio}
-              loading="eager"
-              decoding="async"
-              fetchpriority="high"
-            />
-          </picture>
-        </figure>
-        <figure class="frame gallery-foto gallery-foto--dormitorio">
-          <picture>
-            <source
-              type="image/webp"
-              srcset="/fotos/dormitorio-comun-bano-01-horizontal-800.webp 800w, /fotos/dormitorio-comun-bano-01-horizontal-1600.webp 1600w"
-              sizes="(min-width: 720px) min(46vw, 800px), 100vw"
-            />
-            <img
-              src="/fotos/dormitorio-comun-bano-01-horizontal-1600.jpg"
-              srcset="/fotos/dormitorio-comun-bano-01-horizontal-800.jpg 800w, /fotos/dormitorio-comun-bano-01-horizontal-1600.jpg 1600w"
-              sizes="(min-width: 720px) min(46vw, 800px), 100vw"
-              width="1600"
-              height="1200"
-              alt={dormitorio}
-              loading="lazy"
-              decoding="async"
-            />
-          </picture>
-        </figure>
+        {
+          tarjetas.map((tarjeta) => (
+            <figure class="frame gallery-foto">
+              <img
+                src={`/instalaciones/mcc-${tarjeta.nombre}-800.webp`}
+                srcset={`/instalaciones/mcc-${tarjeta.nombre}-480.webp 480w, /instalaciones/mcc-${tarjeta.nombre}-800.webp 800w, /instalaciones/mcc-${tarjeta.nombre}-1200.webp 1200w`}
+                sizes="(min-width: 720px) calc((min(1120px, 100vw - 2rem) - 2.5rem) / 3), calc(100vw - 2rem)"
+                width="800"
+                height="800"
+                alt={tarjeta.alt}
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+          ))
+        }
       </div>
     </section>
 

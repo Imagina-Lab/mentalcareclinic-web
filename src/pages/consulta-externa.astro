@@ -35,14 +35,27 @@ const carteles = {
   whatsappMessage={consulta.whatsappMessage}
 >
   <div class="page">
-    <header class="wrap pagina-encabezado">
-      <p class="eyebrow">{consulta.eyebrow}</p>
-      <h1>{consulta.h1}</h1>
-      <p class="lead">{consulta.lead}</p>
-      <p>{consulta.avisoIndependiente}</p>
-      <p>{consulta.intro}</p>
-      <p>{consulta.costo}</p>
-      <CtaRow unidad="consulta" message={consulta.whatsappMessage} agendarConsulta />
+    <header class="pagina-encabezado pagina-encabezado--panorama">
+      <img
+        class="pagina-encabezado__fondo"
+        src="/instalaciones/mcc-consultorio-1200.webp"
+        srcset="/instalaciones/mcc-consultorio-800.webp 800w, /instalaciones/mcc-consultorio-1200.webp 1200w"
+        sizes="100vw"
+        width="1200"
+        height="1200"
+        alt="Consultorio con sofá gris, lámpara de pie y escritorio de madera."
+        decoding="async"
+      />
+      <div class="pagina-encabezado__velo" aria-hidden="true"></div>
+      <div class="wrap pagina-encabezado__contenido">
+        <p class="eyebrow">{consulta.eyebrow}</p>
+        <h1>{consulta.h1}</h1>
+        <p class="lead">{consulta.lead}</p>
+        <p>{consulta.avisoIndependiente}</p>
+        <p>{consulta.intro}</p>
+        <p>{consulta.costo}</p>
+        <CtaRow unidad="consulta" message={consulta.whatsappMessage} agendarConsulta />
+      </div>
     </header>
 
     <section class="wrap block">
