@@ -1,0 +1,565 @@
+{
+  "esquema": "mcc-boletin-edicion/v1",
+  "estado": "borrador — pendiente de revisión de Editor, revisión legal/COFEPRIS, revisión clínica de Pedro y clave AP antes de publicar o enviar",
+  "metadatos": {
+    "empresa": "MentalCareClinic",
+    "entidad": "El amor lo-cura todo, A.C.",
+    "publicacion": "Boletín de salud mental",
+    "atribucion": "Boletín creado y editado por MentalCareClinic",
+    "autor_pdf": "MentalCareClinic",
+    "idioma": "es-MX",
+    "slug": "2026-12",
+    "ruta_web_prevista": "/boletin/2026-12 (la define CTO; pestaña «Publicaciones» según AP-2026-12-24-05)",
+    "tipo": "Especial de fin de año",
+    "mes": "diciembre",
+    "anio": 2026,
+    "fecha_corte": "2026-12-24",
+    "fecha_corte_texto": "Corte editorial al 24 de diciembre de 2026",
+    "fecha_distribucion_prevista": "2026-12-28 (posible envío adelantado; pendiente de aprobación final de Pedro con clave AP)",
+    "zona_horaria": "America/Mexico_City",
+    "titulo": "Boletín de salud mental",
+    "subtitulo": "Especial de fin de año · Diciembre 2026",
+    "descripcion": "Nueve lecturas de psiquiatría, psicoanálisis y salud mental comunitaria para la consulta y la supervisión clínica.",
+    "publico": "Profesionales de la salud mental",
+    "aprobacion_preparacion": "AP-2026-12-24-05",
+    "fuente_original": {
+      "carpeta": "/workspace/mcc/paquetes/boletin-2026-12-24/contenido/",
+      "archivos": {
+        "Boletin_MentalCareClinic_2026-12.html": "sha256 93cf53284f19825654407b4869a5b2eabf0b517235118f3f76c395689047bdea",
+        "Boletin_MentalCareClinic_2026-12.pdf": "sha256 55547f7f45268d0c79568d287ca607de4dd1d5b978aa01848f98f0dc8739f4cc",
+        "Prompt_GrokBot_Boletin_MentalCareClinic.txt": "sha256 fc72d5ca6bd15400c45e88ac86ab1cead420eb91d0ed29d5dc1322b4872a6ff0",
+        "logo1.png": "sha256 a21a617239cbe57c3e695ca26000656f037d4f7c340879a59ac2aab80f29d5f2"
+      }
+    }
+  },
+  "correo": {
+    "asunto": "Salud mental 2026 | Depresión infantil, psicofármacos y psicoanálisis",
+    "preheader": "Nueve lecturas para cerrar el año y una pregunta sobre lo que cambia en la vida cotidiana.",
+    "enlace_principal": {
+      "texto": "Leer el especial completo",
+      "href": "__EDICION_HTTPS__"
+    },
+    "avances": [
+      {
+        "etiqueta": "México · Psiquiatría infantil",
+        "titular": "Del primer síntoma al diagnóstico",
+        "texto": "En dos hospitales mexicanos, el tiempo medio entre los primeros síntomas y el diagnóstico fue de 4.2 años en el subgrupo de 75 pacientes con depresión de inicio infantil. ¿Qué revela esta historia reconstruida a partir de recuerdos?",
+        "enlace": {
+          "texto": "Consultar el estudio y la tabla",
+          "ancla": "depre"
+        }
+      },
+      {
+        "etiqueta": "Mundo · Psiquiatría",
+        "titular": "Qué muestran los estudios y cómo planear el alta",
+        "texto": "Revisamos los cambios en el intervalo QTc con antidepresivos, el efecto de la ketamina a las 24 horas y la guía de la OMS para acompañar el regreso a la comunidad tras una hospitalización prolongada.",
+        "enlace": {
+          "texto": "Leer las tres actualizaciones",
+          "ancla": "mundo"
+        }
+      },
+      {
+        "etiqueta": "Psicoanálisis · Artículo especial",
+        "titular": "Volver a sentarse a la mesa",
+        "texto": "Una persona vuelve a compartir la comida familiar y se sienta junto a la puerta. Esta escena ficticia abre una discusión sobre psicosis, psicoterapia psicodinámica y participación cotidiana.",
+        "enlace": {
+          "texto": "Leer el artículo",
+          "ancla": "articulo"
+        }
+      }
+    ],
+    "pie": {
+      "fuente": "/workspace/mcc/legal/boletin/apartado-privacidad-boletin.md v0.1, sección «3. Pie legal de cada edición enviada por correo» (borrador de Legal, requiere revisión de abogado)",
+      "motivo_recepcion": "Recibes este boletín mensual de salud mental porque confirmaste tu suscripción. El boletín incluye publicidad institucional de los servicios de MentalCareClinic. Esa publicidad es información sobre nuestros servicios y no es atención médica ni psicológica. Si necesitas atención, usa los canales institucionales: Estancias Residenciales, WhatsApp 961 100 3707; Consulta Externa, WhatsApp 961 369 2795.",
+      "baja": {
+        "texto": "Cancelar suscripción",
+        "href": "{{{RESEND_UNSUBSCRIBE_URL}}}"
+      },
+      "aviso_privacidad": {
+        "texto": "Aviso de privacidad",
+        "href": "__AVISO_HTTPS__",
+        "nota": "Legal usa la ruta relativa /avisodeprivacidad para la web; en el correo se conserva el marcador __AVISO_HTTPS__, que CTO sustituye por la URL pública absoluta."
+      },
+      "baja_por_correo": {
+        "texto": "También puedes pedir la baja escribiendo a info@mentalcareclinic.com con el asunto «Baja del boletín».",
+        "mailto": "mailto:info@mentalcareclinic.com"
+      },
+      "responsable_domicilio": "El amor lo-cura todo, A.C. · MentalCareClinic · Av. 15 Norte Oriente núm. 539, col. La Pimienta, C.P. 29034, Tuxtla Gutiérrez, Chiapas.",
+      "orden": "motivo de recepción · Cancelar suscripción · Aviso de privacidad · baja por correo · responsable y domicilio"
+    },
+    "plantillas": {
+      "html": "correo-resend.html",
+      "texto": "correo-resend.txt"
+    },
+    "marcadores": [
+      "__LOGO_HTTPS__",
+      "__EDICION_HTTPS__",
+      "__AVISO_HTTPS__",
+      "{{{RESEND_UNSUBSCRIBE_URL}}}"
+    ]
+  },
+  "portada": {
+    "sumario": [
+      {
+        "numero": "01",
+        "seccion": "México",
+        "titular": "Del primer síntoma al diagnóstico",
+        "resumen": "En dos hospitales mexicanos, la demora media fue de 4.2 años en el subgrupo de 75 pacientes con depresión de inicio infantil.",
+        "ancla": "mexico",
+        "pdf_pagina": 2,
+        "pdf_destacado": {
+          "cifra": "4.2",
+          "unidad": "años",
+          "texto": "Depresión de inicio infantil. En dos hospitales mexicanos, ese fue el tiempo medio entre los primeros síntomas y el diagnóstico en 75 pacientes. En los otros 60, con inicio en la adolescencia, la demora media fue de 1.8 años."
+        }
+      },
+      {
+        "numero": "02",
+        "seccion": "Mundo",
+        "titular": "Psicofármacos y continuidad de cuidados",
+        "titular_pdf": "Antidepresivos, ketamina y cuidados tras el alta",
+        "resumen": "Antidepresivos y cambios en el intervalo QTc, efectos de la ketamina a las 24 horas y recomendaciones de la OMS para planear el alta.",
+        "ancla": "mundo",
+        "pdf_pagina": 3
+      },
+      {
+        "numero": "03",
+        "seccion": "Psicoanálisis · Artículo especial",
+        "titular": "Volver a sentarse a la mesa",
+        "resumen": "¿Por qué importa el lugar que alguien elige al volver a comer en familia? Una escena ficticia para pensar la escucha clínica en la psicosis.",
+        "ancla": "articulo",
+        "pdf_pagina": 4
+      },
+      {
+        "numero": "04",
+        "seccion": "Publicidad institucional",
+        "titular": "Estancias y Consulta Externa",
+        "titular_pdf": "Estancia Residencial y Consulta Externa",
+        "resumen": "Conozca las opciones de apoyo en MentalCareClinic, desde la valoración inicial y las estancias residenciales hasta el programa diurno Medio Camino.",
+        "resumen_pdf": "Conozca las modalidades de estancia, el programa diurno Medio Camino y las especialidades de consulta en Tuxtla Gutiérrez.",
+        "ancla": "servicios",
+        "pdf_pagina": 5
+      }
+    ]
+  },
+  "secciones": [
+    {
+      "id": "mexico",
+      "indice": "01 / Actualidad nacional",
+      "titulo": "México",
+      "titulo_pdf": "Salud mental en México",
+      "entradilla_pdf": "¿Cuándo comenzaron los síntomas? ¿Qué medicamentos se toman en casa? Tres lecturas sobre la historia clínica, el uso de fármacos y la atención en las escuelas.",
+      "articulos": [
+        {
+          "id": "depre",
+          "etiqueta": "México / Psiquiatría infantil",
+          "titular": "¿Cuándo empezó la depresión infantil?",
+          "parrafos": [
+            "En dos hospitales psiquiátricos mexicanos, un equipo reconstruyó la historia de 400 pacientes atendidos entre 2018 y 2020. De los 135 con depresión como diagnóstico principal, 75 situaron los primeros síntomas a los diez años o antes."
+          ],
+          "tabla": {
+            "titulo": "Edades medias según el momento de inicio de los síntomas",
+            "columnas": [
+              "Inicio referido",
+              "Primeros síntomas",
+              "Diagnóstico",
+              "Intervalo medio"
+            ],
+            "filas": [
+              [
+                "Infancia · 75 casos",
+                "6.5 años",
+                "10.7 años",
+                "4.2 años"
+              ],
+              [
+                "Adolescencia · 60 casos",
+                "14.0 años",
+                "15.8 años",
+                "1.8 años"
+              ]
+            ]
+          },
+          "clave": "Las edades son promedios basados en recuerdos. Los 4.2 años de demora corresponden al grupo de inicio infantil en estos dos hospitales. La cifra no representa a todo México.",
+          "fuentes": [
+            {
+              "texto": "Díaz-Castro y cols. · Journal of Affective Disorders · dic 2026",
+              "url": "https://www.sciencedirect.com/science/article/pii/S0165032726011456"
+            }
+          ]
+        },
+        {
+          "id": "farma",
+          "etiqueta": "México / Medicamentos",
+          "titular": "Lo que se toma fuera de la receta",
+          "parrafos": [
+            "En la ENCODAT 2025, 555 personas de 12 a 65 años reportaron haber usado alguna vez un medicamento psicoactivo sin receta o de forma distinta a la indicada. En ese subgrupo, 55.5 % mencionó opioides y 42.2 % tranquilizantes. Las categorías podían coincidir."
+          ],
+          "clave": "¿Qué ha tomado para el dolor o para dormir, aunque ya no aparezca en su receta?",
+          "fuentes": [
+            {
+              "texto": "López-Brambila y cols. · Salud Pública de México · jul 2026",
+              "url": "https://saludpublica.mx/index.php/spm/es/article/download/18350/12829/99881"
+            }
+          ]
+        },
+        {
+          "id": "escuela",
+          "etiqueta": "México / Salud pública",
+          "titular": "Salud mental en la escuela",
+          "parrafos": [
+            "La estrategia nacional «El ABC de las emociones» incluyó guías para jóvenes, actividades escolares y reuniones familiares. Queda por evaluar cuántos estudiantes que piden apoyo llegan a consulta."
+          ],
+          "fuentes": [
+            {
+              "texto": "Presidencia de la República · Presentación de la estrategia · abr 2026",
+              "url": "https://www.gob.mx/presidencia/prensa/presidenta-presenta-los-6-ejes-de-la-estrategia-nacional-de-atencion-a-la-salud-mental-para-las-y-los-jovenes-el-abc-de-las-emociones"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mundo",
+      "indice": "02 / Mundo",
+      "titulo": "Psiquiatría internacional",
+      "entradilla_pdf": "Dos revisiones sobre fármacos y una guía para planear el alta.",
+      "articulos": [
+        {
+          "id": "qtc",
+          "etiqueta": "Septiembre / Psicofarmacología",
+          "titular": "Antidepresivos y riesgo cardiovascular",
+          "parrafos": [
+            "En 35 ensayos con 8,679 adultos con depresión mayor, el intervalo QT corregido por frecuencia cardiaca (QTc) aumentó, en promedio, 8.7 milisegundos con escitalopram y 5.3 con amitriptilina frente a placebo durante las primeras ocho semanas."
+          ],
+          "clave": "Otro análisis del mismo trabajo reunió 139 ensayos con 52,398 participantes. Para el conjunto de antidepresivos, no detectó un aumento de eventos cardiovasculares graves tempranos. El seguimiento breve deja abierta la pregunta sobre el riesgo a largo plazo.",
+          "fuentes": [
+            {
+              "texto": "Ostinelli y cols. · The BMJ · 10.1136/bmj-2026-100600",
+              "url": "https://www.bmj.com/content/394/bmj-2026-100600"
+            }
+          ]
+        },
+        {
+          "id": "ket",
+          "etiqueta": "Mayo / Depresión mayor",
+          "titular": "¿Qué cambia a las 24 horas de recibir ketamina?",
+          "parrafos": [
+            "Una revisión de 26 ensayos aleatorizados incluyó a 1,166 personas con un episodio depresivo mayor. A las 24 horas de una infusión intravenosa de ketamina, los síntomas suicidas disminuyeron más que con el control. La diferencia media estandarizada fue de −0.69 (IC del 95 % de −0.98 a −0.40)."
+          ],
+          "clave": "El resultado describe un cambio en escalas de síntomas. Queda por establecer si se traduce en menos intentos o muertes por suicidio y cuánto dura el beneficio.",
+          "fuentes": [
+            {
+              "texto": "Shim y cols. · JAMA Psychiatry · 10.1001/jamapsychiatry.2026.0612",
+              "url": "https://doi.org/10.1001/jamapsychiatry.2026.0612"
+            }
+          ]
+        },
+        {
+          "id": "oms",
+          "etiqueta": "Octubre / Organización Mundial de la Salud",
+          "titular": "Después del hospital, ¿quién acompaña?",
+          "parrafos": [
+            "La OMS publicó una guía para facilitar el regreso a la comunidad de adultos con hospitalizaciones psiquiátricas prolongadas. Propone coordinar vivienda, continuidad de la atención y participación comunitaria con la persona, sus redes y los servicios locales."
+          ],
+          "clave": "Antes del alta, ¿qué apoyos eligió la persona y con quién podrá comunicarse si el plan acordado deja de funcionar?",
+          "fuentes": [
+            {
+              "texto": "OMS · Guía práctica de desinstitucionalización · 9 oct 2026",
+              "url": "https://www.who.int/publications/i/item/9789240124134"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "psico",
+      "indice": "03 / Psicoanálisis",
+      "titulo": "Clínica y escucha",
+      "articulos": [
+        {
+          "id": "apm",
+          "etiqueta": "México / Noviembre",
+          "titular": "Una escucha, varias hipótesis",
+          "parrafos": [
+            "En el LXVI Congreso Nacional de Psicoanálisis, en Ciudad de México, Antonio Pérez-Sánchez examinó cómo los modelos de Freud, Klein y autores poskleinianos orientan la interpretación de un mismo material clínico."
+          ],
+          "clave": "Para la supervisión queda una pregunta. ¿Qué parte del relato se nos escapa al privilegiar la primera hipótesis?",
+          "fuentes": [
+            {
+              "texto": "Sociedad Española de Psicoanálisis · Crónica",
+              "url": "https://www.sep-psicoanalisi.org/2026/11/13/antonio-perez-sanchez-congres-nacional-de-psicoanalisi-de-lassociacio-psicoanalitica-mexicana/"
+            }
+          ]
+        },
+        {
+          "id": "tag",
+          "etiqueta": "Investigación / Febrero",
+          "titular": "Ansiedad en doce sesiones",
+          "parrafos": [
+            "Un ensayo con 60 adultos con ansiedad generalizada comparó dos terapias con una lista de espera. El puntaje en el Inventario de Ansiedad de Beck bajó 14.5 puntos con psicoterapia psicoanalítica breve y 16.3 con terapia cognitivo-conductual."
+          ],
+          "clave": "Ambas superaron a la lista de espera. El estudio carece de seguimiento prolongado y no demuestra equivalencia entre terapias.",
+          "fuentes": [
+            {
+              "texto": "Çınaroğlu y cols. · Journal of Clinical Medicine",
+              "url": "https://www.mdpi.com/2077-0383/15/4/1472"
+            }
+          ]
+        }
+      ],
+      "articulo_especial": {
+        "id": "articulo",
+        "etiqueta": "Artículo especial / Psicosis y funcionamiento cotidiano",
+        "titular": "Volver a sentarse a la mesa",
+        "rotulo": "Lectura editorial · Escena ficticia para discusión clínica",
+        "cita_escena": "Imaginemos que una persona dice en consulta «Ya vuelvo a comer con mi familia, pero elijo la silla más cercana a la puerta». Si registramos solo la asistencia a la comida, perdemos un detalle. ¿Qué le permite quedarse cuando sabe que puede salir?",
+        "parrafos": [
+          "En Berlín, un ensayo asignó al azar a 130 pacientes ambulatorios con esquizofrenia o trastorno esquizoafectivo a recibir atención habitual, sola o con psicoterapia psicodinámica modificada. Una de ellas retiró su consentimiento para el análisis. El equipo evaluó las limitaciones para participar en actividades de la vida diaria.",
+          "A los 24 meses, el grupo con psicoterapia presentó menos limitaciones en la escala Mini-ICF-APP. La diferencia ajustada fue de −3.45 puntos (IC del 95 % de −5.51 a −1.40). A los 36 meses fue de −4.07. Se estudió una intervención específica en un solo centro. En diciembre se debatió el cambio del calendario de evaluación durante el ensayo.",
+          "Volvamos a la silla. El dato funcional es que la persona comparte de nuevo una comida. Escuchar por qué elige ese lugar permite preguntar qué hizo posible el regreso, sin atribuirle de antemano un significado a la puerta."
+        ],
+        "fuentes": [
+          {
+            "texto": "Montag y cols. · The Lancet Psychiatry · oct 2026",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/42716057/"
+          },
+          {
+            "texto": "Carta crítica",
+            "url": "https://doi.org/10.1016/S2215-0366(26)00324-X"
+          },
+          {
+            "texto": "Respuesta de la autora",
+            "url": "https://doi.org/10.1016/S2215-0366(26)00350-0"
+          }
+        ],
+        "nota_autoria": "Autoría y declaración de intereses añadidas por definición de Pedro transmitida por Balon (H4). Editor no propuso ubicación ni redacción en su dictamen de Ronda 1; la redacción de la declaración es propuesta de Boletín y queda sujeta a la Ronda 2 de Editor y a la revisión clínica de Pedro.",
+        "autoria": "Redacción Editorial de MentalCareClinic",
+        "declaracion_intereses": "Declaración de intereses: la Redacción Editorial de MentalCareClinic no declara conflictos de interés.",
+        "ubicacion_sugerida": "Firma debajo del rótulo «Lectura editorial · Escena ficticia para discusión clínica»; declaración de intereses al final del artículo, junto a las fuentes."
+      }
+    }
+  ],
+  "publicidad_institucional": {
+    "id": "servicios",
+    "rotulo": "Publicidad institucional",
+    "titulo_web": "Estancias y atención ambulatoria",
+    "titulo_correo": "Estancias en Tuxtla Gutiérrez",
+    "entrada_web_pdf": "En Tuxtla Gutiérrez, MentalCareClinic ofrece una cita de información sin costo para sus Estancias Residenciales, donde podrá conocer las opciones de apoyo y los pasos de una valoración.",
+    "imagen": {
+      "descripcion": "Patio de la estancia con mesas, sombrillas y árboles.",
+      "formato": "webp 1600x900",
+      "ubicacion": "incrustada en el HTML original (sección servicios); no se extrajo al paquete"
+    },
+    "estancias": [
+      {
+        "id": "valoracion-global",
+        "nombre": "Estancia para Valoración Global",
+        "texto": "Estancia breve para integrar observaciones cotidianas, entrevistas y valoraciones profesionales que orienten un plan individual.",
+        "nota": "El prompt pide confirmar su disponibilidad antes de difundirla."
+      },
+      {
+        "id": "erep",
+        "nombre": "Estancia Breve para Estabilización (EREP)",
+        "sigla": "EREP",
+        "texto": "Apoyo breve con alojamiento y enfermería para retomar rutinas y planear cómo continuar el tratamiento después de la estancia.",
+        "plazo_sitio_vigente": "De 15 días a 3 meses, según evolución (sitio, AP-2026-12-19-02; no aparece en el boletín original)"
+      },
+      {
+        "id": "erpa",
+        "nombre": "Estancia Residencial de Puertas Abiertas (ERPA)",
+        "sigla": "ERPA",
+        "texto": "Acompañamiento prolongado en un entorno abierto. La vida en comunidad, los talleres y las salidas acordadas permiten trabajar hábitos, vínculos y autonomía."
+      },
+      {
+        "id": "medio-camino",
+        "nombre": "Medio Camino",
+        "texto": "Programa diurno sin pernocta. La persona participa en talleres y actividades de convivencia y vuelve a casa al finalizar la jornada.",
+        "mencion_edad": false
+      }
+    ],
+    "contacto_estancias": {
+      "boton_web": "Cita de información sin costo · 961 100 3707",
+      "boton_correo": "Cita de información sin costo · 961 100 3707",
+      "boton_pdf": "Cita de información sin costo (Estancias Residenciales) · WhatsApp 961 100 3707",
+      "telefono": "961 100 3707",
+      "uso": "Estancias Residenciales (cita de información sin costo solo para Estancias Residenciales, AP-2026-12-19-02)",
+      "whatsapp": "https://wa.me/529611003707",
+      "nota_ajuste": "Ronda 1 de Editor: boton_web, boton_pdf y entrada_web_pdf alineados a las redacciones literales de Editor (H3). La cita de información sin costo es solo para Estancias Residenciales."
+    },
+    "aviso_servicios": "Las estancias son voluntarias y requieren valoración previa. Son servicios de apoyo no hospitalario. En una urgencia, acuda a un servicio hospitalario. Puede conservar a sus especialistas externos. Las consultas se contratan por separado.",
+    "consulta_externa": {
+      "nombre": "Consulta Externa (área independiente)",
+      "especialidades_boletin": "Psiquiatría, psicología clínica y psicoterapia psicoanalítica.",
+      "boton_web": "Agendar por WhatsApp · 961 369 2795",
+      "boton_correo": "Citas · 961 369 2795",
+      "boton_pdf": "WhatsApp 961 369 2795",
+      "telefono": "961 369 2795",
+      "whatsapp": "https://wa.me/529613692795",
+      "nota": "Todas las citas de Consulta Externa son con costo (AP-2026-12-19-02); el boletín no dice que sean gratuitas.",
+      "especialidades_boletin_original": "Psiquiatría, psicología clínica, psicoterapia psicoanalítica, terapia de pareja y familia, medicina general y valoraciones integrales.",
+      "nombre_original": "Consulta Externa"
+    }
+  },
+  "pie_institucional": {
+    "nombre": "MentalCareClinic · Un lugar para reencontrarse",
+    "entidad": "El amor lo-cura todo, A.C.",
+    "domicilio": "Av. 15 Norte Oriente núm. 539, col. La Pimienta, C.P. 29034, Tuxtla Gutiérrez, Chiapas.",
+    "sitio": "https://www.mentalcareclinic.com/",
+    "nota_web": "Material de actualización profesional. Las preguntas de discusión son propuestas editoriales. Las decisiones clínicas requieren una valoración individual.",
+    "pdf_pie_paginas_interiores": "BOLETÍN DE SALUD MENTAL · DICIEMBRE 2026 / VOLVER A LA PORTADA",
+    "domicilio_pie_correo_legal": "El amor lo-cura todo, A.C. · MentalCareClinic · Av. 15 Norte Oriente núm. 539, col. La Pimienta, C.P. 29034, Tuxtla Gutiérrez, Chiapas."
+  },
+  "assets": {
+    "logo": {
+      "archivo": "logo1.png",
+      "ancho": 1548,
+      "alto": 1258,
+      "bytes": 782237,
+      "alt": "MentalCareClinic",
+      "url_correo": "__LOGO_HTTPS__",
+      "nota": "Idéntico byte a byte al logotipo incrustado en el HTML (portada web y vista del correo) y, compuesto sobre blanco, al del PDF."
+    }
+  },
+  "cambios_aplicados": [
+    {
+      "donde": "publicidad_institucional.estancias[erep] (web, PDF y correo)",
+      "antes": "Nombre anterior de EREP en los insumos (contenía «psiquiátrica»; se cita en hallazgos-revision.md)",
+      "despues": "Estancia Breve para Estabilización (EREP)",
+      "mandato": "AP-2026-12-24-05 y AP-2026-12-22-03 (alineado con AP-2026-12-19-02)"
+    },
+    {
+      "donde": "botón de estancias en correo-resend.html, correo-resend.txt y edicion-2026-12.json (boton_correo, boton_pdf, entrada_web_pdf)",
+      "antes": "cita informativa gratuita",
+      "despues": "cita de información sin costo",
+      "mandato": "Complemento de Balon/Legal bajo AP-2026-12-24-05, alineado con el sitio web y AP-2026-12-19-02"
+    },
+    {
+      "donde": "pie de correo-resend.html, correo-resend.txt y correo.pie del JSON",
+      "antes": "Pie original: MentalCareClinic · El amor lo-cura todo A.C. / Av. 15 Norte 539, entre 4.ª y 5.ª Oriente, La Pimienta, Tuxtla Gutiérrez, Chiapas. / «Recibes este boletín mensual porque confirmaste tu suscripción. Incluye noticias y publicidad de nuestros servicios.» / Aviso de privacidad · Cancelar suscripción",
+      "despues": "Pie legal de Legal v0.1 (sección 3), con __AVISO_HTTPS__ en lugar de /avisodeprivacidad",
+      "mandato": "Complemento de Balon/Legal bajo AP-2026-12-24-05"
+    },
+    {
+      "ronda": "Editor Ronda 1 / seguimiento de Balon (AP-2026-12-24-05)",
+      "cambios": [
+        {
+          "donde": "html aviso_servicios",
+          "antes": "En una urgencia, acude a un servicio hospitalario. Puedes conservar a tus especialistas externos.",
+          "despues": "En una urgencia, acuda a un servicio hospitalario. Puede conservar a sus especialistas externos."
+        },
+        {
+          "donde": "html consulta externa",
+          "antes": "<strong>Consulta Externa.</strong> Psiquiatría, psicología clínica, psicoterapia psicoanalítica, terapia de pareja y familia, medicina general y valoraciones integrales.",
+          "despues": "<strong>Consulta Externa (área independiente).</strong> Psiquiatría, psicología clínica y psicoterapia psicoanalítica."
+        },
+        {
+          "donde": "html ERPA",
+          "antes": "<strong>ERPA · Estancia Residencial de Puertas Abiertas.</strong>",
+          "despues": "<strong>Estancia Residencial de Puertas Abiertas (ERPA).</strong>"
+        },
+        {
+          "donde": "html orden servicios",
+          "antes": "EREP, ERPA, Valoración Global, Medio Camino",
+          "despues": "Valoración Global, EREP, ERPA, Medio Camino"
+        },
+        {
+          "donde": "txt aviso_servicios",
+          "antes": "En una urgencia, acude a un servicio hospitalario. Puedes conservar a tus especialistas externos.",
+          "despues": "En una urgencia, acuda a un servicio hospitalario. Puede conservar a sus especialistas externos."
+        },
+        {
+          "donde": "txt consulta externa",
+          "antes": "Consulta Externa. Psiquiatría, psicología clínica, psicoterapia psicoanalítica, terapia de pareja y familia, medicina general y valoraciones integrales.",
+          "despues": "Consulta Externa (área independiente). Psiquiatría, psicología clínica y psicoterapia psicoanalítica."
+        },
+        {
+          "donde": "txt ERPA",
+          "antes": "ERPA · Estancia Residencial de Puertas Abiertas.",
+          "despues": "Estancia Residencial de Puertas Abiertas (ERPA)."
+        },
+        {
+          "donde": "txt orden servicios",
+          "antes": "EREP, ERPA, Valoración Global, Medio Camino",
+          "despues": "Valoración Global, EREP, ERPA, Medio Camino"
+        },
+        {
+          "donde": "json aviso_servicios",
+          "antes": "En una urgencia, acude a un servicio hospitalario. Puedes conservar a tus especialistas externos.",
+          "despues": "En una urgencia, acuda a un servicio hospitalario. Puede conservar a sus especialistas externos."
+        },
+        {
+          "donde": "json sumario[3].resumen",
+          "antes": "Conoce las opciones",
+          "despues": "Conozca las opciones"
+        },
+        {
+          "donde": "json sumario[3].resumen_pdf",
+          "antes": "Conoce las modalidades",
+          "despues": "Conozca las modalidades"
+        },
+        {
+          "donde": "json consulta externa especialidades",
+          "antes": "Psiquiatría, psicología clínica, psicoterapia psicoanalítica, terapia de pareja y familia, medicina general y valoraciones integrales.",
+          "despues": "Psiquiatría, psicología clínica y psicoterapia psicoanalítica."
+        },
+        {
+          "donde": "json consulta_externa.nombre",
+          "antes": "Consulta Externa",
+          "despues": "Consulta Externa (área independiente)"
+        },
+        {
+          "donde": "json boton_web",
+          "antes": "Cita informativa de estancias · 961 100 3707",
+          "despues": "Cita de información sin costo · 961 100 3707"
+        },
+        {
+          "donde": "json boton_pdf",
+          "antes": "Cita de información sin costo para estancias y Medio Camino — WhatsApp 961 100 3707",
+          "despues": "Cita de información sin costo (Estancias Residenciales) · WhatsApp 961 100 3707"
+        },
+        {
+          "donde": "json entrada_web_pdf",
+          "antes": "En Tuxtla Gutiérrez, el equipo de MentalCareClinic ofrece una cita de información sin costo para conocer las opciones de apoyo y los pasos de una valoración.",
+          "despues": "En Tuxtla Gutiérrez, MentalCareClinic ofrece una cita de información sin costo para sus Estancias Residenciales, donde podrá conocer las opciones de apoyo y los pasos de una valoración."
+        },
+        {
+          "donde": "json estancias[erpa].nombre",
+          "antes": "Estancia Residencial de Puertas Abiertas",
+          "despues": "Estancia Residencial de Puertas Abiertas (ERPA)"
+        },
+        {
+          "donde": "json orden estancias",
+          "antes": "erep, erpa, valoracion-global, medio-camino",
+          "despues": "valoracion-global, erep, erpa, medio-camino"
+        },
+        {
+          "donde": "json metadatos.entidad",
+          "antes": "El amor lo-cura todo A.C.",
+          "despues": "El amor lo-cura todo, A.C."
+        },
+        {
+          "donde": "json pie_institucional.entidad",
+          "antes": "El amor lo-cura todo A.C.",
+          "despues": "El amor lo-cura todo, A.C."
+        },
+        {
+          "donde": "json pie_institucional.domicilio",
+          "antes": "Av. 15 Norte 539, entre 4.ª y 5.ª Oriente, La Pimienta, Tuxtla Gutiérrez, Chiapas.",
+          "despues": "Av. 15 Norte Oriente núm. 539, col. La Pimienta, C.P. 29034, Tuxtla Gutiérrez, Chiapas."
+        },
+        {
+          "donde": "json pdf_pie_paginas_interiores",
+          "antes": "EDICIÓN DE MUESTRA / VOLVER A LA PORTADA",
+          "despues": "BOLETÍN DE SALUD MENTAL · DICIEMBRE 2026 / VOLVER A LA PORTADA"
+        },
+        {
+          "donde": "json articulo_especial",
+          "antes": "sin autoría ni declaración de intereses",
+          "despues": "autoria + declaracion_intereses"
+        }
+      ]
+    }
+  ],
+  "pendientes_revision": "Ver hallazgos-revision.md"
+}

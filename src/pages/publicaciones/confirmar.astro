@@ -1,0 +1,36 @@
+---
+import Base from "../../layouts/Base.astro";
+import { alcanceDeRuta } from "../../config/site";
+
+const title = "Confirmar suscripción | MentalCareClinic";
+const description =
+  "Confirme su suscripción al boletín mensual de salud mental de MentalCareClinic. El alta no se completa al abrir el enlace.";
+---
+<Base
+  title={title}
+  description={description}
+  path="/publicaciones/confirmar"
+  alcance={alcanceDeRuta("/publicaciones/confirmar")}
+  whatsappMessage="Hola. Quiero información sobre MentalCareClinic en Tuxtla Gutiérrez."
+>
+  <div class="page">
+    <article class="wrap prose">
+      <header class="pagina-encabezado">
+        <p class="eyebrow">Publicaciones</p>
+        <h1>Confirmar mi suscripción</h1>
+      </header>
+      <p class="boletin-simulacion" role="status">
+        Vista previa: la confirmación es una simulación. No se envía ningún correo.
+      </p>
+      <p>Pulse el botón para completar la suscripción. Abrir este enlace no confirma el alta.</p>
+      <p>
+        <button class="btn btn-primary" type="button" data-boletin-confirmar>
+          Confirmar mi suscripción
+        </button>
+      </p>
+      <div class="boletin-estado" data-boletin-estado aria-live="polite"></div>
+      <p><a href="/publicaciones">Volver a Publicaciones</a></p>
+    </article>
+  </div>
+  <script src="/boletin.js" defer></script>
+</Base>

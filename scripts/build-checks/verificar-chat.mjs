@@ -130,7 +130,7 @@ async function main() {
     if (!aviso.includes("Última actualización: 22 de diciembre de 2026")) {
       fallas.push("con el chat activo, el aviso debe llevar la fecha v0.3");
     }
-    if (!aviso.includes("Este sitio no tiene formularios de registro, contacto ni expediente clínico.")) {
+    if (!aviso.includes("Este sitio no tiene formularios de registro de pacientes, contacto ni expediente clínico; el único formulario del sitio es la suscripción voluntaria al boletín mensual en la sección «Publicaciones» (apartado 2.2).")) {
       fallas.push("con el chat activo, el aviso debe conservar la frase de canales sin formularios");
     }
   } else {
@@ -149,7 +149,7 @@ async function main() {
     if (!aviso.includes("Última actualización: 22 de diciembre de 2026")) {
       fallas.push("con el chat apagado, el aviso debe llevar la fecha v0.3");
     }
-    if (!aviso.includes("Este sitio no tiene formularios de registro, contacto ni expediente clínico.")) {
+    if (!aviso.includes("Este sitio no tiene formularios de registro de pacientes, contacto ni expediente clínico; el único formulario del sitio es la suscripción voluntaria al boletín mensual en la sección «Publicaciones» (apartado 2.2).")) {
       fallas.push("con el chat apagado, el aviso debe conservar la frase de canales sin formularios");
     }
   }
