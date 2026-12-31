@@ -145,6 +145,9 @@ function enfocarTituloPaso(nombre) {
   titulo.focus({ preventScroll: true });
 }
 
+let turnoScrollPaso = 0;
+let scrollBehaviorPrevio = null;
+
 function mostrarPaso(nombre, opciones = {}) {
   const caja = raiz();
   if (!caja) return;
@@ -153,8 +156,22 @@ function mostrarPaso(nombre, opciones = {}) {
     nodo.hidden = nodo.getAttribute("data-paso") !== nombre;
   }
   guardarSeleccion({ paso: nombre });
-  if (opciones.enfocar !== false) enfocarTituloPaso(nombre);
+  const html = document.documentElement;
+  if (scrollBehaviorPrevio === null) scrollBehaviorPrevio = html.style.scrollBehavior;
+  html.style.scrollBehavior = "auto";
   window.scrollTo({ top: 0, behavior: "instant" });
+  if (opciones.enfocar !== false) enfocarTituloPaso(nombre);
+  const turno = ++turnoScrollPaso;
+  const enfocar = opciones.enfocar !== false;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      if (turno !== turnoScrollPaso) return;
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (enfocar) enfocarTituloPaso(nombre);
+      html.style.scrollBehavior = scrollBehaviorPrevio ?? "";
+      scrollBehaviorPrevio = null;
+    });
+  });
 }
 
 function ocultarMensajeSiDuplicaTitulo() {
@@ -296,8 +313,21 @@ function pintarResultado(cuerpo) {
     if (reembolso instanceof HTMLElement) reembolso.hidden = true;
   }
   ocultarMensajeSiDuplicaTitulo();
-  enfocarTituloPaso("resultado");
+  const html = document.documentElement;
+  if (scrollBehaviorPrevio === null) scrollBehaviorPrevio = html.style.scrollBehavior;
+  html.style.scrollBehavior = "auto";
   window.scrollTo({ top: 0, behavior: "instant" });
+  enfocarTituloPaso("resultado");
+  const turno = ++turnoScrollPaso;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      if (turno !== turnoScrollPaso) return;
+      window.scrollTo({ top: 0, behavior: "instant" });
+      enfocarTituloPaso("resultado");
+      html.style.scrollBehavior = scrollBehaviorPrevio ?? "";
+      scrollBehaviorPrevio = null;
+    });
+  });
   guardarSeleccion({ ordenId: op.id, estadoOp: op.estado, paso: "resultado" });
 }
 

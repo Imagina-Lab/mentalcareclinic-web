@@ -317,6 +317,88 @@ try {
     }
   }
 
+  for (const vista of vistas.filter((item) => item.width <= 390)) {
+    for (const modo of ["qa", "tab"]) {
+      for (const [boton, titulo] of resultadosTeclado) {
+        const contextoSuave = await navegador.newContext({ viewport: vista });
+        const { pagina: paginaSuave } = await preparar(contextoSuave);
+        await completarHastaRevision(paginaSuave, "donde_mas_se_necesite", "70");
+        await paginaSuave.getByRole("button", { name: "Continuar" }).click();
+        await paginaSuave.getByRole("heading", { name: "Confirmación de prueba" }).waitFor();
+        await paginaSuave.waitForFunction(
+          () => window.scrollY === 0 && document.documentElement.style.scrollBehavior !== "auto",
+        );
+        const control = paginaSuave.getByRole("button", { name: boton });
+        const etiqueta = `${vista.width} ${modo} ${boton}`;
+        if (modo === "qa") {
+          await paginaSuave.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
+          await paginaSuave.waitForTimeout(200);
+          const antes = await paginaSuave.evaluate(() => window.scrollY);
+          if (antes < 1) fallar(`${etiqueta}: la confirmación no quedó desplazada`);
+          await control.focus();
+          await paginaSuave.keyboard.press("Enter");
+        } else {
+          await paginaSuave.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+          await paginaSuave.getByRole("heading", { name: "Confirmación de prueba" }).focus();
+          let alcanzado = false;
+          for (let i = 0; i < 24; i++) {
+            await paginaSuave.keyboard.press("Tab");
+            const foco = await paginaSuave.evaluate(() => (document.activeElement?.textContent || "").trim());
+            if (foco === boton) {
+              alcanzado = true;
+              break;
+            }
+          }
+          if (!alcanzado) fallar(`${etiqueta}: Tab no llegó al botón`);
+          await paginaSuave.keyboard.press("Enter");
+        }
+        await paginaSuave.getByRole("heading", { name: titulo }).waitFor();
+        try {
+          await paginaSuave.waitForFunction(
+            (nombreTitulo) => {
+              const tituloPaso = document.querySelector("[data-resultado-titulo]");
+              const distintivo = document.querySelector(".don-distintivo");
+              const encabezado = document.querySelector(".site-header");
+              if (!(tituloPaso instanceof HTMLElement) || !(distintivo instanceof HTMLElement) || !(encabezado instanceof HTMLElement)) {
+                return false;
+              }
+              const cajaTitulo = tituloPaso.getBoundingClientRect();
+              const cajaDistintivo = distintivo.getBoundingClientRect();
+              const bajoEncabezado = encabezado.getBoundingClientRect().bottom;
+              return (
+                window.scrollY === 0 &&
+                document.activeElement === tituloPaso &&
+                (tituloPaso.textContent || "").includes(nombreTitulo) &&
+                cajaTitulo.top >= bajoEncabezado &&
+                cajaDistintivo.top >= bajoEncabezado &&
+                cajaDistintivo.height > 0
+              );
+            },
+            titulo,
+            { timeout: 3000 },
+          );
+        } catch {
+          const medida = await paginaSuave.evaluate(() => {
+            const tituloPaso = document.querySelector("[data-resultado-titulo]");
+            const distintivo = document.querySelector(".don-distintivo");
+            const encabezado = document.querySelector(".site-header");
+            return {
+              scrollY: window.scrollY,
+              foco: document.activeElement === tituloPaso,
+              tituloTop: tituloPaso?.getBoundingClientRect().top ?? -1,
+              distintivoTop: distintivo?.getBoundingClientRect().top ?? -1,
+              encabezado: encabezado?.getBoundingClientRect().bottom ?? 69,
+            };
+          });
+          fallar(
+            `${etiqueta}: scrollY ${medida.scrollY}, foco ${medida.foco}, título top ${medida.tituloTop}, etiqueta top ${medida.distintivoTop}, encabezado ${medida.encabezado}`,
+          );
+        }
+        await contextoSuave.close();
+      }
+    }
+  }
+
   const contexto = await navegador.newContext({ viewport: { width: 390, height: 844 } });
   const { pagina, externas } = await preparar(contexto);
 
