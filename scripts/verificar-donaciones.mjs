@@ -262,6 +262,61 @@ try {
     await contextoPaso.close();
   }
 
+  const resultadosTeclado = [
+    ["Donar con PayPal", "Gracias por apoyar el acceso al cuidado de la salud mental"],
+    ["Simular aportación en revisión", "Aportación en revisión"],
+    ["Cancelar", "Aportación cancelada"],
+    ["Simular rechazo", "Aportación rechazada"],
+  ];
+  for (const vista of vistas) {
+    for (const modo of ["Enter", "clic"]) {
+      for (const [boton, titulo] of resultadosTeclado) {
+        const contextoResultado = await navegador.newContext({ viewport: vista });
+        const { pagina: paginaResultado } = await preparar(contextoResultado);
+        await completarHastaRevision(paginaResultado, "valoraciones", "150");
+        await paginaResultado.getByRole("button", { name: "Continuar" }).click();
+        await paginaResultado.getByRole("heading", { name: "Confirmación de prueba" }).waitFor();
+        const control = paginaResultado.getByRole("button", { name: boton });
+        await control.evaluate((nodo) => nodo.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" }));
+        const scrollAntes = await paginaResultado.evaluate(() => window.scrollY);
+        if (scrollAntes < 1) fallar(`${vista.width} ${modo} ${boton}: la vista no estaba desplazada antes de activar`);
+        if (modo === "Enter") {
+          await control.focus();
+          await paginaResultado.keyboard.press("Enter");
+        } else {
+          await control.click();
+        }
+        await paginaResultado.getByRole("heading", { name: titulo }).waitFor();
+        const etiqueta = `${vista.width} ${modo} ${boton}`;
+        await comprobarAterrizaje(paginaResultado, titulo, etiqueta);
+        await paginaResultado.evaluate(
+          () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+        );
+        const estable = await paginaResultado.evaluate(() => {
+          const tituloPaso = document.querySelector("[data-resultado-titulo]");
+          const distintivo = document.querySelector(".don-distintivo");
+          const encabezado = document.querySelector(".site-header");
+          return {
+            scrollY: window.scrollY,
+            foco: document.activeElement === tituloPaso,
+            tituloTop: tituloPaso?.getBoundingClientRect().top ?? -1,
+            distintivoTop: distintivo?.getBoundingClientRect().top ?? -1,
+            encabezado: encabezado?.getBoundingClientRect().height ?? 69,
+          };
+        });
+        if (estable.scrollY !== 0) fallar(`${etiqueta}: tras el aterrizaje quedó scrollY ${estable.scrollY}`);
+        if (!estable.foco) fallar(`${etiqueta}: el foco no siguió en el título del paso`);
+        if (estable.tituloTop < estable.encabezado) {
+          fallar(`${etiqueta}: el título quedó bajo el encabezado (top ${estable.tituloTop})`);
+        }
+        if (estable.distintivoTop < estable.encabezado) {
+          fallar(`${etiqueta}: la etiqueta quedó bajo el encabezado (top ${estable.distintivoTop})`);
+        }
+        await contextoResultado.close();
+      }
+    }
+  }
+
   const contexto = await navegador.newContext({ viewport: { width: 390, height: 844 } });
   const { pagina, externas } = await preparar(contexto);
 

@@ -153,8 +153,8 @@ function mostrarPaso(nombre, opciones = {}) {
     nodo.hidden = nodo.getAttribute("data-paso") !== nombre;
   }
   guardarSeleccion({ paso: nombre });
-  window.scrollTo({ top: 0, behavior: "instant" });
   if (opciones.enfocar !== false) enfocarTituloPaso(nombre);
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 function ocultarMensajeSiDuplicaTitulo() {
@@ -297,6 +297,7 @@ function pintarResultado(cuerpo) {
   }
   ocultarMensajeSiDuplicaTitulo();
   enfocarTituloPaso("resultado");
+  window.scrollTo({ top: 0, behavior: "instant" });
   guardarSeleccion({ ordenId: op.id, estadoOp: op.estado, paso: "resultado" });
 }
 
