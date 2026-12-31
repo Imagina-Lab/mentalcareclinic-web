@@ -105,14 +105,21 @@ function crearBdMemoria() {
     });
   }
 
-  return {
+  const bd = {
     ordenes,
     eventos,
     inserts,
     consultas,
+    fallarActualizacion: false,
     async query(texto, params = []) {
       consultas.push({ texto, params: [...params] });
       const sql = texto.replace(/\s+/g, " ").trim().toLowerCase();
+      if (bd.fallarActualizacion && sql.startsWith("update ordenes")) {
+        bd.fallarActualizacion = false;
+        const error = new Error("base_no_disponible");
+        error.codigo = "base_no_disponible";
+        throw error;
+      }
 
       if (sql.startsWith("delete from eventos_webhook")) {
         return [];
@@ -216,6 +223,9 @@ function crearBdMemoria() {
         Object.assign(fila, siguiente, { actualizada_en: ahora() });
         return [{ ...fila }];
       }
+      if (sql.includes("from eventos_webhook where event_id")) {
+        return eventos.filter((evento) => evento.event_id === params[0]).map((evento) => ({ event_id: evento.event_id }));
+      }
       if (sql.startsWith("insert into eventos_webhook")) {
         inserts.push({ tabla: "eventos_webhook", params: [...params], sql: texto });
         if (eventos.some((evento) => evento.event_id === params[0])) return [];
@@ -233,6 +243,7 @@ function crearBdMemoria() {
       throw new Error(`sql no simulada: ${texto}`);
     },
   };
+  return bd;
 }
 
 function crearFetchPayPal(estado = {}) {
@@ -316,6 +327,7 @@ function crearFetchPayPal(estado = {}) {
     }
     if (destino.includes("/v1/notifications/verify-webhook-signature")) {
       if (fallarVerify) throw new Error("verify");
+      if (estado.estadoVerify) return new Response("firma", { status: estado.estadoVerify });
       return Response.json({ verification_status: verificacion });
     }
     return new Response("no", { status: 404 });
@@ -501,6 +513,27 @@ test("discrepancia de monto no suma saldo", async () => {
   assert.equal(cuerpo.rubros.valoraciones.saldo, RUBROS_INICIALES.valoraciones.saldo);
 });
 
+test("una captura en USD termina en discrepancia y no suma saldo", async () => {
+  const bd = crearBdMemoria();
+  const paypal = crearFetchPayPal({ monedaCaptura: "USD" });
+  const s = sesion(entorno(), bd, paypal);
+  const creada = await jsonDe(
+    await s.llamar({
+      accion: "crear_orden",
+      rubro: "valoraciones",
+      montoMxn: 100,
+      idempotencyKey: "crear-moneda-usd-01",
+    }),
+  );
+  const captura = await s.llamar({ accion: "capturar_orden", ordenId: creada.operacion.id });
+  assert.equal(captura.status, 422);
+  const cuerpo = await jsonDe(captura);
+  assert.equal(cuerpo.codigo, "discrepancia");
+  assert.equal(cuerpo.operacion.estado, "discrepancia");
+  assert.equal(bd.ordenes[0].contabilizada, false);
+  assert.equal(cuerpo.rubros.valoraciones.saldo, RUBROS_INICIALES.valoraciones.saldo);
+});
+
 test("webhook firma válida, inválida, duplicada y error transitorio", async () => {
   const bd = crearBdMemoria();
   const paypal = crearFetchPayPal();
@@ -548,6 +581,60 @@ test("webhook firma válida, inválida, duplicada y error transitorio", async ()
   paypal.setFallarVerify(true);
   const temporal = await s.webhook({ ...evento, id: "WH-EVENTO-CAPTURA-2" });
   assert.equal(temporal.status, 503);
+});
+
+test("un 503 del webhook no marca el evento como duplicado y el reintento confirma", async () => {
+  const bd = crearBdMemoria();
+  const paypal = crearFetchPayPal();
+  const s = sesion(entorno(), bd, paypal);
+  const creada = await jsonDe(
+    await s.llamar({
+      accion: "crear_orden",
+      rubro: "valoraciones",
+      montoMxn: 100,
+      idempotencyKey: "crear-webhook-reintento",
+    }),
+  );
+  const evento = eventoCaptura("PAYMENT.CAPTURE.COMPLETED", {
+    id: "WH-EVENTO-REINTENTO-1",
+    referencia: bd.ordenes[0].referencia_opaca,
+    ordenId: creada.operacion.id,
+  });
+  bd.fallarActualizacion = true;
+  const caida = await s.webhook(evento);
+  assert.equal(caida.status, 503);
+  assert.equal(bd.eventos.length, 0);
+  assert.equal(bd.ordenes[0].contabilizada, false);
+
+  const reintento = await s.webhook(evento);
+  assert.equal(reintento.status, 200);
+  const cuerpo = await jsonDe(reintento);
+  assert.equal(cuerpo.duplicado, undefined);
+  assert.equal(cuerpo.operacion.estado, "confirmada");
+  assert.equal(bd.ordenes[0].contabilizada, true);
+  assert.equal(bd.eventos.length, 1);
+});
+
+test("la verificación de firma envía el cuerpo crudo y un 400 de PayPal es firma inválida", async () => {
+  const bd = crearBdMemoria();
+  const paypal = crearFetchPayPal();
+  const s = sesion(entorno(), bd, paypal);
+  await s.llamar({
+    accion: "crear_orden",
+    rubro: "valoraciones",
+    montoMxn: 100,
+    idempotencyKey: "crear-webhook-crudo-01",
+  });
+  const crudo = `{"event_type":"PAYMENT.CAPTURE.COMPLETED","id":"WH-EVENTO-CRUDO-1","resource":{"id":"${CAPTURA_PP}","custom_id":"${bd.ordenes[0].referencia_opaca}","amount":{"currency_code":"MXN","value":"100.00"},"payee":{"merchant_id":"${MERCHANT}"},"supplementary_data":{"related_ids":{"order_id":"${ORDEN_PP}"}}}}`;
+  const buena = await s.webhook(null, { body: crudo });
+  assert.equal(buena.status, 200);
+  const verificacion = paypal.llamadas.find((llamada) => llamada.url.includes("/v1/notifications/verify-webhook-signature"));
+  assert.equal(verificacion.body.includes(`"webhook_event":${crudo}`), true);
+
+  const paypal400 = crearFetchPayPal({ estadoVerify: 400 });
+  const s400 = sesion(entorno(), crearBdMemoria(), paypal400);
+  const invalida = await s400.webhook(eventoCaptura("PAYMENT.CAPTURE.COMPLETED"));
+  assert.equal(invalida.status, 400);
 });
 
 test("webhook CHECKOUT.ORDER.APPROVED captura con el mismo Request-Id", async () => {

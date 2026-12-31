@@ -235,7 +235,6 @@ function avisoServidor(mensaje) {
 async function continuarSandbox() {
   if (ocupado) return;
   ocupado = true;
-  const estado = document.querySelector("[data-estado-paypal]");
   try {
     const sel = leerSeleccion();
     const crear = await apiPost({

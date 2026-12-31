@@ -384,7 +384,7 @@ function crearAdaptadorSandbox(env, opciones = {}) {
           receptorId: captura.receptorId,
           capturaId: captura.capturaId,
         },
-        { estado: captura.estadoCaptura, capturaId: captura.capturaId },
+        { estado: captura.estadoCaptura, capturaId: captura.capturaId, moneda: captura.moneda },
       );
     },
     async consultarOrden(ordenId) {
@@ -403,7 +403,7 @@ function crearAdaptadorSandbox(env, opciones = {}) {
           montoNeto: null,
           receptorId: orden.receptorId,
         },
-        { urlAprobacion: orden.urlAprobacion, estado: orden.estado },
+        { urlAprobacion: orden.urlAprobacion, estado: orden.estado, moneda: orden.moneda },
       );
     },
     async reembolsarCaptura() {
@@ -438,16 +438,16 @@ function crearAdaptadorSandbox(env, opciones = {}) {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
+        body: `${JSON.stringify({
           auth_algo: authAlgo,
           cert_url: certUrl,
           transmission_id: transmissionId,
           transmission_sig: transmissionSig,
           transmission_time: transmissionTime,
           webhook_id: creds.webhookId,
-          webhook_event: evento,
-        }),
+        }).slice(0, -1)},"webhook_event":${cuerpoCrudo}}`,
       });
+      if (respuesta.status === 400 || respuesta.status === 422) return { valido: false };
       if (!respuesta.ok) throw errorCodigo("paypal_no_disponible");
       let json;
       try {

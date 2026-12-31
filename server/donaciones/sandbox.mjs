@@ -14,6 +14,7 @@ import {
 } from "./contrato.mjs";
 import { crearBd, baseConfigurada as bdLista } from "./bd.mjs";
 import {
+  buscarEvento,
   buscarPorCaptura,
   buscarPorIdempotencia,
   buscarPorPaypalOrden,
@@ -413,19 +414,21 @@ export async function manejarWebhookSandbox(request, opciones, contexto) {
 
   try {
     const ids = idsDeEvento(payload);
-    const fila = await localizarOrden(bd, ids);
-    const registro = await registrarEvento(bd, {
-      eventId,
-      tipo,
-      paypalOrdenId: ids.paypalOrdenId || fila?.paypal_orden_id || null,
-      paypalCapturaId: ids.paypalCapturaId || fila?.paypal_captura_id || null,
-      ordenUuid: fila?.id ?? null,
-      resultado: fila ? "recibido" : "ignorado",
-    });
-    if (registro.duplicado) {
+    if (await buscarEvento(bd, eventId)) {
       return respuestaJson(200, { duplicado: true });
     }
+    const fila = await localizarOrden(bd, ids);
+    const anotar = (resultado) =>
+      registrarEvento(bd, {
+        eventId,
+        tipo,
+        paypalOrdenId: ids.paypalOrdenId || fila?.paypal_orden_id || null,
+        paypalCapturaId: ids.paypalCapturaId || fila?.paypal_captura_id || null,
+        ordenUuid: fila?.id ?? null,
+        resultado,
+      });
     if (!fila) {
+      await anotar("ignorado");
       return respuestaJson(200, { ignorado: true });
     }
     contexto.setRubro(fila.rubro);
@@ -460,10 +463,12 @@ export async function manejarWebhookSandbox(request, opciones, contexto) {
       actual = (await transicionar(bd, fila.id, ["creada", "aprobada"], "cancelada")) ?? fila;
     } else {
       contexto.setEstado(fila.estado);
+      await anotar("ignorado");
       return respuestaJson(200, { ignorado: true });
     }
 
     contexto.setEstado(actual.estado);
+    await anotar("procesado");
     return respuestaJson(200, {
       modo: "sandbox",
       rotulo: rotuloDeModo("sandbox"),

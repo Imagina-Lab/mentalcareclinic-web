@@ -202,6 +202,11 @@ export async function reembolsarOrden(bd, id) {
   return { fila: actual, resto: false };
 }
 
+export async function buscarEvento(bd, eventId) {
+  const rows = await consultar(bd, `select event_id from eventos_webhook where event_id = $1`, [eventId]);
+  return rows[0] ?? null;
+}
+
 export async function registrarEvento(bd, evento) {
   try {
     const rows = await consultar(
