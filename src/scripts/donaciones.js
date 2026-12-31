@@ -5,6 +5,8 @@
  */
 
 const CLAVE = "mcc_donaciones_seleccion";
+const ORIGEN_PAYPAL_SANDBOX = "https://www.sandbox.paypal.com";
+let modoServidor = "simulado";
 const TEXTOS = {
   gracias: "Gracias por apoyar el acceso al cuidado de la salud mental",
   aclaracion: "Esta prueba no generó un cargo ni tiene efectos fiscales",
@@ -34,7 +36,7 @@ const LUZMAR = {
   destinos:
     "Hay cuatro destinos: Valoraciones, Tratamientos, Estancia residencial y Donde más se necesite. Si un rubro está cubierto, su captación se pausa y puede elegir otro. Los fondos no se reasignan en automático.",
   fiscal:
-    "En el piloto la asociación absorbe las comisiones. El recibo de PayPal y el acuse institucional no son un CFDI de donativo deducible. No se promete deducibilidad fiscal.",
+    "En el piloto la asociación absorbe las comisiones. «El amor lo-cura todo, A.C.» no es, por ahora, donataria autorizada por el SAT. Los donativos no son deducibles de impuestos y no emitimos CFDI de donativo. Recibirá únicamente el comprobante de pago de PayPal, que no es un comprobante fiscal. Para más información, escriba a info@mentalcareclinic.com.",
   privacidad:
     "Puede consultar el aviso de privacidad sin donar. Cartas del patio es opcional, posterior a la aportación y con casilla desmarcada. Esta demostración no pide datos de salud ni de pago.",
   cartas:
@@ -148,14 +150,7 @@ function enfocarTituloPaso(nombre) {
 let turnoScrollPaso = 0;
 let scrollBehaviorPrevio = null;
 
-function mostrarPaso(nombre, opciones = {}) {
-  const caja = raiz();
-  if (!caja) return;
-  for (const nodo of caja.querySelectorAll("[data-paso]")) {
-    if (!(nodo instanceof HTMLElement)) continue;
-    nodo.hidden = nodo.getAttribute("data-paso") !== nombre;
-  }
-  guardarSeleccion({ paso: nombre });
+function aterrizarEnPaso(nombre, opciones = {}) {
   const html = document.documentElement;
   if (scrollBehaviorPrevio === null) scrollBehaviorPrevio = html.style.scrollBehavior;
   html.style.scrollBehavior = "auto";
@@ -174,6 +169,17 @@ function mostrarPaso(nombre, opciones = {}) {
   });
 }
 
+function mostrarPaso(nombre, opciones = {}) {
+  const caja = raiz();
+  if (!caja) return;
+  for (const nodo of caja.querySelectorAll("[data-paso]")) {
+    if (!(nodo instanceof HTMLElement)) continue;
+    nodo.hidden = nodo.getAttribute("data-paso") !== nombre;
+  }
+  guardarSeleccion({ paso: nombre });
+  aterrizarEnPaso(nombre, opciones);
+}
+
 function ocultarMensajeSiDuplicaTitulo() {
   const titulo = document.querySelector("[data-resultado-titulo]");
   const mensaje = document.querySelector("[data-resultado-mensaje]");
@@ -190,6 +196,98 @@ function ocultarMensajeSiDuplicaTitulo() {
 
 function textoEstado(nodo, texto) {
   if (nodo) nodo.textContent = texto;
+}
+
+function pintarRotulo(cuerpo) {
+  const rotulo = typeof cuerpo?.rotulo === "string" ? cuerpo.rotulo.trim() : "";
+  if (!rotulo) return;
+  document.querySelectorAll("[data-distintivo]").forEach((nodo) => {
+    nodo.textContent = rotulo;
+  });
+}
+
+function aplicarModo(cuerpo) {
+  modoServidor = cuerpo?.modo === "sandbox" ? "sandbox" : "simulado";
+  pintarRotulo(cuerpo);
+  const sandbox = modoServidor === "sandbox";
+  document.querySelectorAll("[data-simulacion]").forEach((nodo) => {
+    if (nodo instanceof HTMLElement) nodo.hidden = sandbox;
+  });
+  const continuar = document.querySelector("[data-continuar-sandbox]");
+  if (continuar instanceof HTMLElement) continuar.hidden = !sandbox;
+}
+
+function urlAprobacionSegura(valor) {
+  try {
+    const url = new URL(String(valor ?? ""));
+    return url.origin === ORIGEN_PAYPAL_SANDBOX ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function avisoServidor(mensaje) {
+  const texto = mensaje || "No pudimos completar la solicitud.";
+  textoEstado(document.querySelector("[data-estado-paypal]"), texto);
+  textoEstado(document.querySelector("[data-estado-seleccion]"), texto);
+}
+
+async function continuarSandbox() {
+  if (ocupado) return;
+  ocupado = true;
+  const estado = document.querySelector("[data-estado-paypal]");
+  try {
+    const sel = leerSeleccion();
+    const crear = await apiPost({
+      accion: "crear_orden",
+      rubro: sel.rubro,
+      montoMxn: Number(sel.monto),
+      idempotencyKey: claveIdempotente("crear"),
+    });
+    pintarRotulo(crear.cuerpo);
+    if (!crear.respuesta.ok) {
+      avisoServidor(crear.cuerpo?.mensaje);
+      return;
+    }
+    const destino = urlAprobacionSegura(crear.cuerpo?.urlAprobacion);
+    if (!destino) {
+      avisoServidor(crear.cuerpo?.mensaje || "PayPal Sandbox no está disponible.");
+      return;
+    }
+    if (crear.cuerpo?.operacion?.id) {
+      guardarSeleccion({ ordenId: crear.cuerpo.operacion.id, estadoOp: crear.cuerpo.operacion.estado || "creada", paso: "paypal" });
+    }
+    window.location.assign(destino);
+  } finally {
+    ocupado = false;
+  }
+}
+
+async function regresarDePayPal() {
+  const params = new URLSearchParams(window.location.search);
+  const paypal = params.get("paypal");
+  const token = params.get("token") || "";
+  if (paypal !== "retorno" && paypal !== "cancelado") return false;
+  window.history.replaceState({}, "", "/donaciones");
+  if (!token) {
+    avisoServidor("No pudimos leer la solicitud.");
+    mostrarPaso("paypal");
+    return true;
+  }
+  const hecho = await apiPost({
+    accion: paypal === "cancelado" ? "cancelar_orden" : "capturar_orden",
+    ordenId: token,
+  });
+  pintarRotulo(hecho.cuerpo);
+  if (hecho.cuerpo?.operacion) {
+    pintarResultado(hecho.cuerpo);
+    aplicarRubros(hecho.cuerpo);
+    pintarCartas(hecho.cuerpo?.cartas);
+    return true;
+  }
+  avisoServidor(hecho.cuerpo?.mensaje || "No pudimos leer la solicitud.");
+  mostrarPaso("paypal");
+  return true;
 }
 
 function aplicarRubros(cuerpo) {
@@ -270,7 +368,7 @@ function pintarResultado(cuerpo) {
     if (mensaje instanceof HTMLElement) mensaje.textContent = TEXTOS.gracias;
     if (aclaracion) aclaracion.textContent = TEXTOS.aclaracion;
     if (cartas instanceof HTMLElement) cartas.hidden = false;
-    if (reembolso instanceof HTMLElement) reembolso.hidden = false;
+    if (reembolso instanceof HTMLElement) reembolso.hidden = modoServidor === "sandbox";
     if (tardio instanceof HTMLElement) tardio.hidden = true;
     if (duplicado instanceof HTMLElement) duplicado.hidden = true;
   } else if (op.estado === "en_revision") {
@@ -313,21 +411,7 @@ function pintarResultado(cuerpo) {
     if (reembolso instanceof HTMLElement) reembolso.hidden = true;
   }
   ocultarMensajeSiDuplicaTitulo();
-  const html = document.documentElement;
-  if (scrollBehaviorPrevio === null) scrollBehaviorPrevio = html.style.scrollBehavior;
-  html.style.scrollBehavior = "auto";
-  window.scrollTo({ top: 0, behavior: "instant" });
-  enfocarTituloPaso("resultado");
-  const turno = ++turnoScrollPaso;
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      if (turno !== turnoScrollPaso) return;
-      window.scrollTo({ top: 0, behavior: "instant" });
-      enfocarTituloPaso("resultado");
-      html.style.scrollBehavior = scrollBehaviorPrevio ?? "";
-      scrollBehaviorPrevio = null;
-    });
-  });
+  aterrizarEnPaso("resultado");
   guardarSeleccion({ ordenId: op.id, estadoOp: op.estado, paso: "resultado" });
 }
 
@@ -521,6 +605,7 @@ function iniciar() {
   });
   caja.querySelector("[data-cancelar-revision]")?.addEventListener("click", () => mostrarPaso("seleccion"));
   caja.querySelector("[data-continuar-paypal]")?.addEventListener("click", () => continuarPaypal());
+  caja.querySelector("[data-continuar-sandbox]")?.addEventListener("click", () => continuarSandbox());
   caja.querySelectorAll("[data-resultado]").forEach((boton) => {
     boton.addEventListener("click", () => resolver(boton.getAttribute("data-resultado") || "exito"));
   });
@@ -620,9 +705,15 @@ function iniciar() {
   });
 
   iniciarLuzMar();
-  apiGet().then(({ cuerpo }) => {
+  apiGet().then(async ({ respuesta, cuerpo }) => {
+    if (!respuesta.ok) {
+      avisoServidor(cuerpo?.mensaje);
+      return;
+    }
+    aplicarModo(cuerpo);
     aplicarRubros(cuerpo);
-    restaurarSeleccion();
+    const volvio = modoServidor === "sandbox" ? await regresarDePayPal() : false;
+    if (!volvio) restaurarSeleccion();
     pintarCartas(cuerpo?.cartas);
   });
 }

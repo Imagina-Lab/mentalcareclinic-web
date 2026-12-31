@@ -19,6 +19,19 @@ test("el aviso v0.4 trae el responsable, la fecha, LuzMar y no publica marcadore
   assert.equal(fuente.includes("PayPal"), true);
   assert.equal(fuente.includes("Cartas del patio"), true);
   assert.equal(fuente.includes("mcc_donaciones_demo"), true);
+  assert.equal(
+    fuente.includes(
+      "**Registro de su donativo.** Para confirmar y conciliar cada donativo, guardamos en una base de datos en la nube un registro mínimo: una referencia interna, el monto, el destino que usted eligió, el estado del pago y los números de orden y de pago que asigna PayPal. No guardamos su nombre, su correo, su dirección IP ni datos de su tarjeta, y nunca datos de salud. Neon presta el servicio de esa base de datos desde servidores ubicados en Estados Unidos, como encargado que trata los datos solo por nuestra cuenta y siguiendo nuestras instrucciones. Conservamos este registro solo el tiempo necesario para cumplir las finalidades de este aviso y nuestras obligaciones legales; después lo eliminamos.",
+    ),
+    true,
+  );
+  assert.equal(fuente.includes(["sujeta a validación", "ante el SAT"].join(" ")), false);
+  assert.equal(
+    fuente.includes(
+      "**Aclaración sobre comprobantes fiscales:** «El amor lo-cura todo, A.C.» no es, por ahora, donataria autorizada por el SAT. Los donativos no son deducibles de impuestos y no emitimos CFDI de donativo. El comprobante de pago de PayPal y el acuse institucional no son comprobantes fiscales.",
+    ),
+    true,
+  );
   assert.equal(fuente.includes("Pruebas de PayPal · Sin cargos reales"), false);
   assert.equal(
     fuente.includes(
