@@ -16,8 +16,8 @@ import {
 } from "../server/donaciones/contrato.mjs";
 import { RUBROS_INICIALES } from "../server/donaciones/contrato.mjs";
 
-const ORIGEN = "https://app.mentalcareclinic.com";
-const HOST = "app.mentalcareclinic.com";
+const ORIGEN = "https://mentalcareclinic-web-git-feat-donaciones-sandbox-imagina-lab.vercel.app";
+const HOST = "mentalcareclinic-web-git-feat-donaciones-sandbox-imagina-lab.vercel.app";
 const RAMA = "mentalcareclinic-web-git-feat-donaciones-sandbox-imagina-lab.vercel.app";
 const MERCHANT = "SANDBOXMERCHANT1";
 const ORDEN_PP = "5O190127TN364715T";
@@ -252,6 +252,8 @@ function crearFetchPayPal(estado = {}) {
   let verificacion = estado.verificacion ?? "SUCCESS";
   let fallarRed = Boolean(estado.fallarRed);
   let fallarVerify = Boolean(estado.fallarVerify);
+  let verifyStatus = estado.verifyStatus ?? 200;
+  let timeout = Boolean(estado.timeout);
 
   async function fetchMock(url, init = {}) {
     const destino = String(url);
@@ -261,6 +263,11 @@ function crearFetchPayPal(estado = {}) {
       headers: init.headers ?? {},
       body: init.body ?? "",
     });
+    if (timeout) {
+      const error = new Error("timeout");
+      error.name = "TimeoutError";
+      throw error;
+    }
     if (fallarRed) throw new Error("red");
     if (!destino.startsWith("https://api-m.sandbox.paypal.com")) {
       throw new Error("host no sandbox");
@@ -328,6 +335,7 @@ function crearFetchPayPal(estado = {}) {
     if (destino.includes("/v1/notifications/verify-webhook-signature")) {
       if (fallarVerify) throw new Error("verify");
       if (estado.estadoVerify) return new Response("firma", { status: estado.estadoVerify });
+      if (verifyStatus !== 200) return new Response("no", { status: verifyStatus });
       return Response.json({ verification_status: verificacion });
     }
     return new Response("no", { status: 404 });
@@ -345,6 +353,12 @@ function crearFetchPayPal(estado = {}) {
     },
     setFallarVerify(valor) {
       fallarVerify = valor;
+    },
+    setVerifyStatus(valor) {
+      verifyStatus = valor;
+    },
+    setTimeoutFallo(valor) {
+      timeout = valor;
     },
   };
 }
@@ -923,4 +937,189 @@ test("error de base en webhook responde 503", async () => {
     resource: { id: CAPTURA_PP },
   });
   assert.equal(respuesta.status, 503);
+});
+
+test("captura en USD responde 422 discrepancia y no suma saldo", async () => {
+  const bd = crearBdMemoria();
+  const paypal = crearFetchPayPal({ monedaCaptura: "USD" });
+  const s = sesion(entorno(), bd, paypal);
+  const creada = await jsonDe(
+    await s.llamar({
+      accion: "crear_orden",
+      rubro: "valoraciones",
+      montoMxn: 100,
+      idempotencyKey: "crear-usd-discrepa-1",
+    }),
+  );
+  const captura = await s.llamar({ accion: "capturar_orden", ordenId: creada.operacion.id });
+  assert.equal(captura.status, 422);
+  const cuerpo = await jsonDe(captura);
+  assert.equal(cuerpo.codigo, "discrepancia");
+  assert.equal(cuerpo.operacion.estado, "discrepancia");
+  assert.equal(cuerpo.rubros.valoraciones.saldo, RUBROS_INICIALES.valoraciones.saldo);
+});
+
+test("un 503 no marca el evento como duplicado y el reintento confirma", async () => {
+  const bd = crearBdMemoria();
+  const original = bd.query.bind(bd);
+  let fallos = 1;
+  bd.query = async (texto, params) => {
+    if (fallos && /set estado = 'confirmada'/.test(texto)) {
+      fallos -= 1;
+      throw new Error("caida");
+    }
+    return original(texto, params);
+  };
+  const paypal = crearFetchPayPal();
+  const s = sesion(entorno(), bd, paypal);
+  const creada = await jsonDe(
+    await s.llamar({
+      accion: "crear_orden",
+      rubro: "valoraciones",
+      montoMxn: 100,
+      idempotencyKey: "crear-reintento-503-1",
+    }),
+  );
+  const evento = eventoCaptura("PAYMENT.CAPTURE.COMPLETED", {
+    id: "WH-REINTENTO-503-1",
+    referencia: bd.ordenes[0].referencia_opaca,
+    ordenId: creada.operacion.id,
+  });
+  const primero = await s.webhook(evento);
+  assert.equal(primero.status, 503);
+  assert.equal(bd.eventos.length, 0);
+  assert.equal(bd.ordenes[0].contabilizada, false);
+
+  const segundo = await s.webhook(evento);
+  assert.equal(segundo.status, 200);
+  const cuerpo = await jsonDe(segundo);
+  assert.equal(cuerpo.operacion.estado, "confirmada");
+  assert.equal(bd.ordenes[0].contabilizada, true);
+
+  const tercero = await s.webhook(evento);
+  assert.equal(tercero.status, 200);
+  assert.equal((await jsonDe(tercero)).duplicado, true);
+  const saldo = (await jsonDe(await s.llamar(null, { method: "GET" }))).rubros.valoraciones.saldo;
+  assert.equal(saldo, RUBROS_INICIALES.valoraciones.saldo + 100);
+});
+
+test("la verificación envía el cuerpo crudo y 400/422 de PayPal son firma inválida", async () => {
+  const bd = crearBdMemoria();
+  const paypal = crearFetchPayPal();
+  const s = sesion(entorno(), bd, paypal);
+  await s.llamar({
+    accion: "crear_orden",
+    rubro: "valoraciones",
+    montoMxn: 100,
+    idempotencyKey: "crear-crudo-firma-01",
+  });
+  const crudo =
+    '{ "id" : "WH-CRUDO-ESPACIOS-1", "event_type" : "PAYMENT.CAPTURE.COMPLETED", "resource" : { "id" : "' +
+    CAPTURA_PP +
+    '", "custom_id" : "' +
+    bd.ordenes[0].referencia_opaca +
+    '", "amount" : { "currency_code" : "MXN", "value" : "100.00" }, "payee" : { "merchant_id" : "' +
+    MERCHANT +
+    '" }, "supplementary_data" : { "related_ids" : { "order_id" : "' +
+    ORDEN_PP +
+    '" } } } }';
+  const buena = await manejarWebhook(pedidoWebhook(null, { body: crudo }), s.opciones);
+  assert.equal(buena.status, 200);
+  const verify = paypal.llamadas.find((item) => item.url.includes("/v1/notifications/verify-webhook-signature"));
+  assert.ok(verify);
+  assert.equal(verify.body.includes(`"webhook_event":${crudo}`), true);
+  assert.equal(verify.body.includes(crudo), true);
+
+  paypal.setVerifyStatus(400);
+  const mala400 = await s.webhook({
+    id: "WH-VERIFY-400",
+    event_type: "PAYMENT.CAPTURE.COMPLETED",
+    resource: { id: CAPTURA_PP },
+  });
+  assert.equal(mala400.status, 400);
+
+  paypal.setVerifyStatus(422);
+  const mala422 = await s.webhook({
+    id: "WH-VERIFY-422",
+    event_type: "PAYMENT.CAPTURE.COMPLETED",
+    resource: { id: CAPTURA_PP },
+  });
+  assert.equal(mala422.status, 400);
+});
+
+test("timeout de PayPal responde 503", async () => {
+  const paypal = crearFetchPayPal({ timeout: true });
+  const s = sesion(entorno(), crearBdMemoria(), paypal);
+  const respuesta = await s.llamar({
+    accion: "crear_orden",
+    rubro: "valoraciones",
+    montoMxn: 40,
+    idempotencyKey: "crear-timeout-paypal1",
+  });
+  assert.equal(respuesta.status, 503);
+  const cuerpo = await jsonDe(respuesta);
+  assert.equal(cuerpo.codigo, "error_temporal");
+});
+
+test("webhook con merchant_id distinto no confirma y sin variable responde 503", async () => {
+  const bd = crearBdMemoria();
+  const paypal = crearFetchPayPal();
+  const s = sesion(entorno(), bd, paypal);
+  const creada = await jsonDe(
+    await s.llamar({
+      accion: "crear_orden",
+      rubro: "valoraciones",
+      montoMxn: 100,
+      idempotencyKey: "crear-merchant-malo-1",
+    }),
+  );
+  const ajeno = await s.webhook(
+    eventoCaptura("PAYMENT.CAPTURE.COMPLETED", {
+      id: "WH-MERCHANT-AJENO-1",
+      referencia: bd.ordenes[0].referencia_opaca,
+      ordenId: creada.operacion.id,
+      receptorId: "OTROMERCHANT99",
+    }),
+  );
+  assert.equal(ajeno.status, 200);
+  assert.equal((await jsonDe(ajeno)).ignorado, true);
+  assert.equal(bd.ordenes[0].estado, "creada");
+  assert.equal(bd.ordenes[0].contabilizada, false);
+  for (const linea of s.logs) {
+    assert.equal(linea.includes("OTROMERCHANT99"), false);
+  }
+
+  const sinMerchant = await manejarWebhook(
+    pedidoWebhook({
+      id: "WH-SIN-MERCHANT",
+      event_type: "PAYMENT.CAPTURE.COMPLETED",
+      resource: { id: CAPTURA_PP },
+    }),
+    {
+      env: entorno({ PAYPAL_SANDBOX_MERCHANT_ID: "" }),
+      bd: crearBdMemoria(),
+      fetch: crearFetchPayPal().fetch,
+      registrar() {},
+    },
+  );
+  assert.equal(sinMerchant.status, 503);
+  assert.equal((await jsonDe(sinMerchant)).codigo, "sandbox_no_configurado");
+});
+
+test("hostProduccion cubre mentalcareclinic.com y subdominios, no sufijos ajenos", async () => {
+  for (const host of ["mentalcareclinic.com", "www.mentalcareclinic.com", "app.mentalcareclinic.com"]) {
+    const respuesta = await manejarDonaciones(
+      pedido(null, { method: "GET", headers: { host, origin: `https://${host}` } }),
+      { env: entorno(), bd: crearBdMemoria(), fetch: crearFetchPayPal().fetch, registrar() {} },
+    );
+    assert.equal(respuesta.status, 503, host);
+  }
+  const ajeno = await manejarDonaciones(
+    pedido(null, {
+      method: "GET",
+      headers: { host: "evilmentalcareclinic.com", origin: "https://evilmentalcareclinic.com" },
+    }),
+    { env: entorno(), bd: crearBdMemoria(), fetch: crearFetchPayPal().fetch, registrar() {} },
+  );
+  assert.equal(ajeno.status, 200);
 });

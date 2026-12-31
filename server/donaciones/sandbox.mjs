@@ -197,13 +197,13 @@ export async function manejarSandbox(request, opciones, contexto) {
       return error(409, "accion_no_disponible", TEXTOS.accionNoDisponible);
     }
     if (accion === "crear_orden") {
-      return crearOrdenSandbox(json, bd, adaptador, env, ahoraMs, estadoCookie, contexto);
+      return await crearOrdenSandbox(json, bd, adaptador, env, ahoraMs, estadoCookie, contexto);
     }
     if (accion === "capturar_orden") {
-      return capturarOrdenSandbox(json, bd, adaptador, env, ahoraMs, estadoCookie, contexto);
+      return await capturarOrdenSandbox(json, bd, adaptador, env, ahoraMs, estadoCookie, contexto);
     }
     if (accion === "cancelar_orden") {
-      return cancelarOrdenSandbox(json, bd, estadoCookie, contexto);
+      return await cancelarOrdenSandbox(json, bd, estadoCookie, contexto);
     }
     if (accion === "cartas_donante" || accion === "cartas_paso") {
       return null;
@@ -215,6 +215,9 @@ export async function manejarSandbox(request, opciones, contexto) {
     }
     if (err?.codigo === "base_no_configurada" || err?.codigo === "base_no_disponible") {
       return error(503, err.codigo === "base_no_configurada" ? "base_no_configurada" : "error_temporal", err.codigo === "base_no_configurada" ? TEXTOS.baseNoConfigurada : TEXTOS.errorTemporal);
+    }
+    if (err?.codigo === "paypal_timeout") {
+      return error(503, "error_temporal", TEXTOS.errorTemporal);
     }
     if (err?.codigo === "paypal_no_disponible") {
       return error(502, "paypal_no_disponible", TEXTOS.paypalNoDisponible);
@@ -413,69 +416,82 @@ export async function manejarWebhookSandbox(request, opciones, contexto) {
   }
 
   try {
-    const ids = idsDeEvento(payload);
     if (await buscarEvento(bd, eventId)) {
       return respuestaJson(200, { duplicado: true });
     }
+
+    const ids = idsDeEvento(payload);
     const fila = await localizarOrden(bd, ids);
-    const anotar = (resultado) =>
-      registrarEvento(bd, {
-        eventId,
-        tipo,
-        paypalOrdenId: ids.paypalOrdenId || fila?.paypal_orden_id || null,
-        paypalCapturaId: ids.paypalCapturaId || fila?.paypal_captura_id || null,
-        ordenUuid: fila?.id ?? null,
-        resultado,
-      });
-    if (!fila) {
-      await anotar("ignorado");
-      return respuestaJson(200, { ignorado: true });
-    }
-    contexto.setRubro(fila.rubro);
-
     const merchantId = merchantIdDe(env);
-    let actual = fila;
+    let respuesta;
+    let resultadoEvento = fila ? "recibido" : "ignorado";
 
-    if (tipo === "CHECKOUT.ORDER.APPROVED") {
-      await transicionar(bd, fila.id, ["creada"], "aprobada");
-      actual = (await buscarPorPaypalOrden(bd, fila.paypal_orden_id)) ?? fila;
-      const resultado = await capturarFila(bd, adaptador, actual, merchantId, ahoraMs);
-      actual = resultado.fila ?? actual;
-    } else if (tipo === "PAYMENT.CAPTURE.COMPLETED") {
-      const captura = {
-        estado: "COMPLETED",
-        capturaId: ids.paypalCapturaId || payload.resource?.id,
-        referenciaOpaca: ids.referencia || fila.referencia_opaca,
-        moneda: ids.moneda,
-        montoBruto: Number(ids.monto),
-        receptorId: ids.receptorId,
-      };
-      const resultado = await aplicarCaptura(bd, fila, captura, merchantId, ahoraMs);
-      actual = resultado.fila ?? fila;
-    } else if (tipo === "PAYMENT.CAPTURE.PENDING") {
-      actual = (await transicionar(bd, fila.id, ["creada", "aprobada", "en_revision"], "en_revision", { capturaId: ids.paypalCapturaId })) ?? fila;
-    } else if (tipo === "PAYMENT.CAPTURE.DENIED" || tipo === "PAYMENT.CAPTURE.DECLINED") {
-      actual = (await transicionar(bd, fila.id, ["creada", "aprobada", "en_revision"], "rechazada", { capturaId: ids.paypalCapturaId })) ?? fila;
-    } else if (tipo === "PAYMENT.CAPTURE.REFUNDED" || tipo === "PAYMENT.CAPTURE.REVERSED") {
-      const resultado = await reembolsarOrden(bd, fila.id);
-      actual = resultado.fila ?? fila;
-    } else if (tipo === "CHECKOUT.PAYMENT-APPROVAL.REVERSED") {
-      actual = (await transicionar(bd, fila.id, ["creada", "aprobada"], "cancelada")) ?? fila;
+    if (!fila) {
+      respuesta = respuestaJson(200, { ignorado: true });
+    } else if (ids.receptorId && ids.receptorId !== merchantId) {
+      contexto.setRubro(fila.rubro);
+      contexto.setEstado("receptor_distinto");
+      resultadoEvento = "ignorado";
+      respuesta = respuestaJson(200, { ignorado: true });
     } else {
-      contexto.setEstado(fila.estado);
-      await anotar("ignorado");
-      return respuestaJson(200, { ignorado: true });
+      contexto.setRubro(fila.rubro);
+      let actual = fila;
+
+      if (tipo === "CHECKOUT.ORDER.APPROVED") {
+        await transicionar(bd, fila.id, ["creada"], "aprobada");
+        actual = (await buscarPorPaypalOrden(bd, fila.paypal_orden_id)) ?? fila;
+        const resultado = await capturarFila(bd, adaptador, actual, merchantId, ahoraMs);
+        actual = resultado.fila ?? actual;
+      } else if (tipo === "PAYMENT.CAPTURE.COMPLETED") {
+        const captura = {
+          estado: "COMPLETED",
+          capturaId: ids.paypalCapturaId || payload.resource?.id,
+          referenciaOpaca: ids.referencia || fila.referencia_opaca,
+          moneda: ids.moneda,
+          montoBruto: Number(ids.monto),
+          receptorId: ids.receptorId,
+        };
+        const resultado = await aplicarCaptura(bd, fila, captura, merchantId, ahoraMs);
+        actual = resultado.fila ?? fila;
+      } else if (tipo === "PAYMENT.CAPTURE.PENDING") {
+        actual = (await transicionar(bd, fila.id, ["creada", "aprobada", "en_revision"], "en_revision", { capturaId: ids.paypalCapturaId })) ?? fila;
+      } else if (tipo === "PAYMENT.CAPTURE.DENIED" || tipo === "PAYMENT.CAPTURE.DECLINED") {
+        actual = (await transicionar(bd, fila.id, ["creada", "aprobada", "en_revision"], "rechazada", { capturaId: ids.paypalCapturaId })) ?? fila;
+      } else if (tipo === "PAYMENT.CAPTURE.REFUNDED" || tipo === "PAYMENT.CAPTURE.REVERSED") {
+        const resultado = await reembolsarOrden(bd, fila.id);
+        actual = resultado.fila ?? fila;
+      } else if (tipo === "CHECKOUT.PAYMENT-APPROVAL.REVERSED") {
+        actual = (await transicionar(bd, fila.id, ["creada", "aprobada"], "cancelada")) ?? fila;
+      } else {
+        contexto.setEstado(fila.estado);
+        resultadoEvento = "ignorado";
+        respuesta = respuestaJson(200, { ignorado: true });
+      }
+
+      if (!respuesta) {
+        contexto.setEstado(actual.estado);
+        respuesta = respuestaJson(200, {
+          modo: "sandbox",
+          rotulo: rotuloDeModo("sandbox"),
+          operacion: operacionPublica(filaAOperacion(actual)),
+        });
+      }
     }
 
-    contexto.setEstado(actual.estado);
-    await anotar("procesado");
-    return respuestaJson(200, {
-      modo: "sandbox",
-      rotulo: rotuloDeModo("sandbox"),
-      operacion: operacionPublica(filaAOperacion(actual)),
+    const registro = await registrarEvento(bd, {
+      eventId,
+      tipo,
+      paypalOrdenId: ids.paypalOrdenId || fila?.paypal_orden_id || null,
+      paypalCapturaId: ids.paypalCapturaId || fila?.paypal_captura_id || null,
+      ordenUuid: fila?.id ?? null,
+      resultado: resultadoEvento,
     });
+    if (registro.duplicado) {
+      return respuestaJson(200, { duplicado: true });
+    }
+    return respuesta;
   } catch (err) {
-    if (err?.codigo === "paypal_no_disponible" || err?.codigo === "base_no_disponible") {
+    if (err?.codigo === "paypal_no_disponible" || err?.codigo === "paypal_timeout" || err?.codigo === "base_no_disponible") {
       return error(503, "error_temporal", TEXTOS.errorTemporal);
     }
     return error(503, "error_temporal", TEXTOS.errorTemporal);

@@ -16,6 +16,7 @@ export const ROTULO_SIMULADO = "Pruebas de PayPal · Sin cargos reales";
 export const ESPACIO_MCC_DONACIONES = "8f3c1a70-6b2e-5d91-9c4a-7e1f0b8d2a45";
 export const HOST_PAYPAL_SANDBOX = "https://api-m.sandbox.paypal.com";
 export const ORIGEN_APROBACION_SANDBOX = "https://www.sandbox.paypal.com";
+export const PAYPAL_TIMEOUT_MS = 8000;
 
 export const RUBROS = ["valoraciones", "tratamientos", "estancia_residencial", "donde_mas_se_necesite"];
 
@@ -207,7 +208,7 @@ export function hostProduccion(request) {
     .split(":")[0]
     .trim()
     .toLowerCase();
-  return host === "mentalcareclinic.com" || host === "www.mentalcareclinic.com";
+  return host === "mentalcareclinic.com" || host.endsWith(".mentalcareclinic.com");
 }
 
 export function entornoBloqueado(request, env = process.env) {

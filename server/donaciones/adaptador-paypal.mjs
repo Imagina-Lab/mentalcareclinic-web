@@ -4,6 +4,7 @@ import {
   HOST_PAYPAL_SANDBOX,
   MONEDA,
   ORIGEN_APROBACION_SANDBOX,
+  PAYPAL_TIMEOUT_MS,
   PREFIJO_RUBRO,
   RECEPTOR_SIMULADO,
   comisionDemo,
@@ -271,8 +272,14 @@ function crearAdaptadorSandbox(env, opciones = {}) {
   async function pedir(ruta, init) {
     let respuesta;
     try {
-      respuesta = await fetchFn(`${host}${ruta}`, init);
-    } catch {
+      respuesta = await fetchFn(`${host}${ruta}`, {
+        ...init,
+        signal: init.signal ?? AbortSignal.timeout(PAYPAL_TIMEOUT_MS),
+      });
+    } catch (err) {
+      if (err?.name === "TimeoutError" || err?.name === "AbortError") {
+        throw errorCodigo("paypal_timeout");
+      }
       throw errorCodigo("paypal_no_disponible");
     }
     return respuesta;
@@ -432,20 +439,21 @@ function crearAdaptadorSandbox(env, opciones = {}) {
         return { valido: false };
       }
       const token = await tokenOauth();
+      const cuerpoVerificacion =
+        `{"auth_algo":${JSON.stringify(authAlgo)},` +
+        `"cert_url":${JSON.stringify(certUrl)},` +
+        `"transmission_id":${JSON.stringify(transmissionId)},` +
+        `"transmission_sig":${JSON.stringify(transmissionSig)},` +
+        `"transmission_time":${JSON.stringify(transmissionTime)},` +
+        `"webhook_id":${JSON.stringify(creds.webhookId)},` +
+        `"webhook_event":${cuerpoCrudo}}`;
       const respuesta = await pedir("/v1/notifications/verify-webhook-signature", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
-        body: `${JSON.stringify({
-          auth_algo: authAlgo,
-          cert_url: certUrl,
-          transmission_id: transmissionId,
-          transmission_sig: transmissionSig,
-          transmission_time: transmissionTime,
-          webhook_id: creds.webhookId,
-        }).slice(0, -1)},"webhook_event":${cuerpoCrudo}}`,
+        body: cuerpoVerificacion,
       });
       if (respuesta.status === 400 || respuesta.status === 422) return { valido: false };
       if (!respuesta.ok) throw errorCodigo("paypal_no_disponible");

@@ -196,8 +196,6 @@ export async function manejarDonaciones(request, opciones = {}) {
           const bd = opciones.bd ?? crearBd(env, opciones);
           const chequeo = await cartasDonanteSandbox(bd, cuerpoSandbox.json, estado);
           if (!chequeo.ok) return terminar(conCookie(chequeo.respuesta, estado, secreto, request, env), "cartas");
-        }
-        if (accion === "cartas_donante") {
           return terminar(cartasDonante(request, cuerpoSandbox.json, estado, secreto, env, true), "cartas");
         }
         const resultado = ejecutarPasoCartas(estado.cartas, cuerpoSandbox.json.paso, cuerpoSandbox.json.escenario);

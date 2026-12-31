@@ -14,7 +14,7 @@ Valores vacíos en `.env.example`. Nadie escribe secretos en el repo.
 | `PAYPAL_SANDBOX_CLIENT_ID` | OAuth contra `https://api-m.sandbox.paypal.com`. |
 | `PAYPAL_SANDBOX_CLIENT_SECRET` | OAuth. |
 | `PAYPAL_SANDBOX_WEBHOOK_ID` | Verificación de firma. Si falta, el webhook responde 503. |
-| `PAYPAL_SANDBOX_MERCHANT_ID` | Receptor esperado. |
+| `PAYPAL_SANDBOX_MERCHANT_ID` | Receptor esperado. Si falta, el webhook responde 503. Si el evento trae otro `merchant_id`, no se confirma la donación. |
 | `DONACIONES_DATABASE_URL` | Única cadena que lee el servidor. Driver `@neondatabase/serverless`. |
 | `DONACIONES_SIM_SECRET` | Sigue firmando la cookie del modo `simulado`. |
 
@@ -24,7 +24,7 @@ Si `PAYPAL_MODE` y las variables Sandbox están en todo Preview, cualquier despl
 
 ## Candados
 
-503 si `VERCEL_ENV === "production"`, si el host es `mentalcareclinic.com` o `www.mentalcareclinic.com`, o si `PAYPAL_MODE` no es `simulado` ni `sandbox`. `reembolsar` responde 409 en Sandbox.
+503 si `VERCEL_ENV === "production"`, si el host es `mentalcareclinic.com` o cualquier `*.mentalcareclinic.com`, o si `PAYPAL_MODE` no es `simulado` ni `sandbox`. `reembolsar` responde 409 en Sandbox.
 
 El servidor decide el rótulo `Sandbox · Sin cargos reales` y lo devuelve en `rotulo`.
 
@@ -36,7 +36,7 @@ Se guarda referencia opaca, monto, rubro, estado, `paypal_orden_id` y `paypal_ca
 
 ## Webhook
 
-`POST /api/donaciones-webhook` verifica `POST /v1/notifications/verify-webhook-signature`. Firma inválida: 400. Duplicado (`event.id`): 200. Error temporal: 503.
+`POST /api/donaciones-webhook` verifica `POST /v1/notifications/verify-webhook-signature` con el cuerpo crudo exacto. Firma inválida o 400/422 de PayPal: 400. Duplicado (`event.id`): 200, y el evento solo se registra cuando el proceso termina bien. Error temporal, red o timeout: 503.
 
 La URL de Preview lleva el bypass de Vercel solo en el registro de PayPal. El código no registra la query.
 
