@@ -70,6 +70,7 @@ export const TEXTOS = {
   accionNoDisponible: "Esta acción no está disponible en este modo.",
   reembolsoSandbox: "En Sandbox el reembolso se hace desde la cuenta de PayPal.",
   ordenNoCapturable: "La orden no está lista para capturarse.",
+  ordenNoCoincide: "La orden no coincide con el monto o el destino.",
   rubroCubierto: "Este destino está cubierto y su captación está pausada.",
   discrepancia: "La verificación del pago no coincide con la orden.",
   noConfirmada: "La operación no está confirmada.",

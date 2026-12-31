@@ -238,14 +238,15 @@ async function crearOrdenSandbox(json, bd, adaptador, env, ahoraMs, estadoCookie
     return error(409, "rubro_cubierto", TEXTOS.rubroCubierto);
   }
 
-  const requestId = paypalRequestIdCrear(idempotencyKey);
-  let fila = await buscarPorIdempotencia(bd, idempotencyKey);
+  const montoCentavos = Math.round(montoMxn * 100);
+  const requestId = paypalRequestIdCrear(idempotencyKey, rubro, montoCentavos);
+  let fila = await buscarPorIdempotencia(bd, idempotencyKey, rubro, montoCentavos);
   if (!fila) {
     const referenciaOpaca = crearReferenciaOpaca(rubro);
     const insertada = await insertarOrden(bd, {
       referenciaOpaca,
       rubro,
-      montoCentavos: Math.round(montoMxn * 100),
+      montoCentavos,
       claveIdempotencia: idempotencyKey,
       paypalRequestIdCrear: requestId,
     });
@@ -290,15 +291,43 @@ async function crearOrdenSandbox(json, bd, adaptador, env, ahoraMs, estadoCookie
   );
 }
 
+function clienteCoincideConOrden(fila, json) {
+  if (!esRubro(json.rubro) || !montoValido(json.montoMxn)) return false;
+  if (json.rubro !== fila.rubro) return false;
+  return Math.round(json.montoMxn * 100) === Number(fila.monto_centavos);
+}
+
+function paypalCoincideConOrden(fila, ordenPayPal) {
+  if (!ordenPayPal) return false;
+  if (ordenPayPal.moneda && ordenPayPal.moneda !== MONEDA) return false;
+  if (Math.round(Number(ordenPayPal.montoBruto) * 100) !== Number(fila.monto_centavos)) return false;
+  if (ordenPayPal.referenciaOpaca && ordenPayPal.referenciaOpaca !== fila.referencia_opaca) return false;
+  return true;
+}
+
 async function capturarOrdenSandbox(json, bd, adaptador, env, ahoraMs, estadoCookie, contexto) {
   const ordenId = json.ordenId;
   if (!ordenIdPayPalValido(ordenId)) return error(400, "solicitud_invalida", TEXTOS.solicitudInvalida);
+  if (!esRubro(json.rubro) || !montoValido(json.montoMxn)) {
+    return error(400, "solicitud_invalida", TEXTOS.solicitudInvalida);
+  }
   let fila = await buscarPorPaypalOrden(bd, ordenId);
   if (!fila) return error(400, "solicitud_invalida", TEXTOS.solicitudInvalida);
   contexto.setRubro(fila.rubro);
+  if (!clienteCoincideConOrden(fila, json)) {
+    contexto.setEstado(fila.estado);
+    return error(409, "orden_no_coincide", TEXTOS.ordenNoCoincide);
+  }
   if (fila.estado !== "creada" && fila.estado !== "aprobada" && fila.estado !== "en_revision" && fila.estado !== "confirmada") {
     contexto.setEstado(fila.estado);
     return error(409, "orden_no_capturable", TEXTOS.ordenNoCapturable);
+  }
+  if (fila.estado !== "confirmada") {
+    const ordenPayPal = await adaptador.consultarOrden(fila.paypal_orden_id);
+    if (!paypalCoincideConOrden(fila, ordenPayPal)) {
+      contexto.setEstado(fila.estado);
+      return error(409, "orden_no_coincide", TEXTOS.ordenNoCoincide);
+    }
   }
   const resultado = await capturarFila(bd, adaptador, fila, merchantIdDe(env), ahoraMs);
   fila = resultado.fila;

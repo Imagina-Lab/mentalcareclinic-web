@@ -40,8 +40,8 @@ export function uuidv5(espacio, nombre) {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-export function paypalRequestIdCrear(claveIdempotencia) {
-  return uuidv5(ESPACIO_MCC_DONACIONES, `crear:${claveIdempotencia}`);
+export function paypalRequestIdCrear(claveIdempotencia, rubro, montoCentavos) {
+  return uuidv5(ESPACIO_MCC_DONACIONES, `crear:${claveIdempotencia}:${rubro}:${montoCentavos}`);
 }
 
 export function paypalRequestIdCapturar(paypalOrdenId) {
@@ -347,7 +347,9 @@ function crearAdaptadorSandbox(env, opciones = {}) {
     async crearOrden(entrada) {
       if (!listo) throw errorCodigo("sandbox_no_configurado");
       const payload = payloadCrearOrdenSandbox(entrada);
-      const requestId = entrada.paypalRequestId || paypalRequestIdCrear(entrada.idempotencyKey);
+      const requestId =
+        entrada.paypalRequestId ||
+        paypalRequestIdCrear(entrada.idempotencyKey, entrada.rubro, Math.round(entrada.montoMxn * 100));
       const resultado = await llamarApi("/v2/checkout/orders", {
         method: "POST",
         requestId,

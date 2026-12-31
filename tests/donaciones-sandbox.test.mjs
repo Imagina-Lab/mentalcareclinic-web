@@ -95,7 +95,9 @@ function crearBdMemoria() {
       if (exceptoId && otra.id === exceptoId) return false;
       return (
         otra.referencia_opaca === fila.referencia_opaca ||
-        otra.clave_idempotencia === fila.clave_idempotencia ||
+        (otra.clave_idempotencia === fila.clave_idempotencia &&
+          otra.rubro === fila.rubro &&
+          otra.monto_centavos === fila.monto_centavos) ||
         otra.paypal_request_id_crear === fila.paypal_request_id_crear ||
         (fila.paypal_request_id_capturar && otra.paypal_request_id_capturar === fila.paypal_request_id_capturar) ||
         (fila.paypal_orden_id && otra.paypal_orden_id === fila.paypal_orden_id) ||
@@ -154,7 +156,12 @@ function crearBdMemoria() {
         return [{ ...fila }];
       }
       if (sql.includes("from ordenes where clave_idempotencia")) {
-        return ordenes.filter((fila) => fila.clave_idempotencia === params[0]).map((fila) => ({ ...fila }));
+        return ordenes
+          .filter(
+            (fila) =>
+              fila.clave_idempotencia === params[0] && fila.rubro === params[1] && fila.monto_centavos === params[2],
+          )
+          .map((fila) => ({ ...fila }));
       }
       if (sql.includes("from ordenes where paypal_orden_id")) {
         return ordenes.filter((fila) => fila.paypal_orden_id === params[0]).map((fila) => ({ ...fila }));
@@ -249,6 +256,7 @@ function crearBdMemoria() {
 function crearFetchPayPal(estado = {}) {
   const llamadas = [];
   const ordenes = estado.ordenes ?? new Map();
+  let creadas = 0;
   let verificacion = estado.verificacion ?? "SUCCESS";
   let fallarRed = Boolean(estado.fallarRed);
   let fallarVerify = Boolean(estado.fallarVerify);
@@ -277,7 +285,8 @@ function crearFetchPayPal(estado = {}) {
     }
     if (destino.endsWith("/v2/checkout/orders") && (init.method ?? "GET") === "POST") {
       const payload = JSON.parse(init.body);
-      const id = estado.siguienteOrden ?? ORDEN_PP;
+      creadas += 1;
+      const id = estado.siguienteOrden ?? (creadas === 1 ? ORDEN_PP : `SANDBOXORD${String(creadas).padStart(2, "0")}`);
       const orden = {
         id,
         status: "CREATED",
@@ -286,6 +295,29 @@ function crearFetchPayPal(estado = {}) {
       };
       ordenes.set(id, { payload, orden, capturas: 0 });
       return Response.json(orden);
+    }
+    const consulta = destino.match(/\/v2\/checkout\/orders\/([^/]+)$/);
+    if (consulta && (init.method ?? "GET") === "GET") {
+      const id = decodeURIComponent(consulta[1]);
+      const guardada = ordenes.get(id);
+      if (!guardada) return new Response("no", { status: 404 });
+      const unidad = guardada.payload?.purchase_units?.[0] ?? {};
+      return Response.json({
+        id,
+        status: "APPROVED",
+        purchase_units: [
+          {
+            custom_id: estado.referenciaConsulta ?? unidad.custom_id,
+            invoice_id: estado.referenciaConsulta ?? unidad.invoice_id,
+            amount: {
+              currency_code: estado.monedaConsulta ?? unidad.amount?.currency_code ?? "MXN",
+              value: estado.montoConsulta ?? unidad.amount?.value,
+            },
+            payee: { merchant_id: MERCHANT },
+          },
+        ],
+        links: [{ rel: "approve", href: `https://www.sandbox.paypal.com/checkoutnow?token=${id}` }],
+      });
     }
     const captura = destino.match(/\/v2\/checkout\/orders\/([^/]+)\/capture$/);
     if (captura && (init.method ?? "GET") === "POST") {
@@ -406,12 +438,14 @@ function eventoCaptura(tipo, extra = {}) {
 }
 
 test("UUID v5 determinístico y PayPal-Request-Id distinto por tipo", () => {
-  const a = paypalRequestIdCrear("clave-idem-001");
-  const b = paypalRequestIdCrear("clave-idem-001");
+  const a = paypalRequestIdCrear("clave-idem-001", "valoraciones", 15000);
+  const b = paypalRequestIdCrear("clave-idem-001", "valoraciones", 15000);
+  const distinto = paypalRequestIdCrear("clave-idem-001", "tratamientos", 20000);
   const c = paypalRequestIdCapturar(ORDEN_PP);
   assert.equal(a, b);
+  assert.notEqual(a, distinto);
   assert.notEqual(a, c);
-  assert.equal(a, uuidv5(ESPACIO_MCC_DONACIONES, "crear:clave-idem-001"));
+  assert.equal(a, uuidv5(ESPACIO_MCC_DONACIONES, "crear:clave-idem-001:valoraciones:15000"));
   assert.match(a, /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
 });
 
@@ -441,7 +475,7 @@ test("crear_orden sandbox envía payload mínimo y URL de aprobación", async ()
   assert.equal(cuerpo.urlAprobacion.startsWith("https://www.sandbox.paypal.com"), true);
   const crear = paypal.llamadas.find((item) => item.url.endsWith("/v2/checkout/orders"));
   assert.ok(crear);
-  assert.equal(crear.headers["PayPal-Request-Id"], paypalRequestIdCrear("crear-sandbox-0001"));
+  assert.equal(crear.headers["PayPal-Request-Id"], paypalRequestIdCrear("crear-sandbox-0001", "valoraciones", 10000));
   const payload = JSON.parse(crear.body);
   assert.deepEqual(Object.keys(payload).sort(), ["intent", "payment_source", "purchase_units"]);
   assert.equal(payload.intent, "CAPTURE");
@@ -480,7 +514,7 @@ test("doble clic en crear_orden reusa PayPal-Request-Id y una sola fila", async 
   assert.equal(bd.ordenes.length, 1);
   const creates = paypal.llamadas.filter((item) => item.url.endsWith("/v2/checkout/orders") && item.method === "POST");
   assert.equal(creates.length, 1);
-  assert.equal(creates[0].headers["PayPal-Request-Id"], paypalRequestIdCrear("crear-doble-clic-01"));
+  assert.equal(creates[0].headers["PayPal-Request-Id"], paypalRequestIdCrear("crear-doble-clic-01", "tratamientos", 8000));
 });
 
 test("captura repetida contabiliza una sola vez", async () => {
@@ -495,8 +529,12 @@ test("captura repetida contabiliza una sola vez", async () => {
       idempotencyKey: "crear-captura-rep-1",
     }),
   );
-  const primera = await jsonDe(await s.llamar({ accion: "capturar_orden", ordenId: creada.operacion.id }));
-  const segunda = await jsonDe(await s.llamar({ accion: "capturar_orden", ordenId: creada.operacion.id }));
+  const primera = await jsonDe(
+    await s.llamar({ accion: "capturar_orden", ordenId: creada.operacion.id, rubro: "valoraciones", montoMxn: 100 }),
+  );
+  const segunda = await jsonDe(
+    await s.llamar({ accion: "capturar_orden", ordenId: creada.operacion.id, rubro: "valoraciones", montoMxn: 100 }),
+  );
   assert.equal(primera.operacion.estado, "confirmada");
   assert.match(primera.operacion.folio, /^DEMO-/);
   assert.equal(segunda.operacion.estado, "confirmada");
@@ -520,7 +558,12 @@ test("discrepancia de monto no suma saldo", async () => {
       idempotencyKey: "crear-discrepancia-1",
     }),
   );
-  const captura = await s.llamar({ accion: "capturar_orden", ordenId: creada.operacion.id });
+  const captura = await s.llamar({
+    accion: "capturar_orden",
+    ordenId: creada.operacion.id,
+    rubro: "valoraciones",
+    montoMxn: 100,
+  });
   assert.equal(captura.status, 422);
   const cuerpo = await jsonDe(captura);
   assert.equal(cuerpo.operacion.estado, "discrepancia");
@@ -539,7 +582,12 @@ test("una captura en USD termina en discrepancia y no suma saldo", async () => {
       idempotencyKey: "crear-moneda-usd-01",
     }),
   );
-  const captura = await s.llamar({ accion: "capturar_orden", ordenId: creada.operacion.id });
+  const captura = await s.llamar({
+    accion: "capturar_orden",
+    ordenId: creada.operacion.id,
+    rubro: "valoraciones",
+    montoMxn: 100,
+  });
   assert.equal(captura.status, 422);
   const cuerpo = await jsonDe(captura);
   assert.equal(cuerpo.codigo, "discrepancia");
@@ -720,7 +768,7 @@ test("reembolso y reversa por webhook y reembolsar responde 409", async () => {
       idempotencyKey: "crear-reembolso-wh-1",
     }),
   );
-  await s.llamar({ accion: "capturar_orden", ordenId: creada.operacion.id });
+  await s.llamar({ accion: "capturar_orden", ordenId: creada.operacion.id, rubro: "valoraciones", montoMxn: 100 });
   const reembolsar = await s.llamar({
     accion: "reembolsar",
     ordenId: creada.operacion.id,
@@ -832,7 +880,7 @@ test("no persiste datos del pagador y el SQL no los declara", async () => {
     assert.equal(sql.toLowerCase().includes(prohibido), false, prohibido);
   }
   assert.match(sql, /referencia_opaca text not null unique/);
-  assert.match(sql, /clave_idempotencia text not null unique/);
+  assert.match(sql, /unique \(clave_idempotencia, rubro, monto_centavos\)/);
   assert.match(sql, /paypal_request_id_crear text not null unique/);
   assert.match(sql, /paypal_orden_id text unique/);
   assert.match(sql, /paypal_captura_id text unique/);
@@ -851,7 +899,7 @@ test("no persiste datos del pagador y el SQL no los declara", async () => {
       idempotencyKey: "crear-pii-sandbox-1",
     }),
   );
-  await s.llamar({ accion: "capturar_orden", ordenId: creada.operacion.id });
+  await s.llamar({ accion: "capturar_orden", ordenId: creada.operacion.id, rubro: "valoraciones", montoMxn: 100 });
   const serialInserts = JSON.stringify(bd.inserts);
   const serialOrdenes = JSON.stringify(bd.ordenes);
   for (const prohibido of ["payer_id", "pagador-no-guardar", "PAYERIDNO"]) {
@@ -951,7 +999,12 @@ test("captura en USD responde 422 discrepancia y no suma saldo", async () => {
       idempotencyKey: "crear-usd-discrepa-1",
     }),
   );
-  const captura = await s.llamar({ accion: "capturar_orden", ordenId: creada.operacion.id });
+  const captura = await s.llamar({
+    accion: "capturar_orden",
+    ordenId: creada.operacion.id,
+    rubro: "valoraciones",
+    montoMxn: 100,
+  });
   assert.equal(captura.status, 422);
   const cuerpo = await jsonDe(captura);
   assert.equal(cuerpo.codigo, "discrepancia");
@@ -1122,4 +1175,160 @@ test("hostProduccion cubre mentalcareclinic.com y subdominios, no sufijos ajenos
     { env: entorno(), bd: crearBdMemoria(), fetch: crearFetchPayPal().fetch, registrar() {} },
   );
   assert.equal(ajeno.status, 200);
+});
+
+test("misma clave con otro monto y destino crea una orden nueva", async () => {
+  const bd = crearBdMemoria();
+  const paypal = crearFetchPayPal();
+  const s = sesion(entorno(), bd, paypal);
+  const clave = "crear-h3-edicion-001";
+  const primera = await jsonDe(
+    await s.llamar({
+      accion: "crear_orden",
+      rubro: "valoraciones",
+      montoMxn: 150,
+      idempotencyKey: clave,
+    }),
+  );
+  assert.equal(primera.operacion.rubro, "valoraciones");
+  assert.equal(primera.operacion.monto, 150);
+
+  const segunda = await jsonDe(
+    await s.llamar({
+      accion: "crear_orden",
+      rubro: "tratamientos",
+      montoMxn: 200,
+      idempotencyKey: clave,
+    }),
+  );
+  assert.equal(segunda.operacion.rubro, "tratamientos");
+  assert.equal(segunda.operacion.monto, 200);
+  assert.notEqual(segunda.operacion.id, primera.operacion.id);
+  assert.equal(bd.ordenes.length, 2);
+
+  const repetida = await jsonDe(
+    await s.llamar({
+      accion: "crear_orden",
+      rubro: "tratamientos",
+      montoMxn: 200,
+      idempotencyKey: clave,
+    }),
+  );
+  assert.equal(repetida.duplicada, true);
+  assert.equal(repetida.operacion.id, segunda.operacion.id);
+  assert.equal(bd.ordenes.length, 2);
+});
+
+test("H3: URL ajena o respuesta perdida no reutiliza la orden de 150", async () => {
+  for (const caso of ["url-ajena", "red-perdida"]) {
+    const bd = crearBdMemoria();
+    const paypal = crearFetchPayPal();
+    const s = sesion(entorno(), bd, paypal);
+    const clave = `crear-h3-${caso}-01`;
+    const creada = await s.llamar({
+      accion: "crear_orden",
+      rubro: "valoraciones",
+      montoMxn: 150,
+      idempotencyKey: clave,
+    });
+    assert.equal(creada.status, 200);
+    const cuerpoCreada = await jsonDe(creada);
+    if (caso === "url-ajena") {
+      assert.equal(cuerpoCreada.urlAprobacion.startsWith("https://www.sandbox.paypal.com"), true);
+    }
+
+    const editada = await jsonDe(
+      await s.llamar({
+        accion: "crear_orden",
+        rubro: "tratamientos",
+        montoMxn: 200,
+        idempotencyKey: clave,
+      }),
+    );
+    assert.equal(editada.operacion.rubro, "tratamientos");
+    assert.equal(editada.operacion.monto, 200);
+    assert.notEqual(editada.operacion.id, cuerpoCreada.operacion.id);
+    assert.equal(
+      bd.ordenes.some((fila) => fila.rubro === "valoraciones" && fila.monto_centavos === 15000 && fila.paypal_orden_id === editada.operacion.id),
+      false,
+    );
+
+    const capturaVieja = await s.llamar({
+      accion: "capturar_orden",
+      ordenId: cuerpoCreada.operacion.id,
+      rubro: "tratamientos",
+      montoMxn: 200,
+    });
+    assert.equal(capturaVieja.status, 409);
+    assert.equal((await jsonDe(capturaVieja)).codigo, "orden_no_coincide");
+    assert.equal(paypal.llamadas.some((item) => item.url.includes("/capture")), false);
+
+    const capturaNueva = await jsonDe(
+      await s.llamar({
+        accion: "capturar_orden",
+        ordenId: editada.operacion.id,
+        rubro: "tratamientos",
+        montoMxn: 200,
+      }),
+    );
+    assert.equal(capturaNueva.operacion.estado, "confirmada");
+    assert.equal(capturaNueva.operacion.rubro, "tratamientos");
+    assert.equal(capturaNueva.operacion.monto, 200);
+  }
+});
+
+test("captura con monto o destino distinto responde 409 y no llama a PayPal capture", async () => {
+  const bd = crearBdMemoria();
+  const paypal = crearFetchPayPal();
+  const s = sesion(entorno(), bd, paypal);
+  const creada = await jsonDe(
+    await s.llamar({
+      accion: "crear_orden",
+      rubro: "valoraciones",
+      montoMxn: 150,
+      idempotencyKey: "crear-captura-mismatch1",
+    }),
+  );
+  const montoMal = await s.llamar({
+    accion: "capturar_orden",
+    ordenId: creada.operacion.id,
+    rubro: "valoraciones",
+    montoMxn: 200,
+  });
+  assert.equal(montoMal.status, 409);
+  assert.equal((await jsonDe(montoMal)).codigo, "orden_no_coincide");
+
+  const rubroMal = await s.llamar({
+    accion: "capturar_orden",
+    ordenId: creada.operacion.id,
+    rubro: "tratamientos",
+    montoMxn: 150,
+  });
+  assert.equal(rubroMal.status, 409);
+  assert.equal((await jsonDe(rubroMal)).codigo, "orden_no_coincide");
+  assert.equal(paypal.llamadas.some((item) => item.url.includes("/capture")), false);
+  assert.equal(bd.ordenes[0].estado, "creada");
+});
+
+test("captura si PayPal devuelve otro monto responde 409 sin capturar", async () => {
+  const bd = crearBdMemoria();
+  const paypal = crearFetchPayPal({ montoConsulta: "999.00" });
+  const s = sesion(entorno(), bd, paypal);
+  const creada = await jsonDe(
+    await s.llamar({
+      accion: "crear_orden",
+      rubro: "valoraciones",
+      montoMxn: 150,
+      idempotencyKey: "crear-paypal-mismatch1",
+    }),
+  );
+  const captura = await s.llamar({
+    accion: "capturar_orden",
+    ordenId: creada.operacion.id,
+    rubro: "valoraciones",
+    montoMxn: 150,
+  });
+  assert.equal(captura.status, 409);
+  assert.equal((await jsonDe(captura)).codigo, "orden_no_coincide");
+  assert.equal(paypal.llamadas.some((item) => item.url.includes("/capture")), false);
 });

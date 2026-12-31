@@ -71,8 +71,12 @@ export async function purgarSandbox(bd, dias = RETENCION_SANDBOX_DIAS) {
   await consultar(bd, `delete from ordenes where creada_en < now() - make_interval(days => $1)`, [dias]);
 }
 
-export async function buscarPorIdempotencia(bd, clave) {
-  const rows = await consultar(bd, `select * from ordenes where clave_idempotencia = $1`, [clave]);
+export async function buscarPorIdempotencia(bd, clave, rubro, montoCentavos) {
+  const rows = await consultar(
+    bd,
+    `select * from ordenes where clave_idempotencia = $1 and rubro = $2 and monto_centavos = $3`,
+    [clave, rubro, montoCentavos],
+  );
   return rows[0] ?? null;
 }
 
@@ -120,7 +124,7 @@ export async function insertarOrden(bd, datos) {
   } catch (error) {
     if (!esUnico(error)) throw error.codigo === "base_no_disponible" ? error : errorBd(error);
     const existente =
-      (await buscarPorIdempotencia(bd, datos.claveIdempotencia)) ||
+      (await buscarPorIdempotencia(bd, datos.claveIdempotencia, datos.rubro, datos.montoCentavos)) ||
       (await buscarPorReferencia(bd, datos.referenciaOpaca));
     return { fila: existente, duplicada: true };
   }

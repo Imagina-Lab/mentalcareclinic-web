@@ -34,6 +34,12 @@ Esquema: `db/donaciones/001_inicial.sql`. Rollback: `db/donaciones/001_inicial.d
 
 Se guarda referencia opaca, monto, rubro, estado, `paypal_orden_id` y `paypal_captura_id`. No se guarda `payer_id`, correo, nombre, IP ni datos de salud. Conservación provisional: `RETENCION_SANDBOX_DIAS = 30`.
 
+## Contrato de `/api/donaciones` en Sandbox
+
+- `crear_orden` recibe `{ rubro, montoMxn, idempotencyKey }`. La idempotencia es el trinomio clave + destino + monto en centavos. La misma clave con otro monto u otro destino crea una orden nueva. El mismo trinomio repetido devuelve la misma orden.
+- `capturar_orden` recibe `{ ordenId, rubro, montoMxn }`. `rubro` y `montoMxn` son obligatorios. Si no coinciden con la base, o si PayPal devuelve otro monto u otra referencia, responde `409` `orden_no_coincide` y no llama al capture.
+- Frontend debe mandar `rubro` y `montoMxn` al capturar o al volver de PayPal.
+
 ## Webhook
 
 `POST /api/donaciones-webhook` verifica `POST /v1/notifications/verify-webhook-signature` con el cuerpo crudo exacto. Firma inválida o 400/422 de PayPal: 400. Duplicado (`event.id`): 200, y el evento solo se registra cuando el proceso termina bien. Error temporal, red o timeout: 503.
