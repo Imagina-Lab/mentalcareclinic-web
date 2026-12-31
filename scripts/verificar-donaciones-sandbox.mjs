@@ -7,6 +7,8 @@ import { chromeEjecutable } from "./servir.mjs";
 const puerto = 8796;
 const origen = `http://127.0.0.1:${puerto}`;
 const rotulo = "Sandbox · Sin cargos reales";
+const csp = JSON.parse(await readFile("vercel.json", "utf8")).routes.find((ruta) => ruta.headers?.["Content-Security-Policy"])
+  ?.headers["Content-Security-Policy"];
 const fallas = [];
 
 function fallar(mensaje) {
@@ -123,7 +125,10 @@ function crearMock({ bloqueado = false, estadoCaptura = "confirmada" } = {}) {
       return;
     }
     const ext = path.extname(archivo);
-    res.writeHead(200, { "Content-Type": tipos.get(ext) || "application/octet-stream" });
+    res.writeHead(200, {
+      "Content-Type": tipos.get(ext) || "application/octet-stream",
+      ...(csp ? { "Content-Security-Policy": csp } : {}),
+    });
     res.end(await readFile(archivo));
   });
 }
@@ -136,6 +141,9 @@ async function abrir(navegador, servidor, vista) {
   pagina.on("pageerror", (error) => consola.push(String(error)));
   pagina.on("console", (msg) => {
     if (msg.type() === "error") consola.push(msg.text());
+    if ((msg.type() === "warning" || msg.type() === "error") && msg.text().includes("Content Security Policy")) {
+      consola.push(msg.text());
+    }
   });
   return { contexto, pagina, consola };
 }
@@ -163,6 +171,7 @@ const navegador = await chromium.launch({
 
 try {
   for (const vista of [
+    { width: 360, height: 740 },
     { width: 390, height: 844 },
     { width: 1440, height: 900 },
   ]) {

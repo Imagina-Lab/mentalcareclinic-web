@@ -34,6 +34,12 @@ async function medirCls(pagina) {
 async function preparar(contexto) {
   const pagina = await contexto.newPage();
   const externas = [];
+  const consolaCsp = [];
+  pagina.on("console", (mensaje) => {
+    if ((mensaje.type() === "warning" || mensaje.type() === "error") && mensaje.text().includes("Content Security Policy")) {
+      consolaCsp.push(mensaje.text());
+    }
+  });
   pagina.on("request", (pedido) => {
     if (esExterna(pedido.url()) && !pedido.url().startsWith("data:")) externas.push(pedido.url());
   });
@@ -45,7 +51,7 @@ async function preparar(contexto) {
       }
     }).observe({ type: "layout-shift", buffered: true });
   });
-  return { pagina, externas };
+  return { pagina, externas, consolaCsp };
 }
 
 async function completarHastaRevision(pagina, rubro = "valoraciones", monto = "150") {
@@ -220,6 +226,22 @@ try {
     await contexto.close();
   }
 
+  for (const vista of [
+    { width: 360, height: 740 },
+    { width: 1440, height: 900 },
+  ]) {
+    const contexto = await navegador.newContext({ viewport: vista });
+    const { pagina, consolaCsp } = await preparar(contexto);
+    await pagina.goto(`${origen}/donaciones`, { waitUntil: "networkidle" });
+    await pagina.locator('[data-rubro="valoraciones"]').check();
+    await pagina.locator("[data-monto]").fill("150");
+    await pagina.getByRole("button", { name: "Revisar mi aportación" }).click();
+    await pagina.getByRole("heading", { name: "Revisión de su aportación" }).waitFor();
+    await pagina.waitForTimeout(100);
+    if (consolaCsp.length) fallar(`${vista.width}: consola CSP ${consolaCsp.join(" | ")}`);
+    await contexto.close();
+  }
+
   for (const vista of vistas) {
     const contextoPaso = await navegador.newContext({ viewport: vista });
     const { pagina: paginaPaso } = await preparar(contextoPaso);
@@ -277,7 +299,7 @@ try {
         await paginaResultado.getByRole("button", { name: "Continuar" }).click();
         await paginaResultado.getByRole("heading", { name: "Confirmación de prueba" }).waitFor();
         await paginaResultado.waitForFunction(
-          () => window.scrollY === 0 && document.documentElement.style.scrollBehavior !== "auto",
+          () => window.scrollY === 0 && !document.documentElement.classList.contains("aterrizando"),
         );
         const control = paginaResultado.getByRole("button", { name: boton });
         const preparacion = await control.evaluate((nodo) => {
@@ -351,7 +373,7 @@ try {
         await paginaSuave.getByRole("button", { name: "Continuar" }).click();
         await paginaSuave.getByRole("heading", { name: "Confirmación de prueba" }).waitFor();
         await paginaSuave.waitForFunction(
-          () => window.scrollY === 0 && document.documentElement.style.scrollBehavior !== "auto",
+          () => window.scrollY === 0 && !document.documentElement.classList.contains("aterrizando"),
         );
         const control = paginaSuave.getByRole("button", { name: boton });
         const etiqueta = `${vista.width} ${modo} ${boton}`;

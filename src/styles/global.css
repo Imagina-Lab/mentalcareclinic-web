@@ -52,6 +52,10 @@ html {
   scroll-behavior: smooth;
 }
 
+html.aterrizando {
+  scroll-behavior: auto !important;
+}
+
 body {
   margin: 0;
   background: var(--mcc-fondo-pagina);

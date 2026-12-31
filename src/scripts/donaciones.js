@@ -177,12 +177,10 @@ function enfocarTituloPaso(nombre) {
 }
 
 let turnoScrollPaso = 0;
-let scrollBehaviorPrevio = null;
 
 function aterrizarEnPaso(nombre, opciones = {}) {
   const html = document.documentElement;
-  if (scrollBehaviorPrevio === null) scrollBehaviorPrevio = html.style.scrollBehavior;
-  html.style.scrollBehavior = "auto";
+  html.classList.add("aterrizando");
   window.scrollTo({ top: 0, behavior: "instant" });
   if (opciones.enfocar !== false) enfocarTituloPaso(nombre);
   const turno = ++turnoScrollPaso;
@@ -192,8 +190,7 @@ function aterrizarEnPaso(nombre, opciones = {}) {
       if (turno !== turnoScrollPaso) return;
       window.scrollTo({ top: 0, behavior: "instant" });
       if (enfocar) enfocarTituloPaso(nombre);
-      html.style.scrollBehavior = scrollBehaviorPrevio ?? "";
-      scrollBehaviorPrevio = null;
+      html.classList.remove("aterrizando");
     });
   });
 }
