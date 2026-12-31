@@ -12,6 +12,11 @@ const AVISO_NO_DISPONIBLE =
   "Las donaciones no están disponibles en este momento. Por favor, intente de nuevo más tarde.";
 const ROTULO_SANDBOX = "Sandbox · Sin cargos reales";
 const SALDO_NO_DISPONIBLE = "Saldo no disponible";
+const PROTOTIPO_SIMULADO =
+  "En este prototipo privado identificado como «Pruebas de PayPal · Sin cargos reales», las pruebas se realizan en simulación local con datos ficticios; no se generan cargos reales ni se recopilan datos personales reales.";
+const PROTOTIPO_SANDBOX = "Esta es una prueba en PayPal Sandbox: no se hará ningún cargo real.";
+let modoConfirmado = false;
+let enviando = false;
 const TEXTOS = {
   gracias: "Gracias por apoyar el acceso al cuidado de la salud mental",
   aclaracion: "Esta prueba no generó un cargo ni tiene efectos fiscales",
@@ -301,11 +306,47 @@ function llevarAlAviso() {
 }
 
 function avisoServidor() {
-  mostrarAviso(true);
+  llevarAlAviso();
 }
 
 function avisoNoDisponibleVisible() {
   llevarAlAviso();
+}
+
+function llevarAlReintento() {
+  const aviso = document.querySelector("[data-aviso-donaciones]");
+  const boton = document.querySelector("[data-reintentar-captura]");
+  llevarAlAviso();
+  if (boton instanceof HTMLElement) {
+    boton.hidden = false;
+    boton.focus({ preventScroll: true });
+  }
+  if (aviso instanceof HTMLElement && boton instanceof HTMLElement) {
+    const cajaAviso = aviso.getBoundingClientRect();
+    const cajaBoton = boton.getBoundingClientRect();
+    if (cajaAviso.top < 0 || cajaBoton.bottom > window.innerHeight) {
+      boton.scrollIntoView({ block: "nearest", behavior: "instant" });
+    }
+  }
+}
+
+async function conEnvio(boton, tarea) {
+  if (enviando) return;
+  enviando = true;
+  const control = boton instanceof HTMLButtonElement ? boton : null;
+  if (control) {
+    control.disabled = true;
+    control.setAttribute("aria-busy", "true");
+  }
+  try {
+    await tarea();
+  } finally {
+    enviando = false;
+    if (control) {
+      control.disabled = false;
+      control.removeAttribute("aria-busy");
+    }
+  }
 }
 
 function marcarNoDisponible() {
@@ -329,18 +370,18 @@ function marcarNoDisponible() {
   const cancelar = document.querySelector("[data-cancelar-revision]");
   if (cancelar instanceof HTMLElement) cancelar.hidden = true;
   pintarPrototipo(true);
-  mostrarAviso(true);
+  llevarAlAviso();
 }
 
 function pintarPrototipo(sandbox) {
   const prototipo = document.querySelector("[data-prototipo]");
   if (!(prototipo instanceof HTMLElement)) return;
-  const texto = sandbox ? prototipo.getAttribute("data-prototipo-sandbox") : prototipo.getAttribute("data-prototipo-simulado");
-  if (texto) prototipo.textContent = texto;
+  prototipo.textContent = sandbox ? PROTOTIPO_SANDBOX : PROTOTIPO_SIMULADO;
 }
 
 function aplicarModo(cuerpo) {
   noDisponible = false;
+  modoConfirmado = true;
   modoServidor = cuerpo?.modo === "sandbox" ? "sandbox" : "simulado";
   pintarRotulo(cuerpo);
   const sandbox = modoServidor === "sandbox";
@@ -359,6 +400,20 @@ function aplicarModo(cuerpo) {
   if (reintento instanceof HTMLElement) reintento.hidden = true;
   mostrarAviso(false);
   pintarPrototipo(sandbox);
+}
+
+async function volverASeleccion() {
+  if (noDisponible && modoConfirmado) {
+    const consulta = await apiGet();
+    if (!consulta.red && consulta.respuesta.ok && (consulta.cuerpo?.modo === "sandbox" || consulta.cuerpo?.modo === "simulado")) {
+      aplicarModo(consulta.cuerpo);
+      aplicarRubros(consulta.cuerpo);
+      descartarOrden();
+    } else {
+      marcarNoDisponible();
+    }
+  }
+  mostrarPaso("seleccion");
 }
 
 async function continuarSandbox() {
@@ -423,6 +478,8 @@ function recuperarServicio() {
   if (avance instanceof HTMLElement) avance.hidden = false;
   const cancelar = document.querySelector("[data-cancelar-revision]");
   if (cancelar instanceof HTMLElement) cancelar.hidden = false;
+  const reintento = document.querySelector("[data-reintentar-captura]");
+  if (reintento instanceof HTMLElement) reintento.hidden = true;
   mostrarAviso(false);
 }
 
@@ -441,9 +498,7 @@ function prepararReintentoCaptura() {
   mostrarPaso("paypal", { enfocar: false });
   const sandbox = document.querySelector("[data-continuar-sandbox]");
   if (sandbox instanceof HTMLElement) sandbox.hidden = true;
-  const reintento = document.querySelector("[data-reintentar-captura]");
-  if (reintento instanceof HTMLElement) reintento.hidden = false;
-  avisoNoDisponibleVisible();
+  llevarAlReintento();
 }
 
 async function consultarRetorno(token) {
@@ -880,34 +935,36 @@ function iniciar() {
   });
   monto?.addEventListener("focus", () => guardarSeleccion({ monto: monto instanceof HTMLInputElement ? monto.value : "" }));
 
-  caja.querySelector("[data-revisar]")?.addEventListener("click", () => revisar());
+  caja.querySelector("[data-revisar]")?.addEventListener("click", (evento) => conEnvio(evento.currentTarget, () => revisar()));
   caja.querySelectorAll("[data-volver]").forEach((boton) => {
-    boton.addEventListener("click", () => mostrarPaso("seleccion"));
+    boton.addEventListener("click", (evento) => conEnvio(evento.currentTarget, () => volverASeleccion()));
   });
   caja.querySelector("[data-cancelar-revision]")?.addEventListener("click", () => mostrarPaso("seleccion"));
-  caja.querySelector("[data-continuar-paypal]")?.addEventListener("click", () => continuarPaypal());
-  caja.querySelector("[data-continuar-sandbox]")?.addEventListener("click", () => continuarSandbox());
-  caja.querySelector("[data-reintentar-captura]")?.addEventListener("click", () => capturarRetorno());
+  caja.querySelector("[data-continuar-paypal]")?.addEventListener("click", (evento) => conEnvio(evento.currentTarget, () => continuarPaypal()));
+  caja.querySelector("[data-continuar-sandbox]")?.addEventListener("click", (evento) => conEnvio(evento.currentTarget, () => continuarSandbox()));
+  caja.querySelector("[data-reintentar-captura]")?.addEventListener("click", (evento) => conEnvio(evento.currentTarget, () => capturarRetorno()));
   caja.querySelectorAll("[data-resultado]").forEach((boton) => {
-    boton.addEventListener("click", () => resolver(boton.getAttribute("data-resultado") || "exito"));
+    boton.addEventListener("click", (evento) => conEnvio(evento.currentTarget, () => resolver(boton.getAttribute("data-resultado") || "exito")));
   });
-  caja.querySelector("[data-consultar-orden]")?.addEventListener("click", () => {
+  caja.querySelector("[data-consultar-orden]")?.addEventListener("click", (evento) => {
     const sel = leerSeleccion();
-    if (sel.ordenId) consultarOrden(sel.ordenId, true);
+    if (sel.ordenId) conEnvio(evento.currentTarget, () => consultarOrden(sel.ordenId, true));
   });
-  caja.querySelector("[data-reembolsar]")?.addEventListener("click", async () => {
-    const sel = leerSeleccion();
-    if (!sel.ordenId) return;
-    const hecho = await apiPost({
-      accion: "reembolsar",
-      ordenId: sel.ordenId,
-      idempotencyKey: claveIdempotente("reembolso"),
-    });
-    if (hecho.cuerpo?.operacion) pintarResultado(hecho.cuerpo);
-    aplicarRubros(hecho.cuerpo);
-  });
-  caja.querySelector("[data-webhook-tardio]")?.addEventListener("click", () => simularWebhook(false));
-  caja.querySelector("[data-webhook-duplicado]")?.addEventListener("click", () => simularWebhook(true));
+  caja.querySelector("[data-reembolsar]")?.addEventListener("click", (evento) =>
+    conEnvio(evento.currentTarget, async () => {
+      const sel = leerSeleccion();
+      if (!sel.ordenId) return;
+      const hecho = await apiPost({
+        accion: "reembolsar",
+        ordenId: sel.ordenId,
+        idempotencyKey: claveIdempotente("reembolso"),
+      });
+      if (hecho.cuerpo?.operacion) pintarResultado(hecho.cuerpo);
+      aplicarRubros(hecho.cuerpo);
+    }),
+  );
+  caja.querySelector("[data-webhook-tardio]")?.addEventListener("click", (evento) => conEnvio(evento.currentTarget, () => simularWebhook(false)));
+  caja.querySelector("[data-webhook-duplicado]")?.addEventListener("click", (evento) => conEnvio(evento.currentTarget, () => simularWebhook(true)));
   caja.querySelector("[data-volver-inicio]")?.addEventListener("click", () => {
     guardarSeleccion({
       paso: "seleccion",
@@ -925,66 +982,78 @@ function iniciar() {
     mostrarPaso("seleccion");
   });
 
-  caja.querySelector("[data-cartas-guardar]")?.addEventListener("click", async () => {
-    const sel = leerSeleccion();
-    const casilla = caja.querySelector("[data-cartas-casilla]");
-    if (!sel.ordenId) return;
-    const permiso = casilla instanceof HTMLInputElement && casilla.checked ? "aceptar" : "omitir";
-    const hecho = await apiPost({ accion: "cartas_donante", permiso, ordenId: sel.ordenId });
-    textoEstado(
-      caja.querySelector("[data-cartas-donante-estado]"),
-      permiso === "aceptar" ? "Preferencia guardada. La aportación no cambia." : "Preferencia omitida. La aportación no cambia.",
-    );
-    pintarCartas(hecho.cuerpo?.cartas);
-  });
-  caja.querySelector("[data-cartas-omitir]")?.addEventListener("click", async () => {
-    const sel = leerSeleccion();
-    const casilla = caja.querySelector("[data-cartas-casilla]");
-    if (casilla instanceof HTMLInputElement) casilla.checked = false;
-    if (!sel.ordenId) return;
-    const hecho = await apiPost({ accion: "cartas_donante", permiso: "omitir", ordenId: sel.ordenId });
-    textoEstado(caja.querySelector("[data-cartas-donante-estado]"), "Omitió Cartas del patio. La aportación no cambia.");
-    pintarCartas(hecho.cuerpo?.cartas);
-  });
-  caja.querySelector("[data-cartas-retirar]")?.addEventListener("click", async () => {
-    const sel = leerSeleccion();
-    const casilla = caja.querySelector("[data-cartas-casilla]");
-    if (casilla instanceof HTMLInputElement) casilla.checked = false;
-    if (!sel.ordenId) return;
-    const hecho = await apiPost({ accion: "cartas_donante", permiso: "retirar", ordenId: sel.ordenId });
-    textoEstado(caja.querySelector("[data-cartas-donante-estado]"), "Retiró su permiso. La aportación y el apoyo no cambian.");
-    pintarCartas(hecho.cuerpo?.cartas);
-  });
+  caja.querySelector("[data-cartas-guardar]")?.addEventListener("click", (evento) =>
+    conEnvio(evento.currentTarget, async () => {
+      const sel = leerSeleccion();
+      const casilla = caja.querySelector("[data-cartas-casilla]");
+      if (!sel.ordenId) return;
+      const permiso = casilla instanceof HTMLInputElement && casilla.checked ? "aceptar" : "omitir";
+      const hecho = await apiPost({ accion: "cartas_donante", permiso, ordenId: sel.ordenId });
+      textoEstado(
+        caja.querySelector("[data-cartas-donante-estado]"),
+        permiso === "aceptar" ? "Preferencia guardada. La aportación no cambia." : "Preferencia omitida. La aportación no cambia.",
+      );
+      pintarCartas(hecho.cuerpo?.cartas);
+    }),
+  );
+  caja.querySelector("[data-cartas-omitir]")?.addEventListener("click", (evento) =>
+    conEnvio(evento.currentTarget, async () => {
+      const sel = leerSeleccion();
+      const casilla = caja.querySelector("[data-cartas-casilla]");
+      if (casilla instanceof HTMLInputElement) casilla.checked = false;
+      if (!sel.ordenId) return;
+      const hecho = await apiPost({ accion: "cartas_donante", permiso: "omitir", ordenId: sel.ordenId });
+      textoEstado(caja.querySelector("[data-cartas-donante-estado]"), "Omitió Cartas del patio. La aportación no cambia.");
+      pintarCartas(hecho.cuerpo?.cartas);
+    }),
+  );
+  caja.querySelector("[data-cartas-retirar]")?.addEventListener("click", (evento) =>
+    conEnvio(evento.currentTarget, async () => {
+      const sel = leerSeleccion();
+      const casilla = caja.querySelector("[data-cartas-casilla]");
+      if (casilla instanceof HTMLInputElement) casilla.checked = false;
+      if (!sel.ordenId) return;
+      const hecho = await apiPost({ accion: "cartas_donante", permiso: "retirar", ordenId: sel.ordenId });
+      textoEstado(caja.querySelector("[data-cartas-donante-estado]"), "Retiró su permiso. La aportación y el apoyo no cambian.");
+      pintarCartas(hecho.cuerpo?.cartas);
+    }),
+  );
 
   caja.querySelectorAll("[data-cartas-paso]").forEach((boton) => {
-    boton.addEventListener("click", async () => {
-      const paso = Number(boton.getAttribute("data-cartas-paso"));
-      const escenario = boton.getAttribute("data-cartas-escenario") || "";
-      const hecho = await apiPost({ accion: "cartas_paso", paso, escenario });
-      pintarCartas(hecho.cuerpo?.cartas);
-      if (!hecho.respuesta.ok && hecho.cuerpo?.codigo) {
-        textoEstado(caja.querySelector("[data-cartas-panel-estado]"), BLOQUEOS[hecho.cuerpo.codigo] || hecho.cuerpo.codigo);
-      }
-    });
+    boton.addEventListener("click", (evento) =>
+      conEnvio(evento.currentTarget, async () => {
+        const paso = Number(boton.getAttribute("data-cartas-paso"));
+        const escenario = boton.getAttribute("data-cartas-escenario") || "";
+        const hecho = await apiPost({ accion: "cartas_paso", paso, escenario });
+        pintarCartas(hecho.cuerpo?.cartas);
+        if (!hecho.respuesta.ok && hecho.cuerpo?.codigo) {
+          textoEstado(caja.querySelector("[data-cartas-panel-estado]"), BLOQUEOS[hecho.cuerpo.codigo] || hecho.cuerpo.codigo);
+        }
+      }),
+    );
   });
 
   caja.querySelectorAll("[data-cubrir]").forEach((boton) => {
-    boton.addEventListener("click", async () => {
-      const rubro = boton.getAttribute("data-cubrir");
-      const hecho = await apiPost({ accion: "alternar_rubro_cubierto", rubro });
+    boton.addEventListener("click", (evento) =>
+      conEnvio(evento.currentTarget, async () => {
+        const rubro = boton.getAttribute("data-cubrir");
+        const hecho = await apiPost({ accion: "alternar_rubro_cubierto", rubro });
+        aplicarRubros(hecho.cuerpo);
+      }),
+    );
+  });
+  caja.querySelector("[data-reiniciar]")?.addEventListener("click", (evento) =>
+    conEnvio(evento.currentTarget, async () => {
+      const hecho = await apiPost({ accion: "reiniciar_demo" });
+      sessionStorage.removeItem(CLAVE);
+      tokenEstado = hecho.respuesta.headers.get("X-Donaciones-Estado") || tokenEstado;
       aplicarRubros(hecho.cuerpo);
-    });
-  });
-  caja.querySelector("[data-reiniciar]")?.addEventListener("click", async () => {
-    const hecho = await apiPost({ accion: "reiniciar_demo" });
-    sessionStorage.removeItem(CLAVE);
-    tokenEstado = hecho.respuesta.headers.get("X-Donaciones-Estado") || tokenEstado;
-    aplicarRubros(hecho.cuerpo);
-    mostrarPaso("seleccion");
-    const casilla = caja.querySelector("[data-cartas-casilla]");
-    if (casilla instanceof HTMLInputElement) casilla.checked = false;
-    textoEstado(caja.querySelector("[data-estado-seleccion]"), "Demostración reiniciada.");
-  });
+      mostrarPaso("seleccion");
+      const casilla = caja.querySelector("[data-cartas-casilla]");
+      if (casilla instanceof HTMLInputElement) casilla.checked = false;
+      textoEstado(caja.querySelector("[data-estado-seleccion]"), "Demostración reiniciada.");
+    }),
+  );
 
   iniciarLuzMar();
   const cargar = async () => {

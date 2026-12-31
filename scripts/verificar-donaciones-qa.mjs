@@ -56,6 +56,7 @@ function crearMock(opciones = {}) {
   const servidor = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", origen);
     if (url.pathname === "/api/donaciones") {
+      if (opciones.demoraMs) await new Promise((resolve) => setTimeout(resolve, opciones.demoraMs));
       if (opciones.bloqueado) {
         json(res, 503, { tipo: "error", codigo: "sandbox_no_configurado", mensaje: "PayPal Sandbox no está configurado." });
         return;
@@ -91,6 +92,11 @@ function crearMock(opciones = {}) {
         }
         const id = `ORDEN${ordenes.size + 1}`;
         const operacion = { id, rubro: cuerpo.rubro, monto: cuerpo.montoMxn, estado: "creada", folio: null };
+        if (opciones.modo === "simulado") {
+          ordenes.set(id, operacion);
+          json(res, 200, { modo: "simulado", rotulo: "Pruebas de PayPal · Sin cargos reales", rubros, operacion });
+          return;
+        }
         ordenes.set(id, operacion);
         claves.set(`${cuerpo.idempotencyKey}|${cuerpo.rubro}|${cuerpo.montoMxn}`, { id, rubro: cuerpo.rubro, monto: cuerpo.montoMxn });
         if (opciones.perderRespuesta) {
@@ -142,6 +148,21 @@ function crearMock(opciones = {}) {
         orden.estado = opciones.estadoCaptura || "confirmada";
         orden.folio = orden.estado === "confirmada" ? "DEMO-20261231-QA01" : null;
         json(res, 200, { modo: "sandbox", rotulo: rotuloSandbox, rubros, operacion: orden });
+        return;
+      }
+      if (cuerpo.accion === "resolver_orden") {
+        const orden = ordenes.get(cuerpo.ordenId);
+        if (!orden) {
+          json(res, 400, { tipo: "error", mensaje: "No pudimos leer la solicitud." });
+          return;
+        }
+        orden.estado = "confirmada";
+        orden.folio = "DEMO-20261231-QA01";
+        json(res, 200, { modo: "simulado", rotulo: "Pruebas de PayPal · Sin cargos reales", rubros, operacion: orden });
+        return;
+      }
+      if (cuerpo.accion === "cartas_donante") {
+        json(res, 200, { modo: "simulado", rotulo: "Pruebas de PayPal · Sin cargos reales", rubros, cartas: { permisoDonante: cuerpo.permiso } });
         return;
       }
       json(res, 400, { tipo: "error", mensaje: "No pudimos leer la solicitud." });
@@ -648,6 +669,10 @@ try {
     const ms = Date.now() - inicio;
     if (!visible || ms > 3500) fallar(`script bloqueado: la página siguió oculta (${ms} ms)`);
     if (!(await pagina.locator(".don-portada").isVisible())) fallar("script bloqueado: la portada no se ve");
+    if ((await pagina.locator("[data-distintivo]").innerText()) !== rotuloSandbox) fallar("script bloqueado: el distintivo no es el seguro");
+    if (!(await pagina.locator("[data-aviso-donaciones]").isVisible())) fallar("script bloqueado: el aviso no está visible");
+    if (await pagina.locator("[data-revisar]").isVisible()) fallar("script bloqueado: Revisar mi aportación visible");
+    if ((await pagina.locator("body").innerText()).includes("Saldo de prueba")) fallar("script bloqueado: aparece Saldo de prueba");
     if (!(await pagina.locator(".site-header").isVisible())) fallar("script bloqueado: el encabezado no se ve");
     if (!(await pagina.locator("footer").isVisible())) fallar("script bloqueado: el pie no se ve");
     console.log(`script bloqueado: visible en ${ms} ms`);
@@ -666,6 +691,10 @@ try {
     if (!(await pagina.locator(".site-header").isVisible())) fallar("sin JS: el encabezado no se ve");
     if (!(await pagina.locator("footer").isVisible())) fallar("sin JS: el pie no se ve");
     if (await pagina.locator("#controles-demo").isVisible()) fallar("sin JS: se ven los controles de demostración");
+    if ((await pagina.locator("[data-distintivo]").innerText()) !== rotuloSandbox) fallar("sin JS: el distintivo no es el seguro");
+    if (!(await pagina.locator("[data-aviso-donaciones]").isVisible())) fallar("sin JS: el aviso no está visible");
+    if (await pagina.locator("[data-revisar]").isVisible()) fallar("sin JS: Revisar mi aportación visible");
+    if ((await pagina.locator("body").innerText()).includes("Saldo de prueba")) fallar("sin JS: aparece Saldo de prueba");
     await contexto.close();
     await new Promise((resolve) => servidor.close(resolve));
   }
@@ -699,6 +728,206 @@ try {
     console.log(`API colgado: aviso en ${ms} ms`);
     await contexto.close();
     await new Promise((resolve) => servidor.close(resolve));
+  }
+
+  for (const vista of [
+    { width: 360, height: 740 },
+    { width: 390, height: 844 },
+    { width: 768, height: 1024 },
+    { width: 1440, height: 900 },
+  ]) {
+    for (const modo of ["sandbox", "simulado"]) {
+      const servidor = crearMock({ modo, demoraMs: 7500 });
+      await new Promise((resolve) => servidor.listen(puerto, "127.0.0.1", resolve));
+      const contexto = await navegador.newContext({ viewport: vista });
+      const pagina = await contexto.newPage();
+      const inicio = Date.now();
+      await pagina.goto(`${origen}/donaciones`, { waitUntil: "domcontentloaded" });
+      for (const marca of [3000, 4000, 6000]) {
+        const espera = (marca === 3000 ? 3200 : marca) - (Date.now() - inicio);
+        if (espera > 0) await pagina.waitForTimeout(espera);
+        const estado = await pagina.evaluate(() => {
+          const visible = (nodo) => nodo instanceof HTMLElement && !nodo.hidden && nodo.getClientRects().length > 0 && getComputedStyle(nodo).visibility === "visible";
+          if (getComputedStyle(document.querySelector(".page-donaciones")).visibility !== "visible") {
+            return { oculta: true };
+          }
+          const revisar = document.querySelector("[data-revisar]");
+          const simulacion = [...document.querySelectorAll("[data-simulacion], [data-continuar-sandbox], [data-resultado]")];
+          return {
+            distintivo: document.querySelector("[data-distintivo]")?.textContent?.trim() || "",
+            aviso: visible(document.querySelector("[data-aviso-donaciones]")),
+            avisoTexto: document.querySelector("[data-aviso-donaciones]")?.textContent || "",
+            saldos: [...document.querySelectorAll("[data-rubro-estado]")].map((nodo) => nodo.textContent || ""),
+            revisarVisible: visible(revisar),
+            revisarDisabled: revisar instanceof HTMLButtonElement ? revisar.disabled : false,
+            simulacionVisible: simulacion.some((nodo) => visible(nodo)),
+            saldoPrueba: (document.body.innerText || "").includes("Saldo de prueba"),
+          };
+        });
+        const etiqueta = `${vista.width} ${modo} ${marca}ms`;
+        if (estado.oculta) fallar(`${etiqueta}: la página siguió oculta`);
+        if (estado.distintivo !== rotuloSandbox) fallar(`${etiqueta}: distintivo «${estado.distintivo}»`);
+        if (!estado.aviso || !estado.avisoTexto.includes(aviso)) fallar(`${etiqueta}: el aviso no está visible`);
+        if (estado.saldos.some((texto) => texto !== "Saldo no disponible")) fallar(`${etiqueta}: saldos ${estado.saldos.join(" | ")}`);
+        if (estado.revisarVisible) fallar(`${etiqueta}: Revisar mi aportación visible`);
+        if (estado.simulacionVisible) fallar(`${etiqueta}: hay un control de simulación visible`);
+        if (estado.saldoPrueba) fallar(`${etiqueta}: aparece Saldo de prueba`);
+      }
+      await pagina.locator("[data-revisar]").waitFor({ state: "visible" });
+      const normal = await pagina.evaluate(() => ({
+        distintivo: document.querySelector("[data-distintivo]")?.textContent?.trim() || "",
+        avisoOculto: document.querySelector("[data-aviso-donaciones]")?.hidden === true,
+        revisarVisible: document.querySelector("[data-revisar]")?.hidden === false,
+        saldo: document.querySelector("[data-rubro-estado]")?.textContent || "",
+      }));
+      const rotuloEsperado = modo === "simulado" ? "Pruebas de PayPal · Sin cargos reales" : rotuloSandbox;
+      if (normal.distintivo !== rotuloEsperado) fallar(`${vista.width} ${modo}: tras el API el distintivo es «${normal.distintivo}»`);
+      if (!normal.avisoOculto) fallar(`${vista.width} ${modo}: el aviso siguió visible tras el API`);
+      if (!normal.revisarVisible) fallar(`${vista.width} ${modo}: Revisar mi aportación no apareció`);
+      if (!normal.saldo.includes("Saldo de prueba")) fallar(`${vista.width} ${modo}: el saldo no pasó al modo normal (${normal.saldo})`);
+      await contexto.close();
+      await new Promise((resolve) => servidor.close(resolve));
+    }
+  }
+
+  for (const vista of [
+    { width: 360, height: 740 },
+    { width: 390, height: 844 },
+  ]) {
+    {
+      const servidor = crearMock({ perderRespuesta: true });
+      const { contexto, pagina } = await abrir(navegador, servidor, vista);
+      await pagina.route("https://www.sandbox.paypal.com/**", (route) => route.abort());
+      await pagina.route("**/api/donaciones", (route) => {
+        if (route.request().method() === "POST" && route.request().postDataJSON()?.accion === "crear_orden") return route.abort();
+        return route.continue();
+      });
+      await pagina.goto(`${origen}/donaciones`, { waitUntil: "networkidle" });
+      await pagina.locator('[data-rubro="valoraciones"]').check();
+      await pagina.locator("[data-monto]").fill("150");
+      await pagina.getByRole("button", { name: "Revisar mi aportación" }).click();
+      await pagina.getByRole("button", { name: "Continuar" }).click();
+      await pagina.getByRole("button", { name: "Continuar a PayPal (Sandbox)" }).click();
+      await pagina.waitForTimeout(300);
+      const claveAntes = await pagina.evaluate(() => JSON.parse(sessionStorage.getItem("mcc_donaciones_seleccion") || "{}").ik_crear);
+      await pagina.unroute("**/api/donaciones");
+      await pagina.getByRole("button", { name: "Volver y editar" }).click();
+      await pagina.locator("[data-revisar]").waitFor({ state: "visible" });
+      if (await pagina.locator("[data-aviso-donaciones]").isVisible()) fallar(`${vista.width} volver: el aviso siguió visible`);
+      await pagina.locator('[data-rubro="tratamientos"]').check();
+      await pagina.locator("[data-monto]").fill("200");
+      await pagina.getByRole("button", { name: "Revisar mi aportación" }).click();
+      await pagina.getByRole("button", { name: "Continuar" }).click();
+      await pagina.getByRole("button", { name: "Continuar a PayPal (Sandbox)" }).click();
+      await pagina.waitForTimeout(300);
+      const creates = servidor.pedidos.filter((pedido) => pedido.accion === "crear_orden");
+      if (creates.length < 2 || creates[1].idempotencyKey === claveAntes) {
+        fallar(`${vista.width} volver: el siguiente crear_orden no llevó una clave nueva`);
+      }
+      await cerrar(contexto, servidor);
+    }
+
+    {
+      const servidor = crearMock({ urlAjena: true });
+      const { contexto, pagina } = await abrir(navegador, servidor, vista);
+      await pagina.goto(`${origen}/donaciones`, { waitUntil: "networkidle" });
+      await pagina.locator('[data-rubro="valoraciones"]').check();
+      await pagina.locator("[data-monto]").fill("150");
+      await pagina.getByRole("button", { name: "Revisar mi aportación" }).click();
+      await pagina.getByRole("button", { name: "Continuar" }).click();
+      await pagina.getByRole("button", { name: "Continuar a PayPal (Sandbox)" }).click();
+      await pagina.waitForTimeout(300);
+      const caja = await pagina.locator("[data-aviso-donaciones]").boundingBox();
+      const alto = vista.height;
+      if (!caja || caja.y < 0 || caja.y + caja.height > alto) fallar(`${vista.width} URL inválida: el aviso quedó fuera de vista`);
+      await cerrar(contexto, servidor);
+    }
+
+    {
+      const servidor = crearMock();
+      const { contexto, pagina } = await abrir(navegador, servidor, vista);
+      await pagina.route("https://www.sandbox.paypal.com/**", (route) => route.abort());
+      await pagina.goto(`${origen}/donaciones`, { waitUntil: "networkidle" });
+      await pagina.locator('[data-rubro="valoraciones"]').check();
+      await pagina.locator("[data-monto]").fill("150");
+      await pagina.getByRole("button", { name: "Revisar mi aportación" }).click();
+      await pagina.getByRole("button", { name: "Continuar" }).click();
+      await pagina.getByRole("button", { name: "Continuar a PayPal (Sandbox)" }).click();
+      await pagina.waitForTimeout(200);
+      const ordenId = [...servidor.ordenes.keys()][0];
+      await pagina.route("**/api/donaciones", (route) => {
+        if (route.request().method() === "POST" && route.request().postDataJSON()?.accion === "capturar_orden") return route.abort();
+        return route.continue();
+      });
+      await pagina.goto(`${origen}/donaciones?paypal=retorno&token=${ordenId}`, { waitUntil: "networkidle" });
+      await pagina.waitForTimeout(300);
+      const avisoCaja = await pagina.locator("[data-aviso-donaciones]").boundingBox();
+      const botonCaja = await pagina.getByRole("button", { name: "Intentar de nuevo" }).boundingBox();
+      if (!avisoCaja || avisoCaja.y < 0 || avisoCaja.y + avisoCaja.height > vista.height) {
+        fallar(`${vista.width} captura: el aviso quedó fuera de vista`);
+      }
+      if (!botonCaja || botonCaja.y < 0 || botonCaja.y + botonCaja.height > vista.height) {
+        fallar(`${vista.width} captura: Intentar de nuevo quedó fuera de vista`);
+      }
+      await pagina.unroute("**/api/donaciones");
+      let capturas = 0;
+      await pagina.route("**/api/donaciones", async (route) => {
+        if (route.request().method() === "POST" && route.request().postDataJSON()?.accion === "capturar_orden") {
+          capturas += 1;
+          await new Promise((resolve) => setTimeout(resolve, 400));
+        }
+        return route.continue();
+      });
+      await pagina.getByRole("button", { name: "Intentar de nuevo" }).evaluate((nodo) => {
+        nodo.click();
+        nodo.click();
+      });
+      await pagina.waitForTimeout(700);
+      if (capturas !== 1) fallar(`${vista.width} captura: el doble clic mandó ${capturas} solicitudes`);
+      await cerrar(contexto, servidor);
+    }
+  }
+
+  {
+    const servidor = crearMock({ modo: "simulado" });
+    const { contexto, pagina } = await abrir(navegador, servidor, { width: 390, height: 844 });
+    await pagina.goto(`${origen}/donaciones`, { waitUntil: "networkidle" });
+    let creates = 0;
+    await pagina.route("**/api/donaciones", async (route) => {
+      if (route.request().method() === "POST") {
+        const accion = route.request().postDataJSON()?.accion;
+        if (accion === "crear_orden" || accion === "resolver_orden") creates += 1;
+        await new Promise((resolve) => setTimeout(resolve, 400));
+      }
+      return route.continue();
+    });
+    await pagina.locator('[data-rubro="valoraciones"]').check();
+    await pagina.locator("[data-monto]").fill("150");
+    await pagina.getByRole("button", { name: "Revisar mi aportación" }).click();
+    await pagina.getByRole("button", { name: "Continuar" }).click();
+    await pagina.getByRole("button", { name: "Donar con PayPal" }).evaluate((nodo) => {
+      nodo.click();
+      nodo.click();
+    });
+    await pagina.getByRole("heading", { name: "Gracias por apoyar el acceso al cuidado de la salud mental" }).waitFor();
+    if (creates !== 2) fallar(`doble clic simulado: solicitudes ${creates}`);
+    await pagina.getByRole("button", { name: "Guardar preferencia" }).waitFor();
+    let cartas = 0;
+    await pagina.unroute("**/api/donaciones");
+    await pagina.route("**/api/donaciones", async (route) => {
+      if (route.request().method() === "POST" && route.request().postDataJSON()?.accion === "cartas_donante") {
+        cartas += 1;
+        await new Promise((resolve) => setTimeout(resolve, 400));
+      }
+      return route.continue();
+    });
+    await pagina.getByRole("button", { name: "Guardar preferencia" }).evaluate((nodo) => {
+      nodo.click();
+      nodo.click();
+    });
+    await pagina.waitForTimeout(700);
+    if (cartas !== 1) fallar(`doble clic cartas: solicitudes ${cartas}`);
+    await cerrar(contexto, servidor);
   }
 } catch (error) {
   fallar(error instanceof Error ? error.message : String(error));

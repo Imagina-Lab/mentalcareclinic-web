@@ -1727,6 +1727,16 @@ a.mapa-enlace {
   line-height: 1.6;
 }
 
+.page-donaciones > [data-reintentar-captura] {
+  display: block;
+  width: min(1120px, calc(100% - 2rem));
+  margin: 0.75rem auto 0;
+}
+
+.page-donaciones > [data-reintentar-captura][hidden] {
+  display: none;
+}
+
 .don-revision :is(h1, h2),
 .don-paypal :is(h1, h2),
 .don-resultado :is(h1, h2) {
