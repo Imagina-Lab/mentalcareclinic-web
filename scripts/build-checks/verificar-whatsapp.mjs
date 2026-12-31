@@ -34,7 +34,15 @@ const DOMICILIO = {
 };
 
 const RESIDENCIALES = new Set(["/estancia-residencial"]);
-const AMBAS = new Set(["/", "/avisodeprivacidad", "/404"]);
+const AMBAS = new Set([
+  "/",
+  "/avisodeprivacidad",
+  "/404",
+  "/publicaciones",
+  "/publicaciones/2026-12",
+  "/publicaciones/confirmar",
+  "/publicaciones/baja",
+]);
 
 const PROHIBIDO = [
   "593",

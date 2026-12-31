@@ -1,6 +1,6 @@
 import { chatActivoEnBuild } from "../config/chat";
 
-/** Aviso de privacidad v0.4. Última actualización: 24 de diciembre de 2026. */
+/** Aviso de privacidad v0.4. Última actualización: 22 de diciembre de 2026. */
 
 const chatActivo = chatActivoEnBuild();
 
@@ -9,8 +9,8 @@ const finalidadUno = chatActivo
   : "Atender solicitudes de información y agendar las citas: la cita de Consulta Externa y, para las Estancias Residenciales, la cita de información sin costo, presencial o en línea.";
 
 const encargados = chatActivo
-  ? "Los proveedores que tratan datos por nuestra cuenta, como el hospedaje del sitio, los servicios de correo y mensajería y OpenAI, proveedor del asistente virtual LuzMar del chat informativo de Inicio, en Estados Unidos (apartado 2.1), y la persona que lleva la contabilidad y la facturación, actúan como encargados y no como destinatarios de una transferencia. El sitio está alojado en Vercel."
-  : "Los proveedores que tratan datos por nuestra cuenta, como el hospedaje del sitio y los servicios de correo y mensajería, y la persona que lleva la contabilidad y la facturación, actúan como encargados y no como destinatarios de una transferencia. El sitio está alojado en Vercel.";
+  ? "Los proveedores que tratan datos por nuestra cuenta, como el hospedaje del sitio, los servicios de correo y mensajería, OpenAI, proveedor del asistente virtual LuzMar del chat informativo de Inicio, en Estados Unidos (apartado 2.1), Plus Five Five, Inc. (Resend), proveedor de envío del boletín mensual, con operaciones principales de tratamiento en Estados Unidos (apartado 2.2), y la persona que lleva la contabilidad y la facturación, actúan como encargados y no como destinatarios de una transferencia. El sitio está alojado en Vercel."
+  : "Los proveedores que tratan datos por nuestra cuenta, como el hospedaje del sitio, los servicios de correo y mensajería, Plus Five Five, Inc. (Resend), proveedor de envío del boletín mensual, con operaciones principales de tratamiento en Estados Unidos (apartado 2.2), y la persona que lleva la contabilidad y la facturación, actúan como encargados y no como destinatarios de una transferencia. El sitio está alojado en Vercel.";
 
 const datosChat = chatActivo
   ? [
@@ -18,8 +18,14 @@ const datosChat = chatActivo
     ]
   : [];
 
+const datosBoletin =
+  "**Boletín mensual de salud mental:** correo electrónico y datos de la suscripción: fecha y hora de la solicitud, de la confirmación y, en su caso, de la baja; versión del aviso y del texto de consentimiento aceptado; y estado de la suscripción. No pedimos nombre, datos de salud ni datos de pago para suscribirse.";
+
+const finalidadesSecundarias =
+  "**Finalidades que no son necesarias (puede negarse):** enviarle el boletín mensual de salud mental, que incluye publicidad institucional de los servicios de MentalCareClinic, así como información institucional, invitaciones a talleres, pláticas o actividades para familias, y pedirle su opinión sobre el servicio. El boletín solo se envía si usted lo solicita y confirma su suscripción. Puede cancelarlo en cualquier momento con el enlace de baja de cada edición o escribiendo a info@mentalcareclinic.com con el asunto «Baja del boletín». Si no desea los demás usos, escriba a info@mentalcareclinic.com con el asunto «No finalidades secundarias». Su negativa no afecta el servicio.";
+
 const canalesDeContacto =
-  "**Canales de contacto.** Este sitio no tiene formularios de registro, contacto ni expediente clínico. Usted puede comunicarse con nosotros por WhatsApp, por teléfono o por correo. Si al pedir información o atención por esos canales usted comparte datos sobre su salud, son datos sensibles: le pedimos no enviar información clínica detallada por esos medios, y los trataremos solo para atender su solicitud y con su consentimiento expreso y por escrito cuando corresponda.";
+  "**Canales de contacto.** Este sitio no tiene formularios de registro de pacientes, contacto ni expediente clínico; el único formulario del sitio es la suscripción voluntaria al boletín mensual en la sección «Publicaciones» (apartado 2.2). Usted puede comunicarse con nosotros por WhatsApp, por teléfono o por correo. Si al pedir información o atención por esos canales usted comparte datos sobre su salud, son datos sensibles: le pedimos no enviar información clínica detallada por esos medios, y los trataremos solo para atender su solicitud y con su consentimiento expreso y por escrito cuando corresponda.";
 
 const luzMarDonaciones = chatActivo
   ? "En la sección de donaciones, el asistente LuzMar únicamente explica el funcionamiento general del fondo y remite a los canales institucionales; no recibe datos financieros, solicitudes clínicas ni cartas."
@@ -28,9 +34,9 @@ const luzMarDonaciones = chatActivo
 export const avisoPrivacidad = {
   title: "Aviso de privacidad | MentalCareClinic",
   description:
-    "Aviso de privacidad de MentalCareClinic en Tuxtla Gutiérrez. Última actualización: 24 de diciembre de 2026.",
+    "Aviso de privacidad de MentalCareClinic en Tuxtla Gutiérrez. Última actualización: 22 de diciembre de 2026.",
   h1: "Aviso de privacidad",
-  actualizacion: "**Última actualización: 24 de diciembre de 2026**",
+  actualizacion: "**Última actualización: 22 de diciembre de 2026**",
   whatsappMessage: "Hola. Quiero información sobre MentalCareClinic en Tuxtla Gutiérrez.",
   secciones: [
     {
@@ -73,10 +79,11 @@ export const avisoPrivacidad = {
             "**Familiar, tutor, representante o red de apoyo:** nombre, parentesco, teléfono y correo de la persona que acompaña el proceso, y contacto de emergencia. Si usted nos da datos de otra persona, le pedimos que le informe y le entregue este aviso.",
             "**Datos de salud, que son datos personales sensibles:** motivo de consulta; antecedentes de salud física y mental; diagnósticos; evaluaciones psiquiátricas, psicológicas y médicas; tratamiento y medicamentos; información sobre consumo de sustancias; y seguimiento. También otros datos sensibles que usted comparta durante su atención, como vida familiar y afectiva, creencias u orientación sexual, que se tratan con las mismas garantías y solo para su atención.",
             "**Datos de facturación y pago:** nombre o razón social de quien paga, RFC, régimen fiscal, domicilio fiscal, uso de CFDI y correo para recibir facturas. El pago de servicios de atención se hace en efectivo o por transferencia bancaria a la cuenta de la A.C.",
-            "**Datos de donaciones en línea (Fondo para el Cuidado Mental y PayPal):** nombre o nombre de cuenta que PayPal informe al confirmar la operación, correo electrónico del donante, destino elegido del fondo, monto en pesos mexicanos, moneda, folio interno, identificador de transacción, estado del pago, comisiones, importe neto y, en su caso, datos de aclaraciones, reembolsos o controversias (apartado 2.2). No solicitamos ni almacenamos números de tarjeta bancaria, códigos de seguridad (CVV) ni contraseñas de PayPal.",
-            "**Datos de correspondencia voluntaria («Cartas del patio»):** únicamente si usted otorga su consentimiento expreso y por separado después de la aportación, el correo electrónico o medio de contacto que autorice para recibir el enlace privado de correspondencia y, en su caso, la respuesta breve que decida enviar. Por parte de la persona adulta apoyada que decida participar de forma voluntaria, únicamente la constancia de su consentimiento por separado, la nota o copia digital de su obra propia revisada sin identificadores y su decisión sobre crédito o anonimato (apartado 2.2).",
+            "**Datos de donaciones en línea (Fondo para el Cuidado Mental y PayPal):** nombre o nombre de cuenta que PayPal informe al confirmar la operación, correo electrónico del donante, destino elegido del fondo, monto en pesos mexicanos, moneda, folio interno, identificador de transacción, estado del pago, comisiones, importe neto y, en su caso, datos de aclaraciones, reembolsos o controversias (apartado 2.3). No solicitamos ni almacenamos números de tarjeta bancaria, códigos de seguridad (CVV) ni contraseñas de PayPal.",
+            "**Datos de correspondencia voluntaria («Cartas del patio»):** únicamente si usted otorga su consentimiento expreso y por separado después de la aportación, el correo electrónico o medio de contacto que autorice para recibir el enlace privado de correspondencia y, en su caso, la respuesta breve que decida enviar. Por parte de la persona adulta apoyada que decida participar de forma voluntaria, únicamente la constancia de su consentimiento por separado, la nota o copia digital de su obra propia revisada sin identificadores y su decisión sobre crédito o anonimato (apartado 2.3).",
             "**Datos de navegación:** datos técnicos de la visita al sitio y, solo si usted lo acepta, datos de medición de visitas (apartado 11).",
             ...datosChat,
+            datosBoletin,
             "**Imagen:** imágenes de las cámaras de videovigilancia instaladas en áreas comunes y exteriores de los establecimientos. No hay cámaras en dormitorios, baños ni consultorios.",
           ],
         },
@@ -109,7 +116,37 @@ export const avisoPrivacidad = {
         ]
       : []),
     {
-      titulo: "2.2 Donaciones y PayPal (Fondo para el Cuidado Mental y Cartas del patio)",
+      titulo: "2.2 Boletín mensual de salud mental",
+      bloques: [
+        {
+          tipo: "p" as const,
+          texto:
+            "En la sección «Publicaciones» del sitio puede suscribirse al boletín mensual de salud mental de MentalCareClinic. El boletín reúne noticias e información de salud mental e incluye publicidad institucional de los servicios de MentalCareClinic. La suscripción es voluntaria. Para suscribirse solo pedimos su correo electrónico.",
+        },
+        {
+          tipo: "p" as const,
+          texto:
+            "Usamos confirmación en dos pasos. Al solicitar la suscripción le enviamos un correo de confirmación, sin publicidad. La suscripción solo queda activa si usted confirma mediante el enlace de ese correo. Si no confirma, no le enviaremos el boletín.",
+        },
+        {
+          tipo: "p" as const,
+          texto:
+            "Para enviar el boletín usamos a **Plus Five Five, Inc.**, que opera el servicio **Resend**, con operaciones principales de tratamiento en **Estados Unidos**. Resend trata su correo electrónico y los datos técnicos necesarios para entregar el mensaje, por nuestra cuenta y como encargado. El envío se configura **sin rastreo individual de aperturas ni de clics**. Puede consultar la política de privacidad de Resend en https://resend.com/legal/privacy-policy.",
+        },
+        {
+          tipo: "p" as const,
+          texto:
+            "Puede cancelar su suscripción en cualquier momento, sin costo y sin contraseña, con el enlace «Cancelar suscripción» que aparece en cada edición, o escribiendo a info@mentalcareclinic.com con el asunto «Baja del boletín». La baja detiene los envíos siguientes del boletín. Cancelar el boletín no afecta su atención ni el uso de los demás servicios.",
+        },
+        {
+          tipo: "p" as const,
+          texto:
+            "No usamos los datos de atención clínica, de citas ni de donaciones para suscribir a nadie al boletín, y no usamos la lista del boletín para fines de atención clínica.",
+        },
+      ],
+    },
+    {
+      titulo: "2.3 Donaciones y PayPal (Fondo para el Cuidado Mental y Cartas del patio)",
       bloques: [
         {
           tipo: "p" as const,
@@ -161,12 +198,11 @@ export const avisoPrivacidad = {
         {
           tipo: "p" as const,
           texto:
-            "**Finalidades que no son necesarias (puede negarse sin afectar su atención ni su aportación):**",
+            finalidadesSecundarias,
         },
         {
           tipo: "ul" as const,
           items: [
-            "Enviar información institucional, invitaciones a talleres, pláticas o actividades para familias, y pedirle su opinión sobre el servicio. Hoy este sitio no tiene boletín ni formularios de suscripción. Si no desea estos usos, escriba a info@mentalcareclinic.com con el asunto «No finalidades secundarias». Su negativa no afecta el servicio ni su aportación.",
             "**Participar en «Cartas del patio»:** enviar al donante, de manera ocasional y solo si alguna persona adulta apoyada decide compartirlo voluntariamente, una nota breve o copia digital de una obra propia mediante enlace privado con caducidad, y moderar una única respuesta breve si ambas partes lo autorizaron por separado. Esta finalidad requiere su consentimiento expreso e independiente (casilla desmarcada por defecto) y puede revocarse en cualquier momento.",
           ],
         },
@@ -244,6 +280,8 @@ export const avisoPrivacidad = {
             "Datos fiscales, contables y registros de conciliación de donativos: durante el plazo que exijan las leyes fiscales y, en su caso, la normativa aplicable de prevención de operaciones con recursos de procedencia ilícita, conforme al plazo que confirme contabilidad y asesoría legal.",
             "Permisos y retiros de «Cartas del patio»: mientras permanezca vigente la autorización y, tras su revocación, únicamente el registro mínimo necesario para acreditar el consentimiento otorgado y respetar la baja, conforme al plazo que confirme contabilidad y asesoría legal.",
             "Solicitudes de información que no deriven en atención: tres meses.",
+            "Datos de suscripción al boletín: mientras la suscripción esté activa. Si usted no confirma la solicitud, la eliminamos cuando vence el enlace de confirmación.",
+            "Registro de bajas del boletín: conservamos solo el dato mínimo necesario para no volver a enviarle el boletín y para acreditar la baja, durante el tiempo necesario para ese fin.",
           ],
         },
       ],
@@ -266,6 +304,7 @@ export const avisoPrivacidad = {
           items: [
             "**Consulta Externa:** escriba a info@mentalcareclinic.com con el asunto «Solicitud ARCO - Consulta Externa», o entregue su solicitud por escrito en Av. 15 Norte Oriente núm. 539, interior A, col. La Pimienta, C.P. 29034, Tuxtla Gutiérrez, Chiapas, indicando «Consulta Externa».",
             "**Estancia Residencial:** escriba a info@mentalcareclinic.com con el asunto «Solicitud ARCO - Estancia Residencial», o entregue su solicitud por escrito en la misma dirección, indicando «Estancia Residencial».",
+            "**Boletín:** escriba a info@mentalcareclinic.com con el asunto «Solicitud ARCO - Boletín», o entregue su solicitud por escrito en Av. 15 Norte Oriente núm. 539, interior A, col. La Pimienta, C.P. 29034, Tuxtla Gutiérrez, Chiapas, indicando «Boletín».",
             "**Donaciones y Cartas del patio:** escriba a info@mentalcareclinic.com con el asunto «Solicitud ARCO - Donaciones», o entregue su solicitud por escrito en la misma dirección, indicando «Donaciones».",
           ],
         },
@@ -303,6 +342,11 @@ export const avisoPrivacidad = {
           texto:
             "Puede revocar su consentimiento en cualquier momento, sin efectos retroactivos, por los mismos medios del apartado 8, con el asunto «Revocación» (o «Revocación - Cartas del patio» para correspondencia voluntaria). Si revoca el consentimiento para datos de salud necesarios para su atención, es posible que no podamos continuar prestándole el servicio; se lo explicaremos. Si revoca su permiso para «Cartas del patio», se detendrán de inmediato futuros envíos sin afectar su aportación ni el apoyo otorgado; no obstante, una copia digital que ya hubiera sido vista o descargada no puede recuperarse con certeza. La revocación no alcanza los datos que debamos conservar por obligación legal.",
         },
+        {
+          tipo: "p" as const,
+          texto:
+            "Si desea dejar de recibir el boletín mensual, use el enlace «Cancelar suscripción» de cualquier edición o escriba a info@mentalcareclinic.com con el asunto «Baja del boletín». La baja no afecta su atención.",
+        },
       ],
     },
     {
@@ -312,6 +356,11 @@ export const avisoPrivacidad = {
           tipo: "p" as const,
           texto:
             "Para dejar de recibir información institucional, invitaciones o correspondencia de «Cartas del patio», escriba a info@mentalcareclinic.com con el asunto «Limitar uso» (o use el botón «Retirar mi permiso» cuando esté habilitado en la interfaz). También puede rechazar la medición de visitas (apartado 11).",
+        },
+        {
+          tipo: "p" as const,
+          texto:
+            "Para dejar de recibir el boletín mensual, use el enlace «Cancelar suscripción» de cualquier edición o escriba a info@mentalcareclinic.com con el asunto «Baja del boletín».",
         },
       ],
     },
@@ -328,6 +377,7 @@ export const avisoPrivacidad = {
           items: [
             "**Medición de visitas:** el sitio puede usar Google Analytics para contar las páginas visitadas y los clics en WhatsApp o en el teléfono. Solo se carga si usted pulsa «Aceptar» en el aviso «Medición de visitas». Si acepta, Google Analytics puede guardar cookies en su navegador. Si pulsa «Rechazar», la medición no se carga y esas cookies se borran. Su decisión se guarda en su navegador, y puede cambiarla con «Cambiar la decisión de cookies», en el pie de página. Si la medición no está activa, el sitio no muestra ese aviso ni carga Google Analytics. En el prototipo privado de `/donaciones`, la medición y los píxeles permanecen desactivados.",
             "**Mapa:** el mapa del sitio, en Inicio, es de Google y solo se carga cuando usted pulsa «Mostrar mapa».",
+            "**Boletín por correo:** el envío del boletín se configura sin rastreo individual de aperturas ni de clics.",
             "**Servicios de PayPal en `/donaciones`:** al interactuar con el botón o la ventana de PayPal para completar una aportación, PayPal puede establecer sus propias cookies técnicas o de prevención de fraude conforme a su Aviso de Privacidad (https://www.paypal.com/mx/legalhub/paypal/privacy-full). Estos servicios no se cargan para perfilar ni segmentar por condiciones de salud.",
             "**Cookie técnica del prototipo:** en la demostración local de `/donaciones` se usa la cookie técnica HttpOnly `mcc_donaciones_demo`, exclusiva de esa demo, para conservar el estado ficticio de la prueba. No se usa para rastreo, publicidad ni medición de visitas.",
           ],
@@ -376,6 +426,10 @@ export function htmlDelAviso(texto: string): string {
   html = html.replaceAll(
     "https://protecciondatospersonales.buengobierno.gob.mx/sector-privado.html",
     '<a href="https://protecciondatospersonales.buengobierno.gob.mx/sector-privado.html">https://protecciondatospersonales.buengobierno.gob.mx/sector-privado.html</a>',
+  );
+  html = html.replaceAll(
+    "https://resend.com/legal/privacy-policy",
+    '<a href="https://resend.com/legal/privacy-policy">https://resend.com/legal/privacy-policy</a>',
   );
   html = html.replaceAll(
     "https://www.paypal.com/mx/legalhub/paypal/privacy-full",

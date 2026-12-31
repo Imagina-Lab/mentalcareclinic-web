@@ -233,16 +233,23 @@ const destinosViejos = [
   ["^/[pP][rR][iI][vV][aA][cC][iI][dD][aA][dD]/?$", 301, "/avisodeprivacidad"],
   ["^/[hH][iI][sS][tT][oO][rR][iI][aA]/?$", 302, "/"],
   ["^/[cC][oO][nN][tT][aA][cC][tT][oO]/?$", 302, "/"],
+  ["^/[bB][oO][lL][eE][tT][iI][nN]/?$", 301, "/publicaciones"],
+  ["^/[bB][oO][lL][eE][tT][iI][nN]/([0-9]{4}-[0-9]{2})/?$", 301, "/publicaciones/$1"],
 ];
 for (const [src, status, destino] of destinosViejos) {
   const regla = rutasVercel.find((item) => item.src === src && item.status === status);
   if (!regla) fail(`Falta la redirección ${status} de ${src}`);
   else if (regla.headers?.Location !== destino) fail(`${src} no apunta a ${destino}`);
-  else if (destino !== "/") {
+  else if (destino !== "/" && !destino.includes("$")) {
     const candidates = resolveInternal(destino);
     const list = Array.isArray(candidates) ? candidates : [candidates];
     const ok = await Promise.all(list.map((item) => exists(item)));
     if (!ok.some(Boolean)) fail(`${src} apunta a ${destino}, que no está en dist`);
+  } else if (destino.includes("$1")) {
+    const candidates = resolveInternal("/publicaciones/2026-12");
+    const list = Array.isArray(candidates) ? candidates : [candidates];
+    const ok = await Promise.all(list.map((item) => exists(item)));
+    if (!ok.some(Boolean)) fail(`${src} apunta a /publicaciones/2026-12, que no está en dist`);
   }
 }
 const csps = rutasVercel.map((regla) => regla.headers?.["Content-Security-Policy"]).filter(Boolean);

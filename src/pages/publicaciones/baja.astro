@@ -1,0 +1,36 @@
+---
+import Base from "../../layouts/Base.astro";
+import { alcanceDeRuta } from "../../config/site";
+
+const title = "Cancelar suscripción | MentalCareClinic";
+const description =
+  "Cancele su suscripción al boletín mensual de salud mental de MentalCareClinic. La baja no se completa al abrir el enlace.";
+---
+<Base
+  title={title}
+  description={description}
+  path="/publicaciones/baja"
+  alcance={alcanceDeRuta("/publicaciones/baja")}
+  whatsappMessage="Hola. Quiero información sobre MentalCareClinic en Tuxtla Gutiérrez."
+>
+  <div class="page">
+    <article class="wrap prose">
+      <header class="pagina-encabezado">
+        <p class="eyebrow">Publicaciones</p>
+        <h1>Cancelar suscripción</h1>
+      </header>
+      <p class="boletin-simulacion" role="status">
+        Vista previa: la baja es una simulación. No se envía ningún correo.
+      </p>
+      <p>Pulse el botón para cancelar la suscripción. Abrir este enlace no da de baja.</p>
+      <p>
+        <button class="btn btn-primary" type="button" data-boletin-baja>
+          Cancelar suscripción
+        </button>
+      </p>
+      <div class="boletin-estado" data-boletin-estado aria-live="polite"></div>
+      <p><a href="/publicaciones">Volver a Publicaciones</a></p>
+    </article>
+  </div>
+  <script src="/boletin.js" defer></script>
+</Base>

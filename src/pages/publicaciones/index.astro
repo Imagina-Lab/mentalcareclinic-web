@@ -1,0 +1,85 @@
+---
+import Base from "../../layouts/Base.astro";
+import edicion from "../../data/boletin/2026-12.json";
+import { alcanceDeRuta } from "../../config/site";
+import type { EdicionBoletin } from "../../data/boletin/tipos";
+
+const boletin = edicion as EdicionBoletin;
+const title = "Publicaciones | MentalCareClinic";
+const description =
+  "Boletín mensual de salud mental de MentalCareClinic. Lea la edición más reciente o suscríbase con confirmación en dos pasos.";
+---
+<Base
+  title={title}
+  description={description}
+  path="/publicaciones"
+  alcance={alcanceDeRuta("/publicaciones")}
+  whatsappMessage="Hola. Quiero información sobre MentalCareClinic en Tuxtla Gutiérrez."
+>
+  <div class="page">
+    <header class="wrap pagina-encabezado">
+      <p class="eyebrow">Publicaciones</p>
+      <h1>Boletín de salud mental</h1>
+      <p class="lead">
+        Esta sección reúne las ediciones del boletín mensual. Leer no pide registro.
+      </p>
+    </header>
+
+    <section class="wrap block" aria-labelledby="edicion-reciente">
+      <h2 id="edicion-reciente">Edición más reciente</h2>
+      <article class="boletin-archivo card">
+        <p class="eyebrow">{boletin.metadatos.subtitulo}</p>
+        <h3>{boletin.metadatos.titulo}</h3>
+        <p>{boletin.metadatos.descripcion}</p>
+        <p>
+          <a class="btn btn-primary" href="/publicaciones/2026-12">Leer boletín</a>
+        </p>
+      </article>
+    </section>
+
+    <section class="wrap block" aria-labelledby="archivo-ediciones">
+      <h2 id="archivo-ediciones">Archivo</h2>
+      <ul class="boletin-lista">
+        <li>
+          <a href="/publicaciones/2026-12">{boletin.metadatos.subtitulo}</a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="wrap block boletin-suscripcion" aria-labelledby="suscripcion-boletin">
+      <h2 id="suscripcion-boletin">Suscripción</h2>
+      <p class="boletin-simulacion" role="status">
+        Vista previa: la suscripción es una simulación. No se envía ningún correo.
+      </p>
+      <form class="boletin-form" data-boletin-form>
+        <label for="boletin-correo">Correo electrónico</label>
+        <input
+          id="boletin-correo"
+          name="correo"
+          type="email"
+          autocomplete="email"
+          maxlength="254"
+          required
+        />
+        <label class="boletin-casilla">
+          <input type="checkbox" name="consentimiento" value="true" />
+          <span>
+            Deseo recibir por correo el boletín mensual de salud mental de MentalCareClinic, que incluye
+            noticias de salud mental y publicidad institucional de sus servicios. Puedo cancelar mi
+            suscripción en cualquier momento.
+          </span>
+        </label>
+        <p>
+          Consulta el <a href="/avisodeprivacidad">Aviso de privacidad</a>. Solo usamos tu correo para
+          enviarte el boletín. Te pediremos confirmar la suscripción desde tu correo.
+        </p>
+        <button class="btn btn-primary" type="submit">Suscribirme</button>
+      </form>
+      <div class="boletin-estado" data-boletin-estado aria-live="polite"></div>
+      <noscript>
+        <p>Para suscribirse hace falta JavaScript. También puede escribir a info@mentalcareclinic.com.</p>
+      </noscript>
+    </section>
+  </div>
+  <script src="/boletin.js" defer></script>
+</Base>

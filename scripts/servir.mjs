@@ -133,30 +133,16 @@ async function responderWebhookDonaciones(req, res, host) {
 
 async function responderChat(req, res, host) {
   const { manejarChat, metodoNoPermitido } = await import("../server/chat/manejar.mjs");
-  const metodo = req.method ?? "GET";
-  const encabezados = new Headers();
-  for (const [clave, valor] of Object.entries(req.headers)) {
-    if (typeof valor === "string") encabezados.set(clave, valor);
-    else if (Array.isArray(valor)) encabezados.set(clave, valor.join(", "));
-  }
-  if (!encabezados.has("host")) encabezados.set("host", host);
-  const cuerpo = metodo === "GET" || metodo === "HEAD" ? undefined : await cuerpoDe(req);
-  const request = new Request(`http://${host}${req.url ?? "/api/chat"}`, {
-    method: metodo,
-    headers: encabezados,
-    body: cuerpo && cuerpo.length ? cuerpo : undefined,
-  });
-  const respuesta = metodo === "POST" ? await manejarChat(request) : metodoNoPermitido();
-  const cabeceras = {};
-  respuesta.headers.forEach((valor, clave) => {
-    cabeceras[clave] = valor;
-  });
-  res.writeHead(respuesta.status, cabeceras);
-  if (metodo === "HEAD") {
-    res.end();
-    return;
-  }
-  res.end(Buffer.from(await respuesta.arrayBuffer()));
+  await responderApi(req, res, host, (request, metodo) =>
+    metodo === "POST" ? manejarChat(request) : metodoNoPermitido(),
+  );
+}
+
+async function responderBoletin(req, res, host) {
+  const { manejarBoletin, metodoNoPermitido } = await import("../server/boletin/manejar.mjs");
+  await responderApi(req, res, host, (request, metodo) =>
+    metodo === "POST" ? manejarBoletin(request) : metodoNoPermitido(),
+  );
 }
 
 export async function servir(raiz, puerto) {
@@ -186,6 +172,11 @@ export async function servir(raiz, puerto) {
     }
     if (ruta === "/api/donaciones-webhook") {
       await responderWebhookDonaciones(req, res, host);
+      return;
+    }
+
+    if (ruta === "/api/boletin") {
+      await responderBoletin(req, res, host);
       return;
     }
 

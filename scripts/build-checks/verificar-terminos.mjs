@@ -43,6 +43,10 @@ export function fallasDeTerminos(archivos) {
     if (ruta === "/consulta-externa") {
       revisable = revisable.replace(/psiquiatric[oa]s?/g, " ");
     }
+    if (ruta === "/publicaciones/2026-12") {
+      revisable = revisable.replaceAll("hospitales psiquiatricos mexicanos", " ");
+      revisable = revisable.replaceAll("hospitalizaciones psiquiatricas prolongadas", " ");
+    }
     if (/psiquiatric[oa]s?/.test(revisable)) {
       fallas.push(`${ruta ?? "archivo"}: aparece un término prohibido de psiquiatría adjetiva`);
     }

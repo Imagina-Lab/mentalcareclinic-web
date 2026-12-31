@@ -1,0 +1,206 @@
+---
+import Base from "../../layouts/Base.astro";
+import edicion from "../../data/boletin/2026-12.json";
+import { alcanceDeRuta } from "../../config/site";
+import type { ArticuloBoletin, EdicionBoletin } from "../../data/boletin/tipos";
+
+const boletin = edicion as EdicionBoletin;
+const title = `${boletin.metadatos.titulo} · ${boletin.metadatos.subtitulo} | MentalCareClinic`;
+const description = boletin.metadatos.descripcion;
+const pie = boletin.correo.pie;
+const pub = boletin.publicidad_institucional;
+
+function mensajeWhatsapp(unidad: "residencial" | "consulta") {
+  return unidad === "consulta"
+    ? "Hola. Quiero agendar una cita de consulta externa en MentalCareClinic, en Tuxtla Gutiérrez."
+    : "Hola. Quiero información sobre la Estancia Residencial de MentalCareClinic en Tuxtla Gutiérrez.";
+}
+---
+<Base
+  title={title}
+  description={description}
+  path="/publicaciones/2026-12"
+  alcance={alcanceDeRuta("/publicaciones/2026-12")}
+  whatsappMessage="Hola. Quiero información sobre MentalCareClinic en Tuxtla Gutiérrez."
+>
+  <div class="page boletin-edicion">
+    <article class="wrap boletin-cuerpo">
+      <header class="boletin-portada">
+        <picture>
+          <source srcset="/boletin/logo-boletin.webp" type="image/webp" />
+          <img
+            class="boletin-logo"
+            src="/boletin/logo-correo.png"
+            alt={boletin.assets.logo.alt}
+            width="480"
+            height="390"
+          />
+        </picture>
+        <p class="eyebrow">{boletin.metadatos.subtitulo}</p>
+        <h1>{boletin.metadatos.titulo}</h1>
+        <p class="boletin-atribucion">{boletin.metadatos.atribucion}</p>
+        <p>{boletin.metadatos.fecha_corte_texto}</p>
+        <p>
+          <button class="btn btn-primary boletin-imprimir" type="button" data-boletin-imprimir>
+            Imprimir / Guardar PDF
+          </button>
+        </p>
+      </header>
+
+      <nav class="boletin-sumario" aria-labelledby="sumario-edicion">
+        <h2 id="sumario-edicion">Sumario</h2>
+        <ol>
+          {
+            boletin.portada.sumario.map((item) => (
+              <li>
+                <p class="eyebrow">
+                  {item.numero} · {item.seccion}
+                </p>
+                <p>
+                  <a href={`#${item.ancla}`}>{item.titular}</a>
+                </p>
+                <p>{item.resumen}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      {
+        boletin.secciones.map((seccion) => (
+          <section class="boletin-seccion" id={seccion.id}>
+            <p class="eyebrow">{seccion.indice}</p>
+            <h2>{seccion.titulo}</h2>
+            {seccion.articulos.map((articulo: ArticuloBoletin) => (
+              <article class="boletin-articulo" id={articulo.id}>
+                <p class="eyebrow">{articulo.etiqueta}</p>
+                <h3>{articulo.titular}</h3>
+                {articulo.parrafos.map((parrafo) => (
+                  <p>{parrafo}</p>
+                ))}
+                {articulo.tabla && (
+                  <figure class="boletin-tabla" tabindex="0" aria-label={articulo.tabla.titulo}>
+                    <figcaption>{articulo.tabla.titulo}</figcaption>
+                    <table>
+                      <thead>
+                        <tr>
+                          {articulo.tabla.columnas.map((columna) => (
+                            <th scope="col">{columna}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {articulo.tabla.filas.map((fila) => (
+                          <tr>
+                            {fila.map((celda, indice) =>
+                              indice === 0 ? <th scope="row">{celda}</th> : <td>{celda}</td>,
+                            )}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </figure>
+                )}
+                {articulo.clave && <p class="boletin-clave">{articulo.clave}</p>}
+                <ul class="boletin-fuentes">
+                  {articulo.fuentes.map((fuente) => (
+                    <li>
+                      <a href={fuente.url} target="_blank" rel="noopener noreferrer">
+                        {fuente.texto}
+                        <span class="sr-only"> (se abre en otra pestaña)</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+            {seccion.articulo_especial && (
+              <article class="boletin-articulo" id={seccion.articulo_especial.id}>
+                <p class="eyebrow">{seccion.articulo_especial.etiqueta}</p>
+                <h3>{seccion.articulo_especial.titular}</h3>
+                <p class="boletin-rotulo">{seccion.articulo_especial.rotulo}</p>
+                <p class="boletin-autoria">{seccion.articulo_especial.autoria}</p>
+                <blockquote>
+                  <p>{seccion.articulo_especial.cita_escena}</p>
+                </blockquote>
+                {seccion.articulo_especial.parrafos.map((parrafo) => (
+                  <p>{parrafo}</p>
+                ))}
+                <p>{seccion.articulo_especial.declaracion_intereses}</p>
+                <ul class="boletin-fuentes">
+                  {seccion.articulo_especial.fuentes.map((fuente) => (
+                    <li>
+                      <a href={fuente.url} target="_blank" rel="noopener noreferrer">
+                        {fuente.texto}
+                        <span class="sr-only"> (se abre en otra pestaña)</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            )}
+          </section>
+        ))
+      }
+
+      <section class="boletin-seccion" id={pub.id}>
+        <p class="eyebrow">{pub.rotulo}</p>
+        <h2>{pub.titulo_web}</h2>
+        <p>{pub.entrada_web_pdf}</p>
+        {
+          pub.estancias.map((estancia) => (
+            <article class="boletin-estancia">
+              <h3>{estancia.nombre}</h3>
+              <p>{estancia.texto}</p>
+            </article>
+          ))
+        }
+        <p>
+          <a
+            class="btn btn-primary"
+            href={`${pub.contacto_estancias.whatsapp}?text=${encodeURIComponent(mensajeWhatsapp("residencial"))}`}
+            data-track="whatsapp"
+            data-unidad="residencial"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${pub.contacto_estancias.boton_web} (se abre en otra pestaña)`}
+          >
+            {pub.contacto_estancias.boton_web}
+          </a>
+        </p>
+        <p>{pub.aviso_servicios}</p>
+        <h3>{pub.consulta_externa.nombre}</h3>
+        <p>{pub.consulta_externa.especialidades_boletin}</p>
+        <p>
+          <a
+            class="btn btn-primary"
+            href={`${pub.consulta_externa.whatsapp}?text=${encodeURIComponent(mensajeWhatsapp("consulta"))}`}
+            data-track="whatsapp"
+            data-unidad="consulta"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${pub.consulta_externa.boton_web} (se abre en otra pestaña)`}
+          >
+            {pub.consulta_externa.boton_web}
+          </a>
+        </p>
+      </section>
+
+      <section class="boletin-pie-legal" aria-labelledby="pie-legal-boletin">
+        <h2 id="pie-legal-boletin">Pie de esta edición</h2>
+        <p>{boletin.pie_institucional.nombre}</p>
+        <p>{boletin.pie_institucional.nota_web}</p>
+        <p>{pie.motivo_recepcion}</p>
+        <p>
+          <a href="/publicaciones/baja">{pie.baja.texto}</a>
+          {" · "}
+          <a href="/avisodeprivacidad">{pie.aviso_privacidad.texto}</a>
+          {" · "}
+          {pie.baja_por_correo.texto}
+        </p>
+        <p>{pie.responsable_domicilio}</p>
+      </section>
+    </article>
+  </div>
+  <script src="/boletin.js" defer></script>
+</Base>
