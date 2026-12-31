@@ -90,8 +90,16 @@ function crearMock({ bloqueado = false, estadoCaptura = "confirmada" } = {}) {
       }
       if (cuerpo.accion === "capturar_orden" || cuerpo.accion === "cancelar_orden") {
         const orden = ordenes.get(cuerpo.ordenId);
+        if (cuerpo.accion === "capturar_orden" && (!cuerpo.rubro || cuerpo.montoMxn == null)) {
+          json(res, 400, { tipo: "error", codigo: "solicitud_invalida", mensaje: "No pudimos leer la solicitud." });
+          return;
+        }
         if (!orden) {
           json(res, 400, { tipo: "error", codigo: "solicitud_invalida", mensaje: "No pudimos leer la solicitud." });
+          return;
+        }
+        if (cuerpo.accion === "capturar_orden" && (cuerpo.rubro !== orden.rubro || Number(cuerpo.montoMxn) !== Number(orden.monto))) {
+          json(res, 409, { tipo: "error", codigo: "orden_no_coincide", mensaje: "La orden no coincide con el monto o el destino." });
           return;
         }
         orden.estado = cuerpo.accion === "cancelar_orden" ? "cancelada" : estadoCaptura;
@@ -212,8 +220,10 @@ try {
     await pagina.getByRole("button", { name: "Continuar a PayPal (Sandbox)" }).click();
     await pagina.waitForTimeout(200);
     await pagina.goto(`${origen}/donaciones?paypal=retorno&token=NOEXISTE`, { waitUntil: "networkidle" });
-    const aviso = await pagina.locator("[data-estado-paypal]").innerText();
-    if (!aviso.includes("No pudimos leer la solicitud.")) fallar(`token ajeno: aviso «${aviso}»`);
+    const aviso = await pagina.locator("[data-aviso-donaciones]").innerText();
+    if (!aviso.includes("Las donaciones no están disponibles en este momento. Por favor, intente de nuevo más tarde.")) {
+      fallar(`token ajeno: aviso «${aviso}»`);
+    }
     await cerrar(contexto, servidor);
   }
 
@@ -221,8 +231,10 @@ try {
     const servidor = crearMock({ bloqueado: true });
     const { contexto, pagina } = await abrir(navegador, servidor, { width: 390, height: 844 });
     await pagina.goto(`${origen}/donaciones`, { waitUntil: "networkidle" });
-    const aviso = await pagina.locator("[data-estado-seleccion]").innerText();
-    if (!aviso.includes("PayPal Sandbox no está configurado.")) fallar(`503: aviso «${aviso}»`);
+    const aviso = await pagina.locator("[data-aviso-donaciones]").innerText();
+    if (!aviso.includes("Las donaciones no están disponibles en este momento. Por favor, intente de nuevo más tarde.")) {
+      fallar(`503: aviso «${aviso}»`);
+    }
     if (!(await pagina.getByRole("heading", { name: "¿Qué te gustaría apoyar?" }).isVisible())) {
       fallar("503: la vista de donaciones se rompió");
     }

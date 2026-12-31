@@ -1,6 +1,10 @@
 /** Textos oficiales del prototipo privado /donaciones. */
 
 export const distintivoPrueba = "Pruebas de PayPal · Sin cargos reales";
+export const distintivoSandbox = "Sandbox · Sin cargos reales";
+export const avisoNoDisponible =
+  "Las donaciones no están disponibles en este momento. Por favor, intente de nuevo más tarde.";
+export const saldoNoDisponible = "Saldo no disponible";
 
 export const donaciones = {
   title: "Donaciones | MentalCareClinic",

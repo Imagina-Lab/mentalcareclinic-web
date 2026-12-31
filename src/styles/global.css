@@ -1712,6 +1712,35 @@ a.mapa-enlace {
   overflow-wrap: anywhere;
 }
 
+.don-aviso-servicio {
+  width: min(1120px, calc(100% - 2rem));
+  margin: 0.75rem auto 0;
+  padding: 14px 16px;
+  border: 1px solid #0b5394;
+  background: var(--mcc-fondo-pagina);
+  color: var(--mcc-texto-cuerpo);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.don-revision h1,
+.don-paypal h1,
+.don-resultado h1 {
+  max-width: none;
+  font-size: 1.6rem;
+  text-align: left;
+}
+
+.don-portada h2 {
+  max-width: 18ch;
+  font-size: 2.15rem;
+  text-align: left;
+}
+
+.don-aviso h2 {
+  font-size: 1.25rem;
+}
+
 .don-distintivo {
   width: min(1120px, calc(100% - 2rem));
   margin: 0.75rem auto 0;

@@ -6,7 +6,12 @@
 
 const CLAVE = "mcc_donaciones_seleccion";
 const ORIGEN_PAYPAL_SANDBOX = "https://www.sandbox.paypal.com";
-let modoServidor = "simulado";
+let modoServidor = "";
+let noDisponible = false;
+const AVISO_NO_DISPONIBLE =
+  "Las donaciones no están disponibles en este momento. Por favor, intente de nuevo más tarde.";
+const ROTULO_SANDBOX = "Sandbox · Sin cargos reales";
+const SALDO_NO_DISPONIBLE = "Saldo no disponible";
 const TEXTOS = {
   gracias: "Gracias por apoyar el acceso al cuidado de la salud mental",
   aclaracion: "Esta prueba no generó un cargo ni tiene efectos fiscales",
@@ -77,12 +82,32 @@ function guardarSeleccion(parcial) {
   return actual;
 }
 
+function huellaOrden(sel = leerSeleccion()) {
+  return `${sel.rubro || ""}|${sel.monto || ""}`;
+}
+
+function descartarOrden() {
+  guardarSeleccion({
+    ordenId: "",
+    estadoOp: "",
+    ik_crear: "",
+    ik_crear_huella: "",
+  });
+}
+
 function claveIdempotente(prefijo) {
   const sel = leerSeleccion();
   const campo = `ik_${prefijo}`;
-  if (typeof sel[campo] === "string" && sel[campo].length >= 8) return sel[campo];
+  const huella = prefijo === "crear" ? huellaOrden(sel) : "";
+  if (
+    typeof sel[campo] === "string" &&
+    sel[campo].length >= 8 &&
+    (prefijo !== "crear" || sel.ik_crear_huella === huella)
+  ) {
+    return sel[campo];
+  }
   const valor = `${prefijo}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-  guardarSeleccion({ [campo]: valor });
+  guardarSeleccion(prefijo === "crear" ? { [campo]: valor, ik_crear_huella: huella } : { [campo]: valor });
   return valor;
 }
 
@@ -103,20 +128,24 @@ function formatoMxn(valor) {
 async function pedir(url, opciones = {}) {
   const headers = { ...(opciones.headers || {}) };
   if (tokenEstado) headers["X-Donaciones-Estado"] = tokenEstado;
-  const respuesta = await fetch(url, {
-    credentials: "same-origin",
-    ...opciones,
-    headers,
-  });
-  const nuevo = respuesta.headers.get("X-Donaciones-Estado");
-  if (nuevo) tokenEstado = nuevo;
-  let cuerpo = null;
   try {
-    cuerpo = await respuesta.json();
+    const respuesta = await fetch(url, {
+      credentials: "same-origin",
+      ...opciones,
+      headers,
+    });
+    const nuevo = respuesta.headers.get("X-Donaciones-Estado");
+    if (nuevo) tokenEstado = nuevo;
+    let cuerpo = null;
+    try {
+      cuerpo = await respuesta.json();
+    } catch {
+      cuerpo = null;
+    }
+    return { respuesta, cuerpo, red: false };
   } catch {
-    cuerpo = null;
+    return { respuesta: { ok: false, status: 0, headers: new Headers() }, cuerpo: null, red: true };
   }
-  return { respuesta, cuerpo };
 }
 
 async function apiGet(ordenId) {
@@ -134,8 +163,8 @@ async function apiPost(cuerpo) {
 
 function tituloDelPaso(nombre) {
   if (nombre === "seleccion") return document.querySelector(".don-portada h1");
-  if (nombre === "revision") return document.querySelector(".don-revision h2");
-  if (nombre === "paypal") return document.querySelector(".don-paypal h2");
+  if (nombre === "revision") return document.querySelector(".don-revision h1, .don-revision h2");
+  if (nombre === "paypal") return document.querySelector(".don-paypal h1, .don-paypal h2");
   if (nombre === "resultado") return document.querySelector("[data-resultado-titulo]");
   return null;
 }
@@ -169,9 +198,34 @@ function aterrizarEnPaso(nombre, opciones = {}) {
   });
 }
 
+function fijarEncabezado(nodo, nivel) {
+  if (!(nodo instanceof HTMLElement) || nodo.tagName === nivel) return nodo;
+  const nuevo = document.createElement(nivel.toLowerCase());
+  for (const attr of nodo.attributes) nuevo.setAttribute(attr.name, attr.value);
+  nuevo.textContent = nodo.textContent;
+  nodo.replaceWith(nuevo);
+  return nuevo;
+}
+
+function sincronizarH1(nombre) {
+  const portada = document.querySelector(".don-portada h1, .don-portada h2");
+  const revision = document.querySelector(".don-revision h1, .don-revision h2");
+  const paypal = document.querySelector(".don-paypal h1, .don-paypal h2");
+  const resultado = document.querySelector("[data-resultado-titulo]");
+  fijarEncabezado(portada, nombre === "seleccion" ? "H1" : "H2");
+  fijarEncabezado(revision, nombre === "revision" ? "H1" : "H2");
+  fijarEncabezado(paypal, nombre === "paypal" ? "H1" : "H2");
+  fijarEncabezado(resultado, nombre === "resultado" ? "H1" : "H2");
+  const bloqueA = document.querySelector("#bloque-a-titulo");
+  const bloqueB = document.querySelector("#bloque-b-titulo");
+  fijarEncabezado(bloqueA, nombre === "revision" ? "H2" : "H3");
+  fijarEncabezado(bloqueB, nombre === "paypal" ? "H2" : "H3");
+}
+
 function mostrarPaso(nombre, opciones = {}) {
   const caja = raiz();
   if (!caja) return;
+  sincronizarH1(nombre);
   for (const nodo of caja.querySelectorAll("[data-paso]")) {
     if (!(nodo instanceof HTMLElement)) continue;
     nodo.hidden = nodo.getAttribute("data-paso") !== nombre;
@@ -206,17 +260,6 @@ function pintarRotulo(cuerpo) {
   });
 }
 
-function aplicarModo(cuerpo) {
-  modoServidor = cuerpo?.modo === "sandbox" ? "sandbox" : "simulado";
-  pintarRotulo(cuerpo);
-  const sandbox = modoServidor === "sandbox";
-  document.querySelectorAll("[data-simulacion]").forEach((nodo) => {
-    if (nodo instanceof HTMLElement) nodo.hidden = sandbox;
-  });
-  const continuar = document.querySelector("[data-continuar-sandbox]");
-  if (continuar instanceof HTMLElement) continuar.hidden = !sandbox;
-}
-
 function urlAprobacionSegura(valor) {
   try {
     const url = new URL(String(valor ?? ""));
@@ -226,10 +269,57 @@ function urlAprobacionSegura(valor) {
   }
 }
 
-function avisoServidor(mensaje) {
-  const texto = mensaje || "No pudimos completar la solicitud.";
-  textoEstado(document.querySelector("[data-estado-paypal]"), texto);
-  textoEstado(document.querySelector("[data-estado-seleccion]"), texto);
+function mostrarAviso(visible) {
+  const nodo = document.querySelector("[data-aviso-donaciones]");
+  if (!(nodo instanceof HTMLElement)) return;
+  nodo.hidden = !visible;
+  if (visible) nodo.textContent = AVISO_NO_DISPONIBLE;
+}
+
+function avisoServidor() {
+  mostrarAviso(true);
+}
+
+function marcarNoDisponible() {
+  noDisponible = true;
+  modoServidor = "sandbox";
+  document.querySelectorAll("[data-distintivo]").forEach((nodo) => {
+    nodo.textContent = ROTULO_SANDBOX;
+  });
+  document.querySelectorAll("[data-simulacion]").forEach((nodo) => {
+    if (nodo instanceof HTMLElement) nodo.hidden = true;
+  });
+  const continuarSandboxBoton = document.querySelector("[data-continuar-sandbox]");
+  if (continuarSandboxBoton instanceof HTMLElement) continuarSandboxBoton.hidden = true;
+  document.querySelectorAll("[data-rubro-estado]").forEach((nodo) => {
+    nodo.textContent = SALDO_NO_DISPONIBLE;
+  });
+  const continuar = document.querySelector("[data-continuar-paypal]");
+  if (continuar instanceof HTMLButtonElement) continuar.disabled = true;
+  mostrarAviso(true);
+}
+
+function aplicarModo(cuerpo) {
+  noDisponible = false;
+  modoServidor = cuerpo?.modo === "sandbox" ? "sandbox" : "simulado";
+  pintarRotulo(cuerpo);
+  const sandbox = modoServidor === "sandbox";
+  document.querySelectorAll("[data-simulacion]").forEach((nodo) => {
+    if (nodo instanceof HTMLElement) nodo.hidden = sandbox;
+  });
+  const continuar = document.querySelector("[data-continuar-sandbox]");
+  if (continuar instanceof HTMLElement) continuar.hidden = !sandbox;
+  const avance = document.querySelector("[data-continuar-paypal]");
+  if (avance instanceof HTMLButtonElement) avance.disabled = false;
+  mostrarAviso(false);
+  const prototipo = document.querySelector("[data-prototipo]");
+  const rotulo = typeof cuerpo?.rotulo === "string" ? cuerpo.rotulo.trim() : "";
+  if (prototipo && rotulo) {
+    prototipo.textContent = prototipo.textContent.replace(
+      /«(?:Pruebas de PayPal|Sandbox) · Sin cargos reales»/,
+      `«${rotulo}»`,
+    );
+  }
 }
 
 async function continuarSandbox() {
@@ -244,17 +334,31 @@ async function continuarSandbox() {
       idempotencyKey: claveIdempotente("crear"),
     });
     pintarRotulo(crear.cuerpo);
+    if (crear.respuesta.status === 409) {
+      descartarOrden();
+      claveIdempotente("crear");
+      avisoServidor();
+      return;
+    }
     if (!crear.respuesta.ok) {
-      avisoServidor(crear.cuerpo?.mensaje);
+      avisoServidor();
       return;
     }
     const destino = urlAprobacionSegura(crear.cuerpo?.urlAprobacion);
     if (!destino) {
-      avisoServidor(crear.cuerpo?.mensaje || "PayPal Sandbox no está disponible.");
+      descartarOrden();
+      avisoServidor();
       return;
     }
     if (crear.cuerpo?.operacion?.id) {
-      guardarSeleccion({ ordenId: crear.cuerpo.operacion.id, estadoOp: crear.cuerpo.operacion.estado || "creada", paso: "paypal" });
+      guardarSeleccion({
+        ordenId: crear.cuerpo.operacion.id,
+        estadoOp: crear.cuerpo.operacion.estado || "creada",
+        paso: "paypal",
+        rubro: sel.rubro,
+        monto: String(sel.monto),
+        montoMxn: Number(sel.monto),
+      });
     }
     window.location.assign(destino);
   } finally {
@@ -267,16 +371,40 @@ async function regresarDePayPal() {
   const paypal = params.get("paypal");
   const token = params.get("token") || "";
   if (paypal !== "retorno" && paypal !== "cancelado") return false;
-  window.history.replaceState({}, "", "/donaciones");
   if (!token) {
-    avisoServidor("No pudimos leer la solicitud.");
+    avisoServidor();
     mostrarPaso("paypal");
     return true;
   }
-  const hecho = await apiPost({
+  const sel = leerSeleccion();
+  const captura = {
     accion: paypal === "cancelado" ? "cancelar_orden" : "capturar_orden",
     ordenId: token,
-  });
+  };
+  if (paypal === "retorno") {
+    captura.rubro = sel.rubro;
+    captura.montoMxn = Number(sel.montoMxn ?? sel.monto);
+  }
+  const hecho = await apiPost(captura);
+  if (hecho.red) {
+    avisoServidor();
+    mostrarPaso("paypal");
+    return true;
+  }
+  if (hecho.respuesta.status === 400 || hecho.respuesta.status === 409) {
+    descartarOrden();
+    claveIdempotente("crear");
+    window.history.replaceState({}, "", "/donaciones");
+    avisoServidor();
+    mostrarPaso("paypal");
+    return true;
+  }
+  if (!hecho.respuesta.ok) {
+    avisoServidor();
+    mostrarPaso("paypal");
+    return true;
+  }
+  window.history.replaceState({}, "", "/donaciones");
   pintarRotulo(hecho.cuerpo);
   if (hecho.cuerpo?.operacion) {
     pintarResultado(hecho.cuerpo);
@@ -284,7 +412,7 @@ async function regresarDePayPal() {
     pintarCartas(hecho.cuerpo?.cartas);
     return true;
   }
-  avisoServidor(hecho.cuerpo?.mensaje || "No pudimos leer la solicitud.");
+  avisoServidor();
   mostrarPaso("paypal");
   return true;
 }
@@ -411,12 +539,29 @@ function pintarResultado(cuerpo) {
   }
   ocultarMensajeSiDuplicaTitulo();
   aterrizarEnPaso("resultado");
-  guardarSeleccion({ ordenId: op.id, estadoOp: op.estado, paso: "resultado" });
+  const final = ["confirmada", "cancelada", "rechazada", "discrepancia", "reembolsada"].includes(op.estado);
+  guardarSeleccion(
+    final
+      ? { ordenId: op.id, estadoOp: op.estado, paso: "resultado", montoMxn: "", ik_crear: "", ik_crear_huella: "" }
+      : { ordenId: op.id, estadoOp: op.estado, paso: "resultado" },
+  );
+}
+
+function mostrarOrdenPendiente(op) {
+  guardarSeleccion({ ordenId: op.id, estadoOp: op.estado || "creada", paso: "paypal", rubro: op.rubro || leerSeleccion().rubro, monto: op.monto != null ? String(op.monto) : leerSeleccion().monto });
+  llenarRevision();
+  mostrarPaso("paypal");
 }
 
 async function consultarOrden(ordenId, avisar) {
-  const { cuerpo } = await apiGet(ordenId);
-  if (cuerpo?.operacion) pintarResultado(cuerpo);
+  const { respuesta, cuerpo, red } = await apiGet(ordenId);
+  if (red || !respuesta.ok) {
+    avisoServidor();
+    return;
+  }
+  if (cuerpo?.operacion?.estado === "creada" && modoServidor === "sandbox") {
+    mostrarOrdenPendiente(cuerpo.operacion);
+  } else if (cuerpo?.operacion) pintarResultado(cuerpo);
   else if (avisar) textoEstado(document.querySelector("[data-estado-paypal]"), "No hay una operación previa para consultar.");
   aplicarRubros(cuerpo);
   pintarCartas(cuerpo?.cartas);
@@ -463,6 +608,7 @@ async function revisar() {
 }
 
 async function continuarPaypal() {
+  if (noDisponible) return;
   const sel = leerSeleccion();
   if (sel.ordenId && sel.estadoOp === "en_revision") {
     await consultarOrden(sel.ordenId, true);
@@ -589,12 +735,19 @@ function iniciar() {
 
   caja.querySelectorAll('input[name="rubro"]').forEach((nodo) => {
     nodo.addEventListener("change", () => {
-      if (nodo instanceof HTMLInputElement && nodo.checked) guardarSeleccion({ rubro: nodo.value });
+      if (nodo instanceof HTMLInputElement && nodo.checked) {
+        const previo = leerSeleccion();
+        guardarSeleccion({ rubro: nodo.value });
+        if (previo.rubro && previo.rubro !== nodo.value) descartarOrden();
+      }
     });
   });
   const monto = caja.querySelector("[data-monto]");
   monto?.addEventListener("input", () => {
-    if (monto instanceof HTMLInputElement) guardarSeleccion({ monto: monto.value });
+    if (!(monto instanceof HTMLInputElement)) return;
+    const previo = leerSeleccion();
+    guardarSeleccion({ monto: monto.value });
+    if (previo.monto && previo.monto !== monto.value) descartarOrden();
   });
   monto?.addEventListener("focus", () => guardarSeleccion({ monto: monto instanceof HTMLInputElement ? monto.value : "" }));
 
@@ -704,9 +857,10 @@ function iniciar() {
   });
 
   iniciarLuzMar();
-  apiGet().then(async ({ respuesta, cuerpo }) => {
-    if (!respuesta.ok) {
-      avisoServidor(cuerpo?.mensaje);
+  const cargar = async () => {
+    const { respuesta, cuerpo, red } = await apiGet();
+    if (red || !respuesta.ok || (cuerpo?.modo !== "sandbox" && cuerpo?.modo !== "simulado")) {
+      marcarNoDisponible();
       return;
     }
     aplicarModo(cuerpo);
@@ -714,6 +868,10 @@ function iniciar() {
     const volvio = modoServidor === "sandbox" ? await regresarDePayPal() : false;
     if (!volvio) restaurarSeleccion();
     pintarCartas(cuerpo?.cartas);
+  };
+  cargar();
+  window.addEventListener("pageshow", (evento) => {
+    if (evento.persisted) cargar();
   });
 }
 

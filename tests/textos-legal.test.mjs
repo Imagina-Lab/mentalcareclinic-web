@@ -33,6 +33,15 @@ test("el aviso v0.4 trae el responsable, la fecha, LuzMar y no publica marcadore
     true,
   );
   assert.equal(fuente.includes("Pruebas de PayPal · Sin cargos reales"), false);
+  const inicio23 = fuente.indexOf('titulo: "2.3 Donaciones y PayPal');
+  const inicio3 = fuente.indexOf('titulo: "3. Finalidades"');
+  const inicio11 = fuente.indexOf('titulo: "11. Cookies y tecnologías similares"');
+  const inicio12 = fuente.indexOf('titulo: "12. Cambios a este aviso"');
+  const registro = fuente.indexOf("**Registro de su donativo.**");
+  const paypal23 = fuente.indexOf("**Procesamiento mediante PayPal México:**");
+  assert.equal(inicio23 >= 0 && inicio3 > inicio23 && inicio11 > inicio3 && inicio12 > inicio11, true);
+  assert.equal(registro > paypal23 && registro < inicio3, true);
+  assert.equal(registro > inicio11 && registro < inicio12, false);
   assert.equal(
     fuente.includes(
       "Este sitio no tiene formularios de registro de pacientes, contacto ni expediente clínico. Los únicos formularios del sitio son la suscripción voluntaria al boletín mensual en la sección «Publicaciones» (apartado 2.2) y el de donaciones en la sección «Donaciones» (apartado 2.3).",

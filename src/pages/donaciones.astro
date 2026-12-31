@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import CartasPatioPanel from "../components/CartasPatioPanel.astro";
 import LuzMarDonaciones from "../components/LuzMarDonaciones.astro";
 import { alcanceDeRuta } from "../config/site";
-import { distintivoPrueba, donaciones } from "../content/donaciones";
+import { avisoNoDisponible, distintivoPrueba, donaciones } from "../content/donaciones";
 ---
 <Base
   title={donaciones.title}
@@ -15,6 +15,7 @@ import { distintivoPrueba, donaciones } from "../content/donaciones";
 >
   <div class="page page-donaciones" data-donaciones>
     <p class="don-distintivo" data-distintivo>{distintivoPrueba}</p>
+    <p class="don-aviso-servicio" data-aviso-donaciones role="status" hidden>{avisoNoDisponible}</p>
 
     <section class="don-portada wrap" data-paso="seleccion">
       <div class="don-portada-texto">
@@ -123,7 +124,7 @@ import { distintivoPrueba, donaciones } from "../content/donaciones";
           Antes de continuar, consulte el <a href="/avisodeprivacidad">Aviso de privacidad integral de MentalCareClinic</a>
           y el <a href="https://www.paypal.com/mx/legalhub/paypal/privacy-full">Aviso de Privacidad oficial de PayPal México</a>.
         </p>
-        <p>{donaciones.bloqueB.prototipo}</p>
+        <p data-prototipo>{donaciones.bloqueB.prototipo}</p>
       </section>
       <p data-simulacion>En esta simulación local no se abre una ventana de PayPal ni se piden datos de pago. Elija el resultado de prueba:</p>
       <div class="don-acciones">

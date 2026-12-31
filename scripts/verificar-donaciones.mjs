@@ -752,3 +752,4 @@ if (fallas.length) {
 }
 console.log("Donaciones: vistas, teclado, LuzMar, avisos, pagos y Cartas del patio correctos.");
 await import("./verificar-donaciones-sandbox.mjs");
+await import("./verificar-donaciones-qa.mjs");
