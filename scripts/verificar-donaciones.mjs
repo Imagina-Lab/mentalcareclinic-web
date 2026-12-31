@@ -276,10 +276,35 @@ try {
         await completarHastaRevision(paginaResultado, "valoraciones", "150");
         await paginaResultado.getByRole("button", { name: "Continuar" }).click();
         await paginaResultado.getByRole("heading", { name: "Confirmación de prueba" }).waitFor();
+        await paginaResultado.waitForFunction(
+          () => window.scrollY === 0 && document.documentElement.style.scrollBehavior !== "auto",
+        );
         const control = paginaResultado.getByRole("button", { name: boton });
-        await control.evaluate((nodo) => nodo.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" }));
+        const preparacion = await control.evaluate((nodo) => {
+          const caja = nodo.getBoundingClientRect();
+          const maximo = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+          const centrado = Math.round(window.scrollY + caja.top + caja.height / 2 - window.innerHeight / 2);
+          const destino = Math.min(maximo, Math.max(0, centrado > 0 ? centrado : maximo));
+          window.scrollTo({ top: destino, behavior: "instant" });
+          return { maximo, destino };
+        });
+        await paginaResultado.waitForFunction(
+          ({ destino, maximo }) => {
+            const actual = window.scrollY;
+            const tope = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            return actual === destino || (maximo > 0 && actual === tope);
+          },
+          preparacion,
+        );
         const scrollAntes = await paginaResultado.evaluate(() => window.scrollY);
-        if (scrollAntes < 1) fallar(`${vista.width} ${modo} ${boton}: la vista no estaba desplazada antes de activar`);
+        if (preparacion.maximo < 1) {
+          // A 1440 px la confirmación puede caber en la ventana: si no hay desplazamiento posible, la precondición no aplica.
+          if (vista.width !== 1440) {
+            fallar(`${vista.width} ${modo} ${boton}: la página no puede desplazarse y la vista quedó en ${scrollAntes}`);
+          }
+        } else if (scrollAntes < 1) {
+          fallar(`${vista.width} ${modo} ${boton}: la vista no estaba desplazada antes de activar`);
+        }
         if (modo === "Enter") {
           await control.focus();
           await paginaResultado.keyboard.press("Enter");
@@ -332,7 +357,10 @@ try {
         const etiqueta = `${vista.width} ${modo} ${boton}`;
         if (modo === "qa") {
           await paginaSuave.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
-          await paginaSuave.waitForTimeout(200);
+          await paginaSuave.waitForFunction(() => {
+            const maximo = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            return window.scrollY === 600 || window.scrollY === maximo;
+          });
           const antes = await paginaSuave.evaluate(() => window.scrollY);
           if (antes < 1) fallar(`${etiqueta}: la confirmación no quedó desplazada`);
           await control.focus();
