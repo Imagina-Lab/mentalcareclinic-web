@@ -1,6 +1,6 @@
 import { chatActivoEnBuild } from "../config/chat";
 
-/** Aviso de privacidad v0.4. Última actualización: 22 de diciembre de 2026. */
+/** Aviso de privacidad v0.4. Última actualización: 30 de diciembre de 2026. */
 
 const chatActivo = chatActivoEnBuild();
 
@@ -25,7 +25,7 @@ const finalidadesSecundarias =
   "**Finalidades que no son necesarias (puede negarse):** enviarle el boletín mensual de salud mental, que incluye publicidad institucional de los servicios de MentalCareClinic, así como información institucional, invitaciones a talleres, pláticas o actividades para familias, y pedirle su opinión sobre el servicio. El boletín solo se envía si usted lo solicita y confirma su suscripción. Puede cancelarlo en cualquier momento con el enlace de baja de cada edición o escribiendo a info@mentalcareclinic.com con el asunto «Baja del boletín». Si no desea los demás usos, escriba a info@mentalcareclinic.com con el asunto «No finalidades secundarias». Su negativa no afecta el servicio.";
 
 const canalesDeContacto =
-  "**Canales de contacto.** Este sitio no tiene formularios de registro de pacientes, contacto ni expediente clínico; el único formulario del sitio es la suscripción voluntaria al boletín mensual en la sección «Publicaciones» (apartado 2.2). Usted puede comunicarse con nosotros por WhatsApp, por teléfono o por correo. Si al pedir información o atención por esos canales usted comparte datos sobre su salud, son datos sensibles: le pedimos no enviar información clínica detallada por esos medios, y los trataremos solo para atender su solicitud y con su consentimiento expreso y por escrito cuando corresponda.";
+  "**Canales de contacto.** Este sitio no tiene formularios de registro de pacientes, contacto ni expediente clínico. Los únicos formularios del sitio son la suscripción voluntaria al boletín mensual en la sección «Publicaciones» (apartado 2.2) y el de donaciones en la sección «Donaciones» (apartado 2.3). Usted puede comunicarse con nosotros por WhatsApp, por teléfono o por correo. Si al pedir información o atención por esos canales usted comparte datos sobre su salud, son datos sensibles: le pedimos no enviar información clínica detallada por esos medios, y los trataremos solo para atender su solicitud y con su consentimiento expreso y por escrito cuando corresponda.";
 
 const luzMarDonaciones = chatActivo
   ? "En la sección de donaciones, el asistente LuzMar únicamente explica el funcionamiento general del fondo y remite a los canales institucionales; no recibe datos financieros, solicitudes clínicas ni cartas."
@@ -34,9 +34,9 @@ const luzMarDonaciones = chatActivo
 export const avisoPrivacidad = {
   title: "Aviso de privacidad | MentalCareClinic",
   description:
-    "Aviso de privacidad de MentalCareClinic en Tuxtla Gutiérrez. Última actualización: 22 de diciembre de 2026.",
+    "Aviso de privacidad de MentalCareClinic en Tuxtla Gutiérrez. Última actualización: 30 de diciembre de 2026.",
   h1: "Aviso de privacidad",
-  actualizacion: "**Última actualización: 22 de diciembre de 2026**",
+  actualizacion: "**Última actualización: 30 de diciembre de 2026**",
   whatsappMessage: "Hola. Quiero información sobre MentalCareClinic en Tuxtla Gutiérrez.",
   secciones: [
     {
@@ -151,7 +151,7 @@ export const avisoPrivacidad = {
         {
           tipo: "p" as const,
           texto:
-            "En la sección `/donaciones`, **El amor lo-cura todo, A.C.** pone a disposición el programa **Fondo para el Cuidado Mental** para recibir aportaciones voluntarias únicas en pesos mexicanos (MXN) destinadas a cuatro rubros: *Valoraciones*, *Tratamientos*, *Estancia residencial* y *Donde más se necesite*. En el entorno de prototipo privado identificado con «Pruebas de PayPal · Sin cargos reales» solo se realizan pruebas técnicas en simulación local (y PayPal Sandbox cuando se configure) con datos ficticios, sin cargos reales ni recopilación de datos personales reales.",
+            "En la sección `/donaciones`, **El amor lo-cura todo, A.C.** pone a disposición el programa **Fondo para el Cuidado Mental** para recibir aportaciones voluntarias únicas en pesos mexicanos (MXN) destinadas a cuatro rubros: *Valoraciones*, *Tratamientos*, *Estancia residencial* y *Donde más se necesite*. En el entorno de prototipo privado solo se realizan pruebas técnicas en simulación local (y PayPal Sandbox cuando se configure) con datos ficticios, sin cargos reales ni recopilación de datos personales reales.",
         },
         {
           tipo: "ul" as const,

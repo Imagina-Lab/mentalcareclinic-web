@@ -11,19 +11,27 @@ test("el aviso v0.4 trae el responsable, la fecha, LuzMar y no publica marcadore
   const pagina = readFileSync(new URL("../src/pages/avisodeprivacidad.astro", import.meta.url), "utf8");
   assert.equal(fuente.includes("El amor lo-cura todo, A.C."), true);
   assert.equal(fuente.includes("asociación civil sin fines de lucro"), true);
-  assert.equal(fuente.includes("Última actualización: 22 de diciembre de 2026"), true);
+  assert.equal(fuente.includes("Última actualización: 30 de diciembre de 2026"), true);
+  assert.equal(fuente.includes("Última actualización: 22 de diciembre de 2026"), false);
   assert.equal(fuente.includes("Última actualización: 24 de diciembre de 2026"), false);
   assert.equal(fuente.includes("Última actualización: 19 de diciembre de 2026"), false);
   assert.equal(fuente.includes("Fondo para el Cuidado Mental"), true);
   assert.equal(fuente.includes("PayPal"), true);
   assert.equal(fuente.includes("Cartas del patio"), true);
   assert.equal(fuente.includes("mcc_donaciones_demo"), true);
+  assert.equal(fuente.includes("Pruebas de PayPal · Sin cargos reales"), false);
   assert.equal(
     fuente.includes(
-      "Este sitio no tiene formularios de registro de pacientes, contacto ni expediente clínico; el único formulario del sitio es la suscripción voluntaria al boletín mensual en la sección «Publicaciones» (apartado 2.2).",
+      "Este sitio no tiene formularios de registro de pacientes, contacto ni expediente clínico. Los únicos formularios del sitio son la suscripción voluntaria al boletín mensual en la sección «Publicaciones» (apartado 2.2) y el de donaciones en la sección «Donaciones» (apartado 2.3).",
     ),
     true,
   );
+  for (const linea of fuente.split("\n")) {
+    if (!/donacion/i.test(linea) && !linea.includes("PayPal")) continue;
+    if (linea.includes("apartado 2.2") && !linea.includes("apartado 2.3")) {
+      assert.fail(`una mención de donaciones o PayPal apunta a apartado 2.2: ${linea.trim()}`);
+    }
+  }
   assert.equal(fuente.includes("Este sitio no tiene formularios de registro, contacto ni expediente clínico."), false);
   assert.equal(fuente.includes("2.2 Boletín mensual de salud mental"), true);
   assert.equal(fuente.includes("2.3 Donaciones y PayPal (Fondo para el Cuidado Mental y Cartas del patio)"), true);
