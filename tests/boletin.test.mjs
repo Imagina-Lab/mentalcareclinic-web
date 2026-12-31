@@ -450,7 +450,7 @@ test("api/boletin y server/boletin no importan rutas terminadas en .ts", async (
     assert.equal(fuente.includes('.ts"') || fuente.includes(".ts'"), false, archivo);
   }
   const funciones = (await readdir(new URL("../api/", import.meta.url))).filter((nombre) => nombre.endsWith(".ts"));
-  assert.deepEqual(funciones.sort(), ["boletin.ts", "chat.ts"]);
+  assert.deepEqual(funciones.sort(), ["boletin.ts", "chat.ts", "donaciones-webhook.ts", "donaciones.ts"]);
 });
 
 test("la plantilla mide 600 px y el generador no deja marcadores en la copia de revisión", async () => {

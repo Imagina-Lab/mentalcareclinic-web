@@ -102,6 +102,7 @@ export const navegacion = [
   { href: "/estancia-residencial", label: "Estancia Residencial" },
   { href: "/consulta-externa", label: "Consulta Externa" },
   { href: "/publicaciones", label: "Publicaciones" },
+  { href: "/donaciones", label: "Donaciones" },
 ] as const;
 
 export const rutasPublicas = [
@@ -185,7 +186,7 @@ export function unidadesDe(alcance: AlcancePagina): Unidad[] {
 
 export function alcanceDeRuta(path: string): AlcancePagina {
   const limpia = path.split("?")[0].replace(/\/+$/, "") || "/";
-  if (limpia === "/" || limpia === "/avisodeprivacidad" || limpia === "/404") return "ambas";
+  if (limpia === "/" || limpia === "/avisodeprivacidad" || limpia === "/404" || limpia === "/donaciones") return "ambas";
   if (limpia === "/publicaciones" || limpia.startsWith("/publicaciones/")) return "ambas";
   if (limpia === "/estancia-residencial") return "residencial";
   if (limpia === "/consulta-externa") return "consulta";

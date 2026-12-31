@@ -1,0 +1,33 @@
+---
+import { donaciones } from "../content/donaciones";
+---
+<div class="don-luzmar" data-luzmar>
+  <button type="button" class="btn btn-secondary don-luzmar-abrir" data-luzmar-abrir aria-expanded="false" aria-controls="luzmar-donaciones-panel">
+    {donaciones.luzmar.abrir}
+  </button>
+  <section
+    class="don-luzmar-panel"
+    id="luzmar-donaciones-panel"
+    data-luzmar-panel
+    hidden
+    aria-labelledby="luzmar-donaciones-titulo"
+  >
+    <div class="don-luzmar-barra">
+      <h2 id="luzmar-donaciones-titulo">{donaciones.luzmar.titulo}</h2>
+      <button type="button" class="btn btn-secondary" data-luzmar-cerrar>{donaciones.luzmar.cerrar}</button>
+    </div>
+    <p>{donaciones.luzmar.aviso}</p>
+    <div class="don-luzmar-acciones">
+      <button type="button" class="btn btn-secondary" data-luzmar-tema="fondo">Cómo funciona el fondo</button>
+      <button type="button" class="btn btn-secondary" data-luzmar-tema="destinos">Los cuatro destinos</button>
+      <button type="button" class="btn btn-secondary" data-luzmar-tema="fiscal">Comisiones y situación fiscal</button>
+      <button type="button" class="btn btn-secondary" data-luzmar-tema="privacidad">Privacidad</button>
+      <button type="button" class="btn btn-secondary" data-luzmar-tema="cartas">Cartas del patio</button>
+      <button type="button" class="btn btn-secondary" data-luzmar-tema="canales">Canales institucionales</button>
+    </div>
+    <p class="don-luzmar-respuesta" data-luzmar-respuesta role="status"></p>
+    <p>
+      Consulte el <a href="/avisodeprivacidad">Aviso de privacidad</a>.
+    </p>
+  </section>
+</div>

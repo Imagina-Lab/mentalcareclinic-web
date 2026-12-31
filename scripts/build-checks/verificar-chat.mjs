@@ -127,10 +127,10 @@ async function main() {
     if (!aviso.includes("LuzMar") || !aviso.includes("no solicita nombre de pila ni ningún otro dato personal")) {
       fallas.push("con el chat activo, el aviso debe identificar a LuzMar y decir que no solicita datos personales");
     }
-    if (!aviso.includes("Última actualización: 22 de diciembre de 2026")) {
-      fallas.push("con el chat activo, el aviso debe llevar la fecha v0.3");
+    if (!aviso.includes("Última actualización: 30 de diciembre de 2026")) {
+      fallas.push("con el chat activo, el aviso debe llevar la fecha v0.4");
     }
-    if (!aviso.includes("Este sitio no tiene formularios de registro de pacientes, contacto ni expediente clínico; el único formulario del sitio es la suscripción voluntaria al boletín mensual en la sección «Publicaciones» (apartado 2.2).")) {
+    if (!aviso.includes("Este sitio no tiene formularios de registro de pacientes, contacto ni expediente clínico. Los únicos formularios del sitio son la suscripción voluntaria al boletín mensual en la sección «Publicaciones» (apartado 2.2) y el de donaciones en la sección «Donaciones» (apartado 2.3).")) {
       fallas.push("con el chat activo, el aviso debe conservar la frase de canales sin formularios");
     }
   } else {
@@ -146,10 +146,10 @@ async function main() {
     if (aviso.includes("OpenAI") || aviso.includes("Chat informativo")) {
       fallas.push("con el chat apagado, el aviso no debe mencionar OpenAI ni Chat informativo");
     }
-    if (!aviso.includes("Última actualización: 22 de diciembre de 2026")) {
-      fallas.push("con el chat apagado, el aviso debe llevar la fecha v0.3");
+    if (!aviso.includes("Última actualización: 30 de diciembre de 2026")) {
+      fallas.push("con el chat apagado, el aviso debe llevar la fecha v0.4");
     }
-    if (!aviso.includes("Este sitio no tiene formularios de registro de pacientes, contacto ni expediente clínico; el único formulario del sitio es la suscripción voluntaria al boletín mensual en la sección «Publicaciones» (apartado 2.2).")) {
+    if (!aviso.includes("Este sitio no tiene formularios de registro de pacientes, contacto ni expediente clínico. Los únicos formularios del sitio son la suscripción voluntaria al boletín mensual en la sección «Publicaciones» (apartado 2.2) y el de donaciones en la sección «Donaciones» (apartado 2.3).")) {
       fallas.push("con el chat apagado, el aviso debe conservar la frase de canales sin formularios");
     }
   }

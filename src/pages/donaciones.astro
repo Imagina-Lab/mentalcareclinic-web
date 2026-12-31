@@ -1,0 +1,255 @@
+---
+import Base from "../layouts/Base.astro";
+import CartasPatioPanel from "../components/CartasPatioPanel.astro";
+import LuzMarDonaciones from "../components/LuzMarDonaciones.astro";
+import { alcanceDeRuta } from "../config/site";
+import { distintivoPrueba, donaciones } from "../content/donaciones";
+---
+<Base
+  title={donaciones.title}
+  description={donaciones.description}
+  path="/donaciones"
+  alcance={alcanceDeRuta("/donaciones")}
+  whatsappMessage={donaciones.whatsappMessage}
+  noindex
+>
+  <div class="page page-donaciones" data-donaciones>
+    <p class="don-distintivo" data-distintivo>{distintivoPrueba}</p>
+
+    <section class="don-portada wrap" data-paso="seleccion">
+      <div class="don-portada-texto">
+        <p class="don-rotulo">{donaciones.eyebrow}</p>
+        <h1 tabindex="-1">{donaciones.h1}</h1>
+        <p class="don-subtitulo">{donaciones.subtitulo}</p>
+      </div>
+      <figure class="don-foto">
+        <img
+          src="/instalaciones/mcc-consultorio-800.webp"
+          srcset="/instalaciones/mcc-consultorio-480.webp 480w, /instalaciones/mcc-consultorio-800.webp 800w, /instalaciones/mcc-consultorio-1200.webp 1200w"
+          sizes="(min-width: 768px) 280px, calc(100vw - 2rem)"
+          width="800"
+          height="800"
+          alt={donaciones.fotoAlt}
+          decoding="async"
+        />
+        <figcaption>{donaciones.fotoLeyenda}</figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap don-seleccion" aria-labelledby="don-pregunta" data-paso="seleccion">
+      <h2 id="don-pregunta">{donaciones.pregunta}</h2>
+      <div class="don-rubros" role="radiogroup" aria-labelledby="don-pregunta">
+        {
+          donaciones.rubros.map((rubro) => (
+            <label class="don-tarjeta">
+              <input type="radio" name="rubro" value={rubro.id} data-rubro={rubro.id} />
+              <span class="don-tarjeta-cuerpo">
+                <span class="don-tarjeta-titulo">{rubro.titulo}</span>
+                <span class="don-tarjeta-texto">{rubro.texto}</span>
+                <span class="don-tarjeta-insignia" data-rubro-insignia={rubro.id} hidden>Destino cubierto</span>
+                <span class="don-tarjeta-estado" data-rubro-estado={rubro.id}>Saldo de prueba: $0,000.00</span>
+              </span>
+            </label>
+          ))
+        }
+      </div>
+      <p class="don-monto">
+        <label for="don-monto">Monto de prueba en pesos mexicanos (MXN)</label>
+        <input id="don-monto" data-monto type="text" inputmode="decimal" autocomplete="off" />
+      </p>
+      <p class="don-aviso-cubierto" data-aviso-cubierto hidden></p>
+      <div class="don-revisar-fila">
+        <button type="button" class="btn btn-primary don-pildora" data-revisar>{donaciones.revisar}</button>
+        <p class="don-leyenda">{donaciones.leyendaPrivacidad}</p>
+      </div>
+      <p class="don-atajos">
+        {
+          donaciones.enlacesRapidos.map((enlace, indice) => (
+            <>
+              {indice > 0 && <span aria-hidden="true"> · </span>}
+              <a href={enlace.href}>{enlace.texto}</a>
+            </>
+          ))
+        }
+      </p>
+      <p class="don-estado" data-estado-seleccion role="status"></p>
+    </section>
+
+    <section class="wrap don-revision" data-paso="revision" hidden>
+      <h2 tabindex="-1">Revisión de su aportación</h2>
+      <dl class="don-resumen">
+        <div><dt>Destino</dt><dd data-rev-destino></dd></div>
+        <div><dt>Importe</dt><dd data-rev-monto></dd></div>
+        <div><dt>Moneda</dt><dd>MXN</dd></div>
+        <div><dt>Quién recibe los fondos</dt><dd>El amor lo-cura todo, A.C. (MentalCareClinic)</dd></div>
+        <div><dt>Comisiones</dt><dd>En esta etapa piloto la asociación absorbe las comisiones con recursos propios.</dd></div>
+        <div><dt>Tratamiento fiscal</dt><dd>No se promete deducibilidad ni CFDI de donativo deducible. Situación sujeta a validación fiscal y de oficio del SAT.</dd></div>
+        <div><dt>Cancelación o devolución</dt><dd>Puede cancelar antes de confirmar. El reembolso posterior se revisa por el canal institucional.</dd></div>
+      </dl>
+      <p>{donaciones.resumenBoton}</p>
+      <p>
+        Consulte las <a href="#condiciones-completas">condiciones completas</a>, la
+        <a href="#politica-cancelaciones-reembolsos">política de cancelaciones y reembolsos</a>, el
+        <a href="/avisodeprivacidad">Aviso de privacidad</a> y el
+        <a href="https://www.paypal.com/mx/legalhub/paypal/privacy-full">Aviso de Privacidad de PayPal México</a>.
+      </p>
+
+      <section class="don-aviso" aria-labelledby="bloque-a-titulo">
+        <h3 id="bloque-a-titulo">{donaciones.bloqueA.titulo}</h3>
+        <p>{donaciones.bloqueA.responsable}</p>
+        <p>{donaciones.bloqueA.finalidadesNecesarias}</p>
+        <p>{donaciones.bloqueA.finalidadesOpcionales}</p>
+        <p>{donaciones.bloqueA.arco}</p>
+        <p>
+          Consulte el <a href="/avisodeprivacidad">Aviso de privacidad integral</a> completo antes de continuar.
+        </p>
+      </section>
+
+      <div class="don-acciones">
+        <button type="button" class="btn btn-secondary" data-volver>Volver y editar</button>
+        <button type="button" class="btn btn-secondary" data-cancelar-revision>Cancelar</button>
+        <button type="button" class="btn btn-primary" data-continuar-paypal>Continuar</button>
+      </div>
+    </section>
+
+    <section class="wrap don-paypal" data-paso="paypal" hidden>
+      <h2 tabindex="-1">Confirmación de prueba</h2>
+      <section class="don-aviso" aria-labelledby="bloque-b-titulo">
+        <h3 id="bloque-b-titulo">{donaciones.bloqueB.titulo}</h3>
+        <p>{donaciones.bloqueB.intro}</p>
+        <p>{donaciones.bloqueB.paypal}</p>
+        <p>{donaciones.bloqueB.asociacion}</p>
+        <p>
+          Antes de continuar, consulte el <a href="/avisodeprivacidad">Aviso de privacidad integral de MentalCareClinic</a>
+          y el <a href="https://www.paypal.com/mx/legalhub/paypal/privacy-full">Aviso de Privacidad oficial de PayPal México</a>.
+        </p>
+        <p>{donaciones.bloqueB.prototipo}</p>
+      </section>
+      <p>En esta simulación local no se abre una ventana de PayPal ni se piden datos de pago. Elija el resultado de prueba:</p>
+      <div class="don-acciones">
+        <button type="button" class="btn btn-primary" data-resultado="exito">Donar con PayPal</button>
+        <button type="button" class="btn btn-secondary" data-resultado="cancelar">Cancelar</button>
+        <button type="button" class="btn btn-secondary" data-resultado="rechazar">Simular rechazo</button>
+        <button type="button" class="btn btn-secondary" data-resultado="en_revision">Simular aportación en revisión</button>
+        <button type="button" class="btn btn-secondary" data-resultado="monto_incorrecto">Simular monto incorrecto</button>
+        <button type="button" class="btn btn-secondary" data-resultado="receptor_incorrecto">Simular receptor incorrecto</button>
+        <button type="button" class="btn btn-secondary" data-volver>Volver y editar</button>
+      </div>
+      <p class="don-estado" data-estado-paypal role="status"></p>
+    </section>
+
+    <section class="wrap don-resultado" data-paso="resultado" hidden>
+      <h2 data-resultado-titulo tabindex="-1">Resultado de la prueba</h2>
+      <p data-resultado-mensaje></p>
+      <p data-resultado-aclaracion></p>
+      <dl class="don-resumen">
+        <div><dt>Folio</dt><dd data-res-folio></dd></div>
+        <div><dt>Destino</dt><dd data-res-destino></dd></div>
+        <div><dt>Monto</dt><dd data-res-monto></dd></div>
+        <div><dt>Estado</dt><dd data-res-estado data-estado=""></dd></div>
+      </dl>
+      <div class="don-acciones">
+        <button type="button" class="btn btn-secondary" data-consultar-orden>Consultar estado</button>
+        <button type="button" class="btn btn-secondary" data-reembolsar hidden>Simular reembolso</button>
+        <button type="button" class="btn btn-secondary" data-webhook-tardio hidden>Simular aviso tardío</button>
+        <button type="button" class="btn btn-secondary" data-webhook-duplicado hidden>Simular aviso duplicado</button>
+        <button type="button" class="btn btn-primary" data-volver-inicio>Volver a la selección</button>
+      </div>
+      <section class="don-cartas" id="cartas-del-patio" data-cartas-donante hidden>
+        <h2>Cartas del patio</h2>
+        <p>Esta opción aparece solo después de confirmar la aportación y fuera del flujo de pago. No es una recompensa por donar.</p>
+        <p>
+          <label class="don-casilla">
+            <input type="checkbox" id="cartas-permiso" data-cartas-casilla />
+            <span>Me gustaría recibir una carta o una imagen de una obra si alguien decide compartirla.</span>
+          </label>
+        </p>
+        <ul>
+          <li>Participar es opcional y no influye en su aportación. Puede no haber mensaje.</li>
+          <li>No se identifica a la persona apoyada. Aportar no da derecho a contactar a alguien.</li>
+          <li>Retirar el permiso detiene futuros envíos. Una copia ya recibida no puede recuperarse con certeza.</li>
+        </ul>
+        <p>
+          Consulte el <a href="/avisodeprivacidad">Aviso de privacidad integral</a>.
+        </p>
+        <div class="don-acciones">
+          <button type="button" class="btn btn-secondary" data-cartas-guardar>Guardar preferencia</button>
+          <button type="button" class="btn btn-secondary" data-cartas-omitir>Omitir</button>
+          <button type="button" class="btn btn-secondary" data-cartas-retirar>Retirar mi permiso</button>
+        </div>
+        <p class="don-estado" data-cartas-donante-estado role="status"></p>
+      </section>
+    </section>
+
+    <CartasPatioPanel />
+
+    <section class="wrap block" id="como-se-usa">
+      <h2>{donaciones.comoSeUsa.titulo}</h2>
+      {donaciones.comoSeUsa.parrafos.map((texto) => <p>{texto}</p>)}
+    </section>
+
+    <section class="wrap block" id="informes-del-fondo">
+      <h2>{donaciones.informe.titulo}</h2>
+      <p class="don-cifras-rotulo">{donaciones.informe.rotulo}</p>
+      <dl class="don-informe">
+        <div><dt>Saldo inicial</dt><dd>{donaciones.informe.saldoInicial}</dd></div>
+        <div><dt>Aportaciones</dt><dd>{donaciones.informe.aportaciones}</dd></div>
+        <div><dt>Apoyos asignados</dt><dd>{donaciones.informe.apoyos}</dd></div>
+        <div><dt>Saldo final</dt><dd>{donaciones.informe.saldoFinal}</dd></div>
+      </dl>
+      <p>{donaciones.informe.nota}</p>
+    </section>
+
+    <section class="wrap block" id="condiciones-completas">
+      <h2>Condiciones completas de donación</h2>
+      <ol>
+        {donaciones.condiciones.map((texto) => <li>{texto}</li>)}
+      </ol>
+    </section>
+
+    <section class="wrap block" id="politica-cancelaciones-reembolsos">
+      <h2>Política de cancelaciones y reembolsos</h2>
+      <ol>
+        {donaciones.cancelaciones.map((texto) => <li>{texto}</li>)}
+      </ol>
+    </section>
+
+    <section class="wrap block" id="aclaracion-fiscal">
+      <h2>Aclaración fiscal</h2>
+      {donaciones.fiscal.map((texto) => <p>{texto}</p>)}
+    </section>
+
+    <section class="wrap block" id="preguntas-frecuentes">
+      <h2>Preguntas frecuentes</h2>
+      {
+        donaciones.faq.map((item) => (
+          <article class="don-faq">
+            <h3>{item.p}</h3>
+            <p>
+              {item.r}
+              {item.p.includes("ARCO") && (
+                <>
+                  {" "}
+                  Consulte el <a href="/avisodeprivacidad">Aviso de privacidad integral</a>.
+                </>
+              )}
+            </p>
+          </article>
+        ))
+      }
+    </section>
+
+    <section class="wrap block don-demo" id="controles-demo">
+      <h2>Controles de la demostración</h2>
+      <p>Estas acciones solo afectan el estado ficticio de esta prueba.</p>
+      <div class="don-acciones">
+        <button type="button" class="btn btn-secondary" data-cubrir="valoraciones">Simular Valoraciones cubierto</button>
+        <button type="button" class="btn btn-secondary" data-cubrir="tratamientos">Simular Tratamientos cubierto</button>
+        <button type="button" class="btn btn-secondary" data-reiniciar>Reiniciar demo</button>
+      </div>
+    </section>
+
+    <LuzMarDonaciones />
+  </div>
+  <script src="/donaciones.js" defer></script>
+</Base>
