@@ -222,6 +222,7 @@ function sincronizarH1(nombre) {
 function mostrarPaso(nombre, opciones = {}) {
   const caja = raiz();
   if (!caja) return;
+  if (noDisponible && nombre !== "seleccion" && nombre !== "paypal") nombre = "seleccion";
   sincronizarH1(nombre);
   for (const nodo of caja.querySelectorAll("[data-paso]")) {
     if (!(nodo instanceof HTMLElement)) continue;
@@ -273,8 +274,32 @@ function mostrarAviso(visible) {
   if (visible) nodo.textContent = AVISO_NO_DISPONIBLE;
 }
 
+function llevarAlAviso() {
+  const nodo = document.querySelector("[data-aviso-donaciones]");
+  if (!(nodo instanceof HTMLElement)) return;
+  mostrarAviso(true);
+  if (!nodo.hasAttribute("tabindex")) nodo.setAttribute("tabindex", "-1");
+  const html = document.documentElement;
+  html.classList.add("aterrizando");
+  window.scrollTo({ top: 0, behavior: "instant" });
+  nodo.focus({ preventScroll: true });
+  const turno = ++turnoScrollPaso;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      if (turno !== turnoScrollPaso) return;
+      window.scrollTo({ top: 0, behavior: "instant" });
+      nodo.focus({ preventScroll: true });
+      html.classList.remove("aterrizando");
+    });
+  });
+}
+
 function avisoServidor() {
   mostrarAviso(true);
+}
+
+function avisoNoDisponibleVisible() {
+  llevarAlAviso();
 }
 
 function marcarNoDisponible() {
@@ -291,9 +316,21 @@ function marcarNoDisponible() {
   document.querySelectorAll("[data-rubro-estado]").forEach((nodo) => {
     nodo.textContent = SALDO_NO_DISPONIBLE;
   });
+  const revisar = document.querySelector("[data-revisar]");
+  if (revisar instanceof HTMLElement) revisar.hidden = true;
   const continuar = document.querySelector("[data-continuar-paypal]");
-  if (continuar instanceof HTMLButtonElement) continuar.disabled = true;
+  if (continuar instanceof HTMLElement) continuar.hidden = true;
+  const cancelar = document.querySelector("[data-cancelar-revision]");
+  if (cancelar instanceof HTMLElement) cancelar.hidden = true;
+  pintarPrototipo(true);
   mostrarAviso(true);
+}
+
+function pintarPrototipo(sandbox) {
+  const prototipo = document.querySelector("[data-prototipo]");
+  if (!(prototipo instanceof HTMLElement)) return;
+  const texto = sandbox ? prototipo.getAttribute("data-prototipo-sandbox") : prototipo.getAttribute("data-prototipo-simulado");
+  if (texto) prototipo.textContent = texto;
 }
 
 function aplicarModo(cuerpo) {
@@ -302,21 +339,20 @@ function aplicarModo(cuerpo) {
   pintarRotulo(cuerpo);
   const sandbox = modoServidor === "sandbox";
   document.querySelectorAll("[data-simulacion]").forEach((nodo) => {
-    if (nodo instanceof HTMLElement) nodo.hidden = sandbox;
+    if (nodo instanceof HTMLElement) nodo.hidden = modoServidor !== "simulado";
   });
   const continuar = document.querySelector("[data-continuar-sandbox]");
   if (continuar instanceof HTMLElement) continuar.hidden = !sandbox;
+  const revisar = document.querySelector("[data-revisar]");
+  if (revisar instanceof HTMLElement) revisar.hidden = false;
   const avance = document.querySelector("[data-continuar-paypal]");
-  if (avance instanceof HTMLButtonElement) avance.disabled = false;
+  if (avance instanceof HTMLElement) avance.hidden = false;
+  const cancelar = document.querySelector("[data-cancelar-revision]");
+  if (cancelar instanceof HTMLElement) cancelar.hidden = false;
+  const reintento = document.querySelector("[data-reintentar-captura]");
+  if (reintento instanceof HTMLElement) reintento.hidden = true;
   mostrarAviso(false);
-  const prototipo = document.querySelector("[data-prototipo]");
-  const rotulo = typeof cuerpo?.rotulo === "string" ? cuerpo.rotulo.trim() : "";
-  if (prototipo && rotulo) {
-    prototipo.textContent = prototipo.textContent.replace(
-      /«(?:Pruebas de PayPal|Sandbox) · Sin cargos reales»/,
-      `«${rotulo}»`,
-    );
-  }
+  pintarPrototipo(sandbox);
 }
 
 async function continuarSandbox() {
@@ -331,6 +367,11 @@ async function continuarSandbox() {
       idempotencyKey: claveIdempotente("crear"),
     });
     pintarRotulo(crear.cuerpo);
+    if (crear.red || crear.respuesta.status === 503) {
+      marcarNoDisponible();
+      avisoNoDisponibleVisible();
+      return;
+    }
     if (crear.respuesta.status === 409) {
       descartarOrden();
       claveIdempotente("crear");
@@ -363,29 +404,83 @@ async function continuarSandbox() {
   }
 }
 
-async function regresarDePayPal() {
-  const params = new URLSearchParams(window.location.search);
-  const paypal = params.get("paypal");
-  const token = params.get("token") || "";
-  if (paypal !== "retorno" && paypal !== "cancelado") return false;
-  if (!token) {
+function montoGuardado(sel) {
+  const monto = Number(sel.montoMxn ?? sel.monto);
+  return Number.isFinite(monto) && monto > 0 ? monto : null;
+}
+
+function recuperarServicio() {
+  noDisponible = false;
+  const revisar = document.querySelector("[data-revisar]");
+  if (revisar instanceof HTMLElement) revisar.hidden = false;
+  const avance = document.querySelector("[data-continuar-paypal]");
+  if (avance instanceof HTMLElement) avance.hidden = false;
+  const cancelar = document.querySelector("[data-cancelar-revision]");
+  if (cancelar instanceof HTMLElement) cancelar.hidden = false;
+  mostrarAviso(false);
+}
+
+function mostrarResultadoServidor(cuerpo) {
+  recuperarServicio();
+  window.history.replaceState({}, "", "/donaciones");
+  pintarRotulo(cuerpo);
+  if (!cuerpo?.operacion) return false;
+  pintarResultado(cuerpo);
+  aplicarRubros(cuerpo);
+  pintarCartas(cuerpo?.cartas);
+  return true;
+}
+
+function prepararReintentoCaptura() {
+  mostrarPaso("paypal", { enfocar: false });
+  const sandbox = document.querySelector("[data-continuar-sandbox]");
+  if (sandbox instanceof HTMLElement) sandbox.hidden = true;
+  const reintento = document.querySelector("[data-reintentar-captura]");
+  if (reintento instanceof HTMLElement) reintento.hidden = false;
+  avisoNoDisponibleVisible();
+}
+
+async function consultarRetorno(token) {
+  const consulta = await apiGet(token);
+  if (consulta.red || consulta.respuesta.status === 503) {
+    marcarNoDisponible();
+    avisoNoDisponibleVisible();
+    return true;
+  }
+  if (!consulta.respuesta.ok || !consulta.cuerpo?.operacion) {
     avisoServidor();
     mostrarPaso("paypal");
     return true;
   }
-  const sel = leerSeleccion();
-  const captura = {
-    accion: paypal === "cancelado" ? "cancelar_orden" : "capturar_orden",
-    ordenId: token,
-  };
-  if (paypal === "retorno") {
-    captura.rubro = sel.rubro;
-    captura.montoMxn = Number(sel.montoMxn ?? sel.monto);
+  const operacion = consulta.cuerpo.operacion;
+  if (operacion.estado === "creada" || operacion.estado === "aprobada") {
+    recuperarServicio();
+    mostrarOrdenPendiente(operacion);
+    return true;
   }
-  const hecho = await apiPost(captura);
-  if (hecho.red) {
-    avisoServidor();
-    mostrarPaso("paypal");
+  mostrarResultadoServidor(consulta.cuerpo);
+  return true;
+}
+
+async function capturarRetorno() {
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get("token") || "";
+  const sel = leerSeleccion();
+  const monto = montoGuardado(sel);
+  if (!token || !sel.rubro || monto == null) return consultarRetorno(token);
+  const hecho = await apiPost({
+    accion: "capturar_orden",
+    ordenId: token,
+    rubro: sel.rubro,
+    montoMxn: monto,
+  });
+  if (hecho.red || hecho.respuesta.status === 503) {
+    marcarNoDisponible();
+    prepararReintentoCaptura();
+    return true;
+  }
+  if (hecho.respuesta.status === 422 && hecho.cuerpo?.operacion) {
+    mostrarResultadoServidor(hecho.cuerpo);
     return true;
   }
   if (hecho.respuesta.status === 400 || hecho.respuesta.status === 409) {
@@ -401,14 +496,44 @@ async function regresarDePayPal() {
     mostrarPaso("paypal");
     return true;
   }
-  window.history.replaceState({}, "", "/donaciones");
-  pintarRotulo(hecho.cuerpo);
-  if (hecho.cuerpo?.operacion) {
-    pintarResultado(hecho.cuerpo);
-    aplicarRubros(hecho.cuerpo);
-    pintarCartas(hecho.cuerpo?.cartas);
+  if (mostrarResultadoServidor(hecho.cuerpo)) return true;
+  avisoServidor();
+  mostrarPaso("paypal");
+  return true;
+}
+
+async function regresarDePayPal() {
+  const params = new URLSearchParams(window.location.search);
+  const paypal = params.get("paypal");
+  const token = params.get("token") || "";
+  if (paypal !== "retorno" && paypal !== "cancelado") return false;
+  if (!token) {
+    avisoServidor();
+    mostrarPaso("paypal");
     return true;
   }
+  if (paypal === "retorno") return capturarRetorno();
+  const hecho = await apiPost({ accion: "cancelar_orden", ordenId: token });
+  if (hecho.red || hecho.respuesta.status === 503) {
+    marcarNoDisponible();
+    avisoNoDisponibleVisible();
+    mostrarPaso("paypal", { enfocar: false });
+    return true;
+  }
+  if (hecho.respuesta.status === 400 || hecho.respuesta.status === 409) {
+    descartarOrden();
+    claveIdempotente("crear");
+    window.history.replaceState({}, "", "/donaciones");
+    avisoServidor();
+    mostrarPaso("paypal");
+    return true;
+  }
+  if (!hecho.respuesta.ok) {
+    avisoServidor();
+    mostrarPaso("paypal");
+    return true;
+  }
+  if (mostrarResultadoServidor(hecho.cuerpo)) return true;
   avisoServidor();
   mostrarPaso("paypal");
   return true;
@@ -501,8 +626,8 @@ function pintarResultado(cuerpo) {
     if (aclaracion) aclaracion.textContent = "Consulte el estado antes de intentar de nuevo. Esta prueba no acredita saldo.";
     if (cartas instanceof HTMLElement) cartas.hidden = true;
     if (reembolso instanceof HTMLElement) reembolso.hidden = true;
-    if (tardio instanceof HTMLElement) tardio.hidden = false;
-    if (duplicado instanceof HTMLElement) duplicado.hidden = false;
+    if (tardio instanceof HTMLElement) tardio.hidden = modoServidor !== "simulado";
+    if (duplicado instanceof HTMLElement) duplicado.hidden = modoServidor !== "simulado";
   } else if (op.estado === "cancelada") {
     if (titulo) titulo.textContent = "Aportación cancelada";
     if (mensaje instanceof HTMLElement) {
@@ -581,6 +706,7 @@ function pintarCartas(cartas) {
 }
 
 async function revisar() {
+  if (noDisponible) return;
   const estado = document.querySelector("[data-estado-seleccion]");
   const elegido = document.querySelector('input[name="rubro"]:checked');
   const montoCampo = document.querySelector("[data-monto]");
@@ -755,6 +881,7 @@ function iniciar() {
   caja.querySelector("[data-cancelar-revision]")?.addEventListener("click", () => mostrarPaso("seleccion"));
   caja.querySelector("[data-continuar-paypal]")?.addEventListener("click", () => continuarPaypal());
   caja.querySelector("[data-continuar-sandbox]")?.addEventListener("click", () => continuarSandbox());
+  caja.querySelector("[data-reintentar-captura]")?.addEventListener("click", () => capturarRetorno());
   caja.querySelectorAll("[data-resultado]").forEach((boton) => {
     boton.addEventListener("click", () => resolver(boton.getAttribute("data-resultado") || "exito"));
   });
@@ -855,16 +982,21 @@ function iniciar() {
 
   iniciarLuzMar();
   const cargar = async () => {
-    const { respuesta, cuerpo, red } = await apiGet();
-    if (red || !respuesta.ok || (cuerpo?.modo !== "sandbox" && cuerpo?.modo !== "simulado")) {
-      marcarNoDisponible();
-      return;
+    document.documentElement.classList.add("don-espera");
+    try {
+      const { respuesta, cuerpo, red } = await apiGet();
+      if (red || !respuesta.ok || (cuerpo?.modo !== "sandbox" && cuerpo?.modo !== "simulado")) {
+        marcarNoDisponible();
+        return;
+      }
+      aplicarModo(cuerpo);
+      aplicarRubros(cuerpo);
+      const volvio = modoServidor === "sandbox" ? await regresarDePayPal() : false;
+      if (!volvio) restaurarSeleccion();
+      pintarCartas(cuerpo?.cartas);
+    } finally {
+      document.documentElement.classList.remove("don-espera");
     }
-    aplicarModo(cuerpo);
-    aplicarRubros(cuerpo);
-    const volvio = modoServidor === "sandbox" ? await regresarDePayPal() : false;
-    if (!volvio) restaurarSeleccion();
-    pintarCartas(cuerpo?.cartas);
   };
   cargar();
   window.addEventListener("pageshow", (evento) => {

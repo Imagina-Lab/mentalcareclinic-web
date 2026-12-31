@@ -5,6 +5,8 @@ export const distintivoSandbox = "Sandbox · Sin cargos reales";
 export const avisoNoDisponible =
   "Las donaciones no están disponibles en este momento. Por favor, intente de nuevo más tarde.";
 export const saldoNoDisponible = "Saldo no disponible";
+export const reintentarCaptura = "Intentar de nuevo";
+export const prototipoSandbox = "Esta es una prueba en PayPal Sandbox: no se hará ningún cargo real.";
 
 export const donaciones = {
   title: "Donaciones | MentalCareClinic",
@@ -85,7 +87,7 @@ export const donaciones = {
     asociacion:
       "Qué recibe MentalCareClinic de PayPal: únicamente la confirmación del pago (identificador de operación, fecha, monto, moneda, comisiones, importe neto, estado, referencia interna del rubro elegido y, según su cuenta PayPal, su nombre y correo electrónico) para conciliar el fondo y emitir su acuse. Nunca enviamos a PayPal datos clínicos ni identidades de personas apoyadas.",
     prototipo:
-      "En este prototipo privado identificado como «Pruebas de PayPal · Sin cargos reales», las pruebas se realizan en simulación local (y PayPal Sandbox cuando se configure) con datos ficticios; no se generan cargos reales ni se recopilan datos personales reales.",
+      "En este prototipo privado identificado como «Pruebas de PayPal · Sin cargos reales», las pruebas se realizan en simulación local con datos ficticios; no se generan cargos reales ni se recopilan datos personales reales.",
   },
   condiciones: [
     "Entidad receptora: Las aportaciones del Fondo para el Cuidado Mental son recibidas y administradas por El amor lo-cura todo, A.C., asociación civil sin fines de lucro que opera bajo los nombres comerciales MentalCareClinic - Consulta Externa y MentalCareClinic - Estancia Residencial, en Tuxtla Gutiérrez, Chiapas.",

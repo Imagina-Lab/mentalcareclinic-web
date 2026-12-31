@@ -1727,12 +1727,32 @@ a.mapa-enlace {
   line-height: 1.6;
 }
 
-.don-revision h1,
-.don-paypal h1,
-.don-resultado h1 {
+.don-revision :is(h1, h2),
+.don-paypal :is(h1, h2),
+.don-resultado :is(h1, h2) {
   max-width: none;
   font-size: 1.6rem;
   text-align: left;
+}
+
+@media (min-width: 768px) {
+  .don-revision :is(h1, h2),
+  .don-paypal :is(h1, h2),
+  .don-resultado :is(h1, h2) {
+    font-size: 1.875rem;
+  }
+}
+
+@media (min-width: 1080px) {
+  .don-revision :is(h1, h2),
+  .don-paypal :is(h1, h2),
+  .don-resultado :is(h1, h2) {
+    font-size: 2.15rem;
+  }
+}
+
+html.don-espera .page-donaciones {
+  visibility: hidden;
 }
 
 .don-portada h2 {
@@ -1777,7 +1797,7 @@ a.mapa-enlace {
   text-transform: uppercase;
 }
 
-.page-donaciones h1 {
+.don-portada h1 {
   text-align: left;
   max-width: 18ch;
 }

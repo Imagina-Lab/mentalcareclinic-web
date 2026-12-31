@@ -478,8 +478,11 @@ try {
   const rotulosPaypal = await distintivosVisibles(pagina);
   if (rotulosPaypal !== 1) fallar(`la confirmación muestra ${rotulosPaypal} rótulos de prueba`);
   const paypal = await pagina.locator("body").innerText();
-  if (!paypal.includes("simulación local (y PayPal Sandbox cuando se configure) con datos ficticios")) {
+  if (!paypal.includes("simulación local con datos ficticios")) {
     fallar("falta el ajuste del bloque B");
+  }
+  if (paypal.includes("PayPal Sandbox cuando se configure")) {
+    fallar("el bloque B simulado todavía menciona Sandbox");
   }
   if (!paypal.includes("Pruebas de PayPal · Sin cargos reales")) fallar("falta el distintivo en la confirmación");
 

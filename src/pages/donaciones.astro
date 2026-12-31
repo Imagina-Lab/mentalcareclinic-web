@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import CartasPatioPanel from "../components/CartasPatioPanel.astro";
 import LuzMarDonaciones from "../components/LuzMarDonaciones.astro";
 import { alcanceDeRuta } from "../config/site";
-import { avisoNoDisponible, distintivoPrueba, donaciones } from "../content/donaciones";
+import { avisoNoDisponible, distintivoPrueba, donaciones, prototipoSandbox, reintentarCaptura } from "../content/donaciones";
 ---
 <Base
   title={donaciones.title}
@@ -13,6 +13,9 @@ import { avisoNoDisponible, distintivoPrueba, donaciones } from "../content/dona
   whatsappMessage={donaciones.whatsappMessage}
   noindex
 >
+  <script is:inline>
+    document.documentElement.classList.add("don-espera");
+  </script>
   <div class="page page-donaciones" data-donaciones>
     <p class="don-distintivo" data-distintivo>{distintivoPrueba}</p>
     <p class="don-aviso-servicio" data-aviso-donaciones role="status" hidden>{avisoNoDisponible}</p>
@@ -124,17 +127,18 @@ import { avisoNoDisponible, distintivoPrueba, donaciones } from "../content/dona
           Antes de continuar, consulte el <a href="/avisodeprivacidad">Aviso de privacidad integral de MentalCareClinic</a>
           y el <a href="https://www.paypal.com/mx/legalhub/paypal/privacy-full">Aviso de Privacidad oficial de PayPal México</a>.
         </p>
-        <p data-prototipo>{donaciones.bloqueB.prototipo}</p>
+        <p data-prototipo data-prototipo-simulado={donaciones.bloqueB.prototipo} data-prototipo-sandbox={prototipoSandbox}>{donaciones.bloqueB.prototipo}</p>
       </section>
-      <p data-simulacion>En esta simulación local no se abre una ventana de PayPal ni se piden datos de pago. Elija el resultado de prueba:</p>
+      <p data-simulacion hidden>En esta simulación local no se abre una ventana de PayPal ni se piden datos de pago. Elija el resultado de prueba:</p>
       <div class="don-acciones">
         <button type="button" class="btn btn-primary" data-continuar-sandbox hidden>Continuar a PayPal (Sandbox)</button>
-        <button type="button" class="btn btn-primary" data-simulacion data-resultado="exito">Donar con PayPal</button>
-        <button type="button" class="btn btn-secondary" data-simulacion data-resultado="cancelar">Cancelar</button>
-        <button type="button" class="btn btn-secondary" data-simulacion data-resultado="rechazar">Simular rechazo</button>
-        <button type="button" class="btn btn-secondary" data-simulacion data-resultado="en_revision">Simular aportación en revisión</button>
-        <button type="button" class="btn btn-secondary" data-simulacion data-resultado="monto_incorrecto">Simular monto incorrecto</button>
-        <button type="button" class="btn btn-secondary" data-simulacion data-resultado="receptor_incorrecto">Simular receptor incorrecto</button>
+        <button type="button" class="btn btn-primary" data-reintentar-captura hidden>{reintentarCaptura}</button>
+        <button type="button" class="btn btn-primary" data-simulacion data-resultado="exito" hidden>Donar con PayPal</button>
+        <button type="button" class="btn btn-secondary" data-simulacion data-resultado="cancelar" hidden>Cancelar</button>
+        <button type="button" class="btn btn-secondary" data-simulacion data-resultado="rechazar" hidden>Simular rechazo</button>
+        <button type="button" class="btn btn-secondary" data-simulacion data-resultado="en_revision" hidden>Simular aportación en revisión</button>
+        <button type="button" class="btn btn-secondary" data-simulacion data-resultado="monto_incorrecto" hidden>Simular monto incorrecto</button>
+        <button type="button" class="btn btn-secondary" data-simulacion data-resultado="receptor_incorrecto" hidden>Simular receptor incorrecto</button>
         <button type="button" class="btn btn-secondary" data-volver>Volver y editar</button>
       </div>
       <p class="don-estado" data-estado-paypal role="status"></p>
@@ -241,7 +245,7 @@ import { avisoNoDisponible, distintivoPrueba, donaciones } from "../content/dona
       }
     </section>
 
-    <section class="wrap block don-demo" id="controles-demo" data-simulacion>
+    <section class="wrap block don-demo" id="controles-demo" data-simulacion hidden>
       <h2>Controles de la demostración</h2>
       <p>Estas acciones solo afectan el estado ficticio de esta prueba.</p>
       <div class="don-acciones">
