@@ -1751,8 +1751,21 @@ a.mapa-enlace {
   }
 }
 
+@keyframes don-espera-visible {
+  to {
+    visibility: visible;
+  }
+}
+
 html.don-espera .page-donaciones {
   visibility: hidden;
+  animation: don-espera-visible 0s 3s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.don-espera .page-donaciones {
+    animation: don-espera-visible 0s 3s forwards !important;
+  }
 }
 
 .don-portada h2 {

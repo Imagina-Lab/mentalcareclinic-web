@@ -125,6 +125,11 @@ function formatoMxn(valor) {
   return new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(valor);
 }
 
+function tiempoLimite() {
+  const prueba = Number(globalThis.__donacionesTimeoutMs);
+  return Number.isFinite(prueba) && prueba > 0 ? prueba : 10000;
+}
+
 async function pedir(url, opciones = {}) {
   const headers = { ...(opciones.headers || {}) };
   if (tokenEstado) headers["X-Donaciones-Estado"] = tokenEstado;
@@ -133,6 +138,7 @@ async function pedir(url, opciones = {}) {
       credentials: "same-origin",
       ...opciones,
       headers,
+      signal: AbortSignal.timeout(tiempoLimite()),
     });
     const nuevo = respuesta.headers.get("X-Donaciones-Estado");
     if (nuevo) tokenEstado = nuevo;

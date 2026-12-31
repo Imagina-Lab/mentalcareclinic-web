@@ -630,6 +630,76 @@ try {
     }
     await cerrar(contexto, servidor);
   }
+
+  {
+    const servidor = crearMock();
+    await new Promise((resolve) => servidor.listen(puerto, "127.0.0.1", resolve));
+    const contexto = await navegador.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+    const pagina = await contexto.newPage();
+    await pagina.route("**/donaciones.js", (route) => route.abort());
+    const inicio = Date.now();
+    await pagina.goto(`${origen}/donaciones`, { waitUntil: "domcontentloaded" });
+    let visible = false;
+    while (Date.now() - inicio < 3500) {
+      visible = await pagina.locator(".page-donaciones").evaluate((nodo) => getComputedStyle(nodo).visibility === "visible");
+      if (visible) break;
+      await pagina.waitForTimeout(100);
+    }
+    const ms = Date.now() - inicio;
+    if (!visible || ms > 3500) fallar(`script bloqueado: la página siguió oculta (${ms} ms)`);
+    if (!(await pagina.locator(".don-portada").isVisible())) fallar("script bloqueado: la portada no se ve");
+    if (!(await pagina.locator(".site-header").isVisible())) fallar("script bloqueado: el encabezado no se ve");
+    if (!(await pagina.locator("footer").isVisible())) fallar("script bloqueado: el pie no se ve");
+    console.log(`script bloqueado: visible en ${ms} ms`);
+    await contexto.close();
+    await new Promise((resolve) => servidor.close(resolve));
+  }
+
+  {
+    const servidor = crearMock();
+    await new Promise((resolve) => servidor.listen(puerto, "127.0.0.1", resolve));
+    const contexto = await navegador.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+    const pagina = await contexto.newPage();
+    await pagina.goto(`${origen}/donaciones`, { waitUntil: "domcontentloaded" });
+    if (!(await pagina.locator(".page-donaciones").isVisible())) fallar("sin JS: la página no se ve");
+    if (!(await pagina.locator(".don-portada").isVisible())) fallar("sin JS: la portada no se ve");
+    if (!(await pagina.locator(".site-header").isVisible())) fallar("sin JS: el encabezado no se ve");
+    if (!(await pagina.locator("footer").isVisible())) fallar("sin JS: el pie no se ve");
+    if (await pagina.locator("#controles-demo").isVisible()) fallar("sin JS: se ven los controles de demostración");
+    await contexto.close();
+    await new Promise((resolve) => servidor.close(resolve));
+  }
+
+  {
+    const servidor = crearMock();
+    await new Promise((resolve) => servidor.listen(puerto, "127.0.0.1", resolve));
+    const contexto = await navegador.newContext({ viewport: { width: 390, height: 844 } });
+    const pagina = await contexto.newPage();
+    const errores = [];
+    pagina.on("pageerror", (error) => errores.push(String(error)));
+    pagina.on("console", (mensaje) => {
+      if (mensaje.type() === "error" && /TimeoutError|AbortError/.test(mensaje.text())) errores.push(mensaje.text());
+    });
+    await pagina.addInitScript(() => {
+      window.__donacionesTimeoutMs = 1500;
+    });
+    await pagina.route("**/api/donaciones**", () => {});
+    const inicio = Date.now();
+    await pagina.goto(`${origen}/donaciones`, { waitUntil: "domcontentloaded" });
+    let aparecio = false;
+    while (Date.now() - inicio < 4000) {
+      aparecio = await pagina.locator("[data-aviso-donaciones]").isVisible().catch(() => false);
+      if (aparecio) break;
+      await pagina.waitForTimeout(100);
+    }
+    const ms = Date.now() - inicio;
+    const texto = aparecio ? await pagina.locator("[data-aviso-donaciones]").innerText() : "";
+    if (!aparecio || !texto.includes(aviso)) fallar(`API colgado: no apareció el aviso aprobado (${ms} ms)`);
+    if (errores.length) fallar(`API colgado: ${errores.join(" | ")}`);
+    console.log(`API colgado: aviso en ${ms} ms`);
+    await contexto.close();
+    await new Promise((resolve) => servidor.close(resolve));
+  }
 } catch (error) {
   fallar(error instanceof Error ? error.message : String(error));
 } finally {
