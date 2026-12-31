@@ -10,6 +10,13 @@ export const COMISION_PORCENTAJE = 0.0395;
 export const COMISION_FIJA = 4;
 export const MONEDA = "MXN";
 export const RECEPTOR_SIMULADO = "SIM-RECEPTOR-MCC";
+export const RETENCION_SANDBOX_DIAS = 30;
+export const ROTULO_SANDBOX = "Sandbox · Sin cargos reales";
+export const ROTULO_SIMULADO = "Pruebas de PayPal · Sin cargos reales";
+export const ESPACIO_MCC_DONACIONES = "8f3c1a70-6b2e-5d91-9c4a-7e1f0b8d2a45";
+export const HOST_PAYPAL_SANDBOX = "https://api-m.sandbox.paypal.com";
+export const ORIGEN_APROBACION_SANDBOX = "https://www.sandbox.paypal.com";
+export const PAYPAL_TIMEOUT_MS = 8000;
 
 export const RUBROS = ["valoraciones", "tratamientos", "estancia_residencial", "donde_mas_se_necesite"];
 
@@ -35,6 +42,7 @@ export const ESTADOS_OP = [
   "rechazada",
   "discrepancia",
   "reembolsada",
+  "aprobada",
 ];
 
 export const RESULTADOS_RESOLVER = [
@@ -57,10 +65,17 @@ export const TEXTOS = {
   cobrosReales: "Los cobros reales están bloqueados en este prototipo.",
   prototipoProduccion: "El prototipo de donaciones no está habilitado en producción.",
   sandboxNoConfigurado: "PayPal Sandbox no está configurado.",
+  baseNoConfigurada: "La base de donaciones no está configurada.",
+  paypalNoDisponible: "PayPal Sandbox no está disponible.",
+  accionNoDisponible: "Esta acción no está disponible en este modo.",
+  reembolsoSandbox: "En Sandbox el reembolso se hace desde la cuenta de PayPal.",
+  ordenNoCapturable: "La orden no está lista para capturarse.",
+  ordenNoCoincide: "La orden no coincide con el monto o el destino.",
   rubroCubierto: "Este destino está cubierto y su captación está pausada.",
   discrepancia: "La verificación del pago no coincide con la orden.",
   noConfirmada: "La operación no está confirmada.",
   firmaWebhook: "La firma del aviso no es válida.",
+  errorTemporal: "El servicio no está disponible de forma temporal.",
 };
 
 export const ENCABEZADOS_DONACIONES = {
@@ -101,15 +116,45 @@ export function montoValido(valor) {
 }
 
 export function eventoIdValido(valor) {
-  return typeof valor === "string" && /^[A-Za-z0-9._:-]{4,80}$/.test(valor);
+  return typeof valor === "string" && /^[A-Za-z0-9._:-]{4,128}$/.test(valor);
 }
 
 export function referenciaValida(valor) {
   return typeof valor === "string" && /^MCC-FOND-(VA|TR|ER|DM)-[0-9A-F]{8}$/.test(valor);
 }
 
-export function ordenIdValido(valor) {
+export function ordenIdSimuladoValido(valor) {
   return typeof valor === "string" && /^SIM-ORD-[0-9A-F]{8}$/.test(valor);
+}
+
+export function ordenIdPayPalValido(valor) {
+  return typeof valor === "string" && /^[A-Z0-9]{1,36}$/.test(valor);
+}
+
+export function ordenIdValido(valor) {
+  return ordenIdSimuladoValido(valor) || ordenIdPayPalValido(valor);
+}
+
+export function rotuloDeModo(modo) {
+  return modo === "sandbox" ? ROTULO_SANDBOX : ROTULO_SIMULADO;
+}
+
+export function sandboxCredencialesListas(env = process.env) {
+  return Boolean(
+    String(env.PAYPAL_SANDBOX_CLIENT_ID ?? "").trim() &&
+      String(env.PAYPAL_SANDBOX_CLIENT_SECRET ?? "").trim() &&
+      String(env.PAYPAL_SANDBOX_WEBHOOK_ID ?? "").trim() &&
+      String(env.PAYPAL_SANDBOX_MERCHANT_ID ?? "").trim(),
+  );
+}
+
+export function origenRetornoSandbox(env = process.env) {
+  const rama = String(env.VERCEL_BRANCH_URL ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "");
+  if (rama) return `https://${rama}`;
+  return "";
 }
 
 export function idempotencyValida(valor) {
@@ -164,7 +209,7 @@ export function hostProduccion(request) {
     .split(":")[0]
     .trim()
     .toLowerCase();
-  return host === "mentalcareclinic.com" || host === "www.mentalcareclinic.com";
+  return host === "mentalcareclinic.com" || host.endsWith(".mentalcareclinic.com");
 }
 
 export function entornoBloqueado(request, env = process.env) {

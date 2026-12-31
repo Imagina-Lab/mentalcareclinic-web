@@ -1,6 +1,12 @@
 /** Textos oficiales del prototipo privado /donaciones. */
 
 export const distintivoPrueba = "Pruebas de PayPal · Sin cargos reales";
+export const distintivoSandbox = "Sandbox · Sin cargos reales";
+export const avisoNoDisponible =
+  "Las donaciones no están disponibles en este momento. Por favor, intente de nuevo más tarde.";
+export const saldoNoDisponible = "Saldo no disponible";
+export const reintentarCaptura = "Intentar de nuevo";
+export const prototipoSandbox = "Esta es una prueba en PayPal Sandbox: no se hará ningún cargo real.";
 
 export const donaciones = {
   title: "Donaciones | MentalCareClinic",
@@ -61,7 +67,7 @@ export const donaciones = {
     nota: "En este ejemplo la asociación absorbe las comisiones. El informe es agregado y no incluye desgloses que permitan identificar a ninguna persona.",
   },
   resumenBoton:
-    "Su aportación voluntaria y única en pesos mexicanos (MXN) se destina a El amor lo-cura todo, A.C. (MentalCareClinic) para el rubro seleccionado del Fondo para el Cuidado Mental. No constituye contratación de servicios médicos, pago de cuotas personales ni da derecho a elegir a una persona beneficiaria o recibir bienes o correspondencia. Para la etapa piloto, la asociación absorbe las comisiones de procesamiento con recursos propios. El recibo de PayPal y el acuse institucional no constituyen un comprobante fiscal deducible (CFDI de donativo deducible).",
+    "Su aportación voluntaria y única en pesos mexicanos (MXN) se destina a El amor lo-cura todo, A.C. (MentalCareClinic) para el rubro seleccionado del Fondo para el Cuidado Mental. No constituye contratación de servicios médicos, pago de cuotas personales ni da derecho a elegir a una persona beneficiaria o recibir bienes o correspondencia. Para la etapa piloto, la asociación absorbe las comisiones de procesamiento con recursos propios. «El amor lo-cura todo, A.C.» no es, por ahora, donataria autorizada por el SAT. Los donativos no son deducibles de impuestos y no emitimos CFDI de donativo. El comprobante de pago de PayPal y el acuse institucional no son comprobantes fiscales.",
   bloqueA: {
     titulo: "Aviso de privacidad simplificado — Donaciones",
     responsable:
@@ -81,7 +87,7 @@ export const donaciones = {
     asociacion:
       "Qué recibe MentalCareClinic de PayPal: únicamente la confirmación del pago (identificador de operación, fecha, monto, moneda, comisiones, importe neto, estado, referencia interna del rubro elegido y, según su cuenta PayPal, su nombre y correo electrónico) para conciliar el fondo y emitir su acuse. Nunca enviamos a PayPal datos clínicos ni identidades de personas apoyadas.",
     prototipo:
-      "En este prototipo privado identificado como «Pruebas de PayPal · Sin cargos reales», las pruebas se realizan en simulación local (y PayPal Sandbox cuando se configure) con datos ficticios; no se generan cargos reales ni se recopilan datos personales reales.",
+      "En este prototipo privado identificado como «Pruebas de PayPal · Sin cargos reales», las pruebas se realizan en simulación local con datos ficticios; no se generan cargos reales ni se recopilan datos personales reales.",
   },
   condiciones: [
     "Entidad receptora: Las aportaciones del Fondo para el Cuidado Mental son recibidas y administradas por El amor lo-cura todo, A.C., asociación civil sin fines de lucro que opera bajo los nombres comerciales MentalCareClinic - Consulta Externa y MentalCareClinic - Estancia Residencial, en Tuxtla Gutiérrez, Chiapas.",
@@ -89,6 +95,7 @@ export const donaciones = {
     "Separación respecto de cuotas y servicios: Este canal es exclusivo para donativos al fondo solidario. No debe utilizarse para pagar consultas, valoraciones, estancias o cuotas propias o de un familiar, ni para elegir a una persona específica como beneficiaria. Para información o pago de servicios de atención, utilice los canales institucionales de Estancias Residenciales (WhatsApp 961 100 3707) o de Consulta Externa.",
     "Destinos disponibles y criterios de asignación: Usted elige uno de cuatro rubros. La asociación reúne las aportaciones por rubro y asigna los apoyos mediante evaluación interna con criterios de necesidad económica, riesgo de interrupción del cuidado y disponibilidad del fondo, sin mostrar perfiles individuales ni revelar identidades de personas apoyadas.",
     "Comisiones de la pasarela: En la etapa piloto, El amor lo-cura todo, A.C. cubre con recursos propios las comisiones de procesamiento aplicables a la operación en PayPal, de modo que el importe elegido se registre íntegro en el rubro seleccionado, sujeto a confirmación operativa antes de habilitar cobros reales.",
+    "Tratamiento fiscal: «El amor lo-cura todo, A.C.» no es, por ahora, donataria autorizada por el SAT. Por eso los donativos no son deducibles de impuestos y no emitimos comprobantes fiscales deducibles (CFDI de donativo). Recibirá el comprobante de pago de PayPal, que no es un comprobante fiscal. Si en el futuro obtenemos la autorización, lo informaremos en este sitio.",
     "Saldos no utilizados o rubro cubierto: Si un rubro alcanza su meta o se encuentra cubierto, la asociación pausa temporalmente su captación y conserva el saldo exclusivamente en ese rubro; usted podrá elegir libremente otro rubro disponible, sin reasignaciones automáticas. Si por causas extraordinarias resultara imposible aplicar un saldo al destino elegido, la asociación se pondrá en contacto por el canal institucional para gestionar, según proceda y con autorización previa, la devolución correspondiente o un cambio permitido de destino.",
     "Correspondencia voluntaria («Cartas del patio»): Participar en «Cartas del patio» es opcional, posterior a la aportación y completamente independiente del pago. Aportar no garantiza recibir una carta ni una imagen, ni permite conocer la identidad de ninguna persona apoyada.",
   ],
@@ -100,8 +107,8 @@ export const donaciones = {
     "Controversias y contracargos: Le invitamos a comunicarse primero a info@mentalcareclinic.com para resolver cualquier aclaración de forma directa y documentada. Ello no limita los mecanismos de aclaración, controversia o contracargo que usted tenga disponibles ante PayPal conforme a sus Condiciones de Uso o ante su banco emisor. En caso de reembolso o contracargo, el importe se ajustará en la conciliación del rubro correspondiente.",
   ],
   fiscal: [
-    "Alcance del recibo de PayPal y del acuse institucional: Al confirmarse una aportación real, PayPal emite un comprobante de transacción y MentalCareClinic muestra un folio y acuse institucional de recepción. Ninguno de estos documentos constituye un Comprobante Fiscal Digital por Internet (CFDI) de donativo deducible ni acredita deducibilidad para efectos del Impuesto sobre la Renta (ISR).",
-    "Sin promesa de deducibilidad: Conforme al artículo 29-A, fracción V, inciso b) del Código Fiscal de la Federación y a la Ley del Impuesto sobre la Renta, los comprobantes que amparen donativos deducibles solo pueden expedirse por personas morales que cuenten con autorización vigente publicada por el Servicio de Administración Tributaria (SAT) como donataria autorizada y con indicación expresa del número y fecha del oficio de autorización. Actualmente no se ofrece ni promete deducibilidad fiscal ni expedición de CFDI deducible por las aportaciones realizadas en este canal. Esta situación permanece sujeta a validación fiscal y de oficio del SAT.",
+    "Alcance del comprobante de pago de PayPal y del acuse institucional: Al confirmarse una aportación real, PayPal envía un comprobante de pago y MentalCareClinic muestra un folio y un acuse institucional de recepción. Ninguno de estos documentos es un comprobante fiscal.",
+    "«El amor lo-cura todo, A.C.» no es, por ahora, donataria autorizada por el SAT. Por eso los donativos no son deducibles de impuestos y no emitimos comprobantes fiscales deducibles (CFDI de donativo). Recibirá el comprobante de pago de PayPal, que no es un comprobante fiscal. Si en el futuro obtenemos la autorización, lo informaremos en este sitio.",
     "Distinción entre PayPal y el SAT: Contar con una cuenta de PayPal Empresas o recibir la aprobación operativa de PayPal para aceptar donaciones es un trámite exclusivamente comercial y tecnológico con dicha pasarela; no equivale a contar con autorización del SAT como donataria autorizada ni otorga efectos fiscales de deducción.",
     "Aviso obligatorio en prototipo privado: En la versión de prueba, cualquier pantalla de resultado debe mostrar expresamente: «Esta prueba no generó un cargo ni tiene efectos fiscales.»",
   ],
@@ -116,7 +123,7 @@ export const donaciones = {
     },
     {
       p: "¿Mi aportación es deducible de impuestos?",
-      r: "No se ofrece ni promete deducibilidad fiscal en este canal. El recibo de PayPal y el acuse institucional confirman únicamente la operación, pero no son un CFDI de donativo deducible ni sustituyen la autorización del SAT como donataria autorizada.",
+      r: "No. «El amor lo-cura todo, A.C.» no es, por ahora, donataria autorizada por el SAT. Los donativos no son deducibles de impuestos y no emitimos CFDI de donativo. En una aportación real, recibirá el comprobante de pago de PayPal y la asociación le mostrará un folio y un acuse institucional. Ninguno de estos documentos es un comprobante fiscal.",
     },
     {
       p: "¿Qué ocurre si el rubro que quiero apoyar ya está cubierto o queda saldo sobrante?",

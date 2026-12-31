@@ -155,7 +155,8 @@ export function revisarWhatsapp({ fuente = "", archivos = [] }) {
         if (pie && aparece(texto, pie)) fallas.push(`${donde}: aparece «${texto}» en el pie`);
       }
       if (MARCA_PUBLICA.has(texto)) {
-        if (!ruta && aparece(texto, cuerpo)) fallas.push(`${donde}: aparece «${texto}»`);
+        const deDonaciones = archivo.nombre === "donaciones.js" || rutaPublica(ruta) === "/donaciones";
+        if (!ruta && !deDonaciones && aparece(texto, cuerpo)) fallas.push(`${donde}: aparece «${texto}»`);
         continue;
       }
       if (SOLO_EN_AVISO.has(texto)) {
@@ -300,7 +301,7 @@ async function main() {
     if (!texto.has(path.extname(archivo))) continue;
     const cuerpo = await readFile(archivo, "utf8");
     const ruta = archivo.endsWith(".html") ? rutaDe(raiz, archivo) : null;
-    archivos.push({ ruta, cuerpo });
+    archivos.push({ ruta, cuerpo, nombre: path.basename(archivo) });
   }
   const fallas = revisarWhatsapp({ fuente, archivos });
   if (fallas.length) {

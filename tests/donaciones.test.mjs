@@ -8,8 +8,8 @@ import { COOKIE_MAX_BYTES, RUBROS_INICIALES } from "../server/donaciones/contrat
 import { manejarDonaciones, manejarWebhook } from "../server/donaciones/manejar.mjs";
 import { firmarEstado, secretoEstado, tamanoToken, verificarEstado } from "../server/donaciones/estado.mjs";
 
-const ORIGEN = "https://app.mentalcareclinic.com";
-const HOST = "app.mentalcareclinic.com";
+const ORIGEN = "https://mentalcareclinic-web-git-feat-donaciones-sandbox-imagina-lab.vercel.app";
+const HOST = "mentalcareclinic-web-git-feat-donaciones-sandbox-imagina-lab.vercel.app";
 
 function entorno(extra = {}) {
   return {
@@ -212,7 +212,7 @@ test("Origin, Referer y Sec-Fetch-Site en /api/donaciones", async () => {
   assert.equal(preview.status, 200);
 
   const referer = await manejarDonaciones(
-    pedido(null, { method: "GET", headers: { origin: "", referer: "https://app.mentalcareclinic.com/donaciones" } }),
+    pedido(null, { method: "GET", headers: { origin: "", referer: "https://mentalcareclinic-web-git-feat-donaciones-sandbox-imagina-lab.vercel.app/donaciones" } }),
     { env, registrar() {} },
   );
   assert.equal(referer.status, 200);
@@ -670,10 +670,11 @@ test(".env.example separa simulación, Sandbox y Producción sin secretos", asyn
     "PAYPAL_SANDBOX_WEBHOOK_ID=",
     "PAYPAL_SANDBOX_MERCHANT_ID=",
     "PAYPAL_SANDBOX_HOSTED_BUTTON_ID=",
-    "PAYPAL_LIVE_CLIENT_ID=",
-    "PAYPAL_LIVE_CLIENT_SECRET=",
-    "PAYPAL_LIVE_WEBHOOK_ID=",
-    "PAYPAL_LIVE_MERCHANT_ID=",
+    "DONACIONES_DATABASE_URL=",
+    "# PAYPAL_LIVE_CLIENT_ID=",
+    "# PAYPAL_LIVE_CLIENT_SECRET=",
+    "# PAYPAL_LIVE_WEBHOOK_ID=",
+    "# PAYPAL_LIVE_MERCHANT_ID=",
   ]) {
     assert.equal(ejemplo.split("\n").includes(linea), true, linea);
   }

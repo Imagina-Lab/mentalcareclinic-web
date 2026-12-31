@@ -17,6 +17,7 @@ import {
   operacionPublica,
   ordenIdValido,
   respuestaJson,
+  rotuloDeModo,
 } from "./contrato.mjs";
 import {
   agregarOp,
@@ -30,6 +31,8 @@ import {
 } from "./estado.mjs";
 import { crearAdaptador, crearReferenciaOpaca, firmarWebhookSimulado, hexAleatorio, payloadCrearOrden } from "./adaptador-paypal.mjs";
 import { aplicarPermisoDonante, cartasPublicas, ejecutarPasoCartas } from "./cartas.mjs";
+import { crearBd } from "./bd.mjs";
+import { cartasDonanteSandbox, manejarSandbox, manejarWebhookSandbox } from "./sandbox.mjs";
 
 function registrar(opciones, linea) {
   const salida = opciones.registrar ?? ((texto) => console.log(texto));
@@ -49,8 +52,10 @@ function folioDemo(ahoraMs) {
 }
 
 function snapshot(estado, env, extra = {}) {
+  const modo = modoPayPal(env) === "sandbox" ? "sandbox" : "simulado";
   return {
-    modo: modoPayPal(env) === "sandbox" ? "sandbox" : "simulado",
+    modo,
+    rotulo: rotuloDeModo(modo),
     rubros: estado.rubros,
     operaciones: estado.ops.map(operacionPublica),
     cartas: cartasPublicas(estado.cartas),
@@ -146,12 +151,9 @@ export async function manejarDonaciones(request, opciones = {}) {
 
   let adaptador;
   try {
-    adaptador = opciones.adaptador ?? crearAdaptador(env);
+    adaptador = opciones.adaptador ?? crearAdaptador(env, { fetch: opciones.fetch });
   } catch {
     return terminar(error(503, "cobros_reales_bloqueados", TEXTOS.cobrosReales), "bloqueado");
-  }
-  if (adaptador.modo === "sandbox" && adaptador.listo === false) {
-    return terminar(error(503, "sandbox_no_configurado", TEXTOS.sandboxNoConfigurado), "sandbox");
   }
 
   const leidoEstado = leerEstadoDeSolicitud(request, env, ahoraMs);
@@ -160,6 +162,63 @@ export async function manejarDonaciones(request, opciones = {}) {
   }
   const estado = leidoEstado.estado;
   const secreto = leidoEstado.secreto;
+
+  if (adaptador.modo === "sandbox") {
+    const contexto = {
+      env,
+      ahoraMs,
+      estadoCookie: estado,
+      adaptador,
+      json: null,
+      setAccion(valor) {
+        accion = valor;
+      },
+      setRubro(valor) {
+        rubroLog = valor;
+      },
+      setEstado(valor) {
+        estadoOp = valor;
+      },
+    };
+    if (request.method === "GET") {
+      const respuesta = await manejarSandbox(request, opciones, contexto);
+      return terminar(conCookie(respuesta, estado, secreto, request, env), "sandbox");
+    }
+    const cuerpoSandbox = await leerJson(request);
+    if (!cuerpoSandbox.ok || !cuerpoSandbox.json || typeof cuerpoSandbox.json !== "object" || Array.isArray(cuerpoSandbox.json)) {
+      return terminar(error(400, "solicitud_invalida", TEXTOS.solicitudInvalida), "cuerpo");
+    }
+    contexto.json = cuerpoSandbox.json;
+    accion = String(cuerpoSandbox.json.accion ?? "");
+    if (accion === "cartas_donante" || accion === "cartas_paso") {
+      try {
+        if (accion === "cartas_donante") {
+          const bd = opciones.bd ?? crearBd(env, opciones);
+          const chequeo = await cartasDonanteSandbox(bd, cuerpoSandbox.json, estado);
+          if (!chequeo.ok) return terminar(conCookie(chequeo.respuesta, estado, secreto, request, env), "cartas");
+          return terminar(cartasDonante(request, cuerpoSandbox.json, estado, secreto, env, true), "cartas");
+        }
+        const resultado = ejecutarPasoCartas(estado.cartas, cuerpoSandbox.json.paso, cuerpoSandbox.json.escenario);
+        estado.cartas = resultado.cartas;
+        if (!resultado.ok) {
+          const http = resultado.codigo === "solicitud_invalida" ? 400 : 409;
+          return terminar(
+            respuestaConEstado(http, { tipo: "error", codigo: resultado.codigo, cartas: cartasPublicas(estado.cartas) }, estado, secreto, request, env),
+            resultado.codigo,
+          );
+        }
+        const rubros = (await manejarSandbox(new Request(request.url, { method: "GET", headers: request.headers }), opciones, contexto));
+        return terminar(conCookie(rubros, estado, secreto, request, env), "cartas");
+      } catch (err) {
+        if (err?.codigo === "base_no_configurada" || err?.codigo === "base_no_disponible") {
+          return terminar(error(503, "base_no_configurada", TEXTOS.baseNoConfigurada), "sandbox");
+        }
+        return terminar(error(503, "error_temporal", TEXTOS.errorTemporal), "error");
+      }
+    }
+    const respuesta = await manejarSandbox(request, opciones, contexto);
+    return terminar(conCookie(respuesta, estado, secreto, request, env), "sandbox");
+  }
 
   if (request.method === "GET") {
     const url = new URL(request.url);
@@ -466,15 +525,29 @@ async function simularWebhook(request, json, estado, env) {
   return manejarWebhook(webhookReq, { env });
 }
 
-function cartasDonante(request, json, estado, secreto, env) {
+function conCookie(respuesta, estado, secreto, request, env) {
+  const token = firmarEstado(estado, secreto);
+  const headers = new Headers(respuesta.headers);
+  const extra = encabezadosEstado(token, request, env);
+  for (const [clave, valor] of Object.entries(extra)) headers.set(clave, valor);
+  return new Response(respuesta.body, { status: respuesta.status, headers });
+}
+
+function cartasDonante(request, json, estado, secreto, env, sandbox = false) {
   const { permiso, ordenId } = json;
   if (!ordenIdValido(ordenId)) return error(400, "solicitud_invalida", TEXTOS.solicitudInvalida);
-  const op = buscarOp(estado, ordenId);
-  if (!op || op.estado !== "confirmada") return error(409, "no_confirmada", TEXTOS.noConfirmada);
+  if (!sandbox) {
+    const op = buscarOp(estado, ordenId);
+    if (!op || op.estado !== "confirmada") return error(409, "no_confirmada", TEXTOS.noConfirmada);
+    const resultado = aplicarPermisoDonante(estado.cartas, permiso);
+    if (!resultado.ok) return error(400, "solicitud_invalida", TEXTOS.solicitudInvalida);
+    estado.cartas = resultado.cartas;
+    return respuestaConEstado(200, snapshot(estado, env, { operacion: operacionPublica(op) }), estado, secreto, request, env);
+  }
   const resultado = aplicarPermisoDonante(estado.cartas, permiso);
   if (!resultado.ok) return error(400, "solicitud_invalida", TEXTOS.solicitudInvalida);
   estado.cartas = resultado.cartas;
-  return respuestaConEstado(200, snapshot(estado, env, { operacion: operacionPublica(op) }), estado, secreto, request, env);
+  return respuestaConEstado(200, snapshot(estado, env), estado, secreto, request, env);
 }
 
 export async function manejarWebhook(request, opciones = {}) {
@@ -508,7 +581,7 @@ export async function manejarWebhook(request, opciones = {}) {
 
   let adaptador;
   try {
-    adaptador = opciones.adaptador ?? crearAdaptador(env);
+    adaptador = opciones.adaptador ?? crearAdaptador(env, { fetch: opciones.fetch });
   } catch {
     return terminar(error(503, "cobros_reales_bloqueados", TEXTOS.cobrosReales), "bloqueado");
   }
@@ -517,6 +590,26 @@ export async function manejarWebhook(request, opciones = {}) {
   if (!leido.ok) {
     return terminar(error(400, "solicitud_invalida", TEXTOS.solicitudInvalida), "cuerpo");
   }
+
+  if (adaptador.modo === "sandbox") {
+    const contexto = {
+      env,
+      ahoraMs,
+      adaptador,
+      cuerpoCrudo: leido.texto,
+      setAccion(valor) {
+        accion = valor;
+      },
+      setRubro(valor) {
+        rubroLog = valor;
+      },
+      setEstado(valor) {
+        estadoOp = valor;
+      },
+    };
+    return terminar(await manejarWebhookSandbox(request, opciones, contexto), "sandbox");
+  }
+
   const verificacion = await adaptador.verificarWebhook(request.headers, leido.texto, env);
   if (!verificacion.valido) {
     return terminar(error(401, "firma_invalida", TEXTOS.firmaWebhook), "firma");

@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import CartasPatioPanel from "../components/CartasPatioPanel.astro";
 import LuzMarDonaciones from "../components/LuzMarDonaciones.astro";
 import { alcanceDeRuta } from "../config/site";
-import { distintivoPrueba, donaciones } from "../content/donaciones";
+import { avisoNoDisponible, distintivoSandbox, donaciones, prototipoSandbox, reintentarCaptura, saldoNoDisponible } from "../content/donaciones";
 ---
 <Base
   title={donaciones.title}
@@ -13,8 +13,13 @@ import { distintivoPrueba, donaciones } from "../content/donaciones";
   whatsappMessage={donaciones.whatsappMessage}
   noindex
 >
+  <script is:inline>
+    document.documentElement.classList.add("don-espera");
+  </script>
   <div class="page page-donaciones" data-donaciones>
-    <p class="don-distintivo" data-distintivo>{distintivoPrueba}</p>
+    <p class="don-distintivo" data-distintivo>{distintivoSandbox}</p>
+    <p class="don-aviso-servicio" data-aviso-donaciones role="status">{avisoNoDisponible}</p>
+    <button type="button" class="btn btn-primary" data-reintentar-captura hidden>{reintentarCaptura}</button>
 
     <section class="don-portada wrap" data-paso="seleccion">
       <div class="don-portada-texto">
@@ -47,7 +52,7 @@ import { distintivoPrueba, donaciones } from "../content/donaciones";
                 <span class="don-tarjeta-titulo">{rubro.titulo}</span>
                 <span class="don-tarjeta-texto">{rubro.texto}</span>
                 <span class="don-tarjeta-insignia" data-rubro-insignia={rubro.id} hidden>Destino cubierto</span>
-                <span class="don-tarjeta-estado" data-rubro-estado={rubro.id}>Saldo de prueba: $0,000.00</span>
+                <span class="don-tarjeta-estado" data-rubro-estado={rubro.id}>{saldoNoDisponible}</span>
               </span>
             </label>
           ))
@@ -59,7 +64,7 @@ import { distintivoPrueba, donaciones } from "../content/donaciones";
       </p>
       <p class="don-aviso-cubierto" data-aviso-cubierto hidden></p>
       <div class="don-revisar-fila">
-        <button type="button" class="btn btn-primary don-pildora" data-revisar>{donaciones.revisar}</button>
+        <button type="button" class="btn btn-primary don-pildora" data-revisar hidden>{donaciones.revisar}</button>
         <p class="don-leyenda">{donaciones.leyendaPrivacidad}</p>
       </div>
       <p class="don-atajos">
@@ -83,7 +88,7 @@ import { distintivoPrueba, donaciones } from "../content/donaciones";
         <div><dt>Moneda</dt><dd>MXN</dd></div>
         <div><dt>Quién recibe los fondos</dt><dd>El amor lo-cura todo, A.C. (MentalCareClinic)</dd></div>
         <div><dt>Comisiones</dt><dd>En esta etapa piloto la asociación absorbe las comisiones con recursos propios.</dd></div>
-        <div><dt>Tratamiento fiscal</dt><dd>No se promete deducibilidad ni CFDI de donativo deducible. Situación sujeta a validación fiscal y de oficio del SAT.</dd></div>
+        <div><dt>Tratamiento fiscal</dt><dd>«El amor lo-cura todo, A.C.» no es, por ahora, donataria autorizada por el SAT. Los donativos no son deducibles de impuestos y no emitimos CFDI de donativo.</dd></div>
         <div><dt>Cancelación o devolución</dt><dd>Puede cancelar antes de confirmar. El reembolso posterior se revisa por el canal institucional.</dd></div>
       </dl>
       <p>{donaciones.resumenBoton}</p>
@@ -107,8 +112,8 @@ import { distintivoPrueba, donaciones } from "../content/donaciones";
 
       <div class="don-acciones">
         <button type="button" class="btn btn-secondary" data-volver>Volver y editar</button>
-        <button type="button" class="btn btn-secondary" data-cancelar-revision>Cancelar</button>
-        <button type="button" class="btn btn-primary" data-continuar-paypal>Continuar</button>
+        <button type="button" class="btn btn-secondary" data-cancelar-revision hidden>Cancelar</button>
+        <button type="button" class="btn btn-primary" data-continuar-paypal hidden>Continuar</button>
       </div>
     </section>
 
@@ -123,16 +128,17 @@ import { distintivoPrueba, donaciones } from "../content/donaciones";
           Antes de continuar, consulte el <a href="/avisodeprivacidad">Aviso de privacidad integral de MentalCareClinic</a>
           y el <a href="https://www.paypal.com/mx/legalhub/paypal/privacy-full">Aviso de Privacidad oficial de PayPal México</a>.
         </p>
-        <p>{donaciones.bloqueB.prototipo}</p>
+        <p data-prototipo>{prototipoSandbox}</p>
       </section>
-      <p>En esta simulación local no se abre una ventana de PayPal ni se piden datos de pago. Elija el resultado de prueba:</p>
+      <p data-simulacion hidden>En esta simulación local no se abre una ventana de PayPal ni se piden datos de pago. Elija el resultado de prueba:</p>
       <div class="don-acciones">
-        <button type="button" class="btn btn-primary" data-resultado="exito">Donar con PayPal</button>
-        <button type="button" class="btn btn-secondary" data-resultado="cancelar">Cancelar</button>
-        <button type="button" class="btn btn-secondary" data-resultado="rechazar">Simular rechazo</button>
-        <button type="button" class="btn btn-secondary" data-resultado="en_revision">Simular aportación en revisión</button>
-        <button type="button" class="btn btn-secondary" data-resultado="monto_incorrecto">Simular monto incorrecto</button>
-        <button type="button" class="btn btn-secondary" data-resultado="receptor_incorrecto">Simular receptor incorrecto</button>
+        <button type="button" class="btn btn-primary" data-continuar-sandbox hidden>Continuar a PayPal (Sandbox)</button>
+        <button type="button" class="btn btn-primary" data-simulacion data-resultado="exito" hidden>Donar con PayPal</button>
+        <button type="button" class="btn btn-secondary" data-simulacion data-resultado="cancelar" hidden>Cancelar</button>
+        <button type="button" class="btn btn-secondary" data-simulacion data-resultado="rechazar" hidden>Simular rechazo</button>
+        <button type="button" class="btn btn-secondary" data-simulacion data-resultado="en_revision" hidden>Simular aportación en revisión</button>
+        <button type="button" class="btn btn-secondary" data-simulacion data-resultado="monto_incorrecto" hidden>Simular monto incorrecto</button>
+        <button type="button" class="btn btn-secondary" data-simulacion data-resultado="receptor_incorrecto" hidden>Simular receptor incorrecto</button>
         <button type="button" class="btn btn-secondary" data-volver>Volver y editar</button>
       </div>
       <p class="don-estado" data-estado-paypal role="status"></p>
@@ -239,7 +245,7 @@ import { distintivoPrueba, donaciones } from "../content/donaciones";
       }
     </section>
 
-    <section class="wrap block don-demo" id="controles-demo">
+    <section class="wrap block don-demo" id="controles-demo" data-simulacion hidden>
       <h2>Controles de la demostración</h2>
       <p>Estas acciones solo afectan el estado ficticio de esta prueba.</p>
       <div class="don-acciones">

@@ -52,6 +52,10 @@ html {
   scroll-behavior: smooth;
 }
 
+html.aterrizando {
+  scroll-behavior: auto !important;
+}
+
 body {
   margin: 0;
   background: var(--mcc-fondo-pagina);
@@ -1712,6 +1716,78 @@ a.mapa-enlace {
   overflow-wrap: anywhere;
 }
 
+.don-aviso-servicio {
+  width: min(1120px, calc(100% - 2rem));
+  margin: 0.75rem auto 0;
+  padding: 14px 16px;
+  border: 1px solid #0b5394;
+  background: var(--mcc-fondo-pagina);
+  color: var(--mcc-texto-cuerpo);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.page-donaciones > [data-reintentar-captura] {
+  display: block;
+  width: min(1120px, calc(100% - 2rem));
+  margin: 0.75rem auto 0;
+}
+
+.page-donaciones > [data-reintentar-captura][hidden] {
+  display: none;
+}
+
+.don-revision :is(h1, h2),
+.don-paypal :is(h1, h2),
+.don-resultado :is(h1, h2) {
+  max-width: none;
+  font-size: 1.6rem;
+  text-align: left;
+}
+
+@media (min-width: 768px) {
+  .don-revision :is(h1, h2),
+  .don-paypal :is(h1, h2),
+  .don-resultado :is(h1, h2) {
+    font-size: 1.875rem;
+  }
+}
+
+@media (min-width: 1080px) {
+  .don-revision :is(h1, h2),
+  .don-paypal :is(h1, h2),
+  .don-resultado :is(h1, h2) {
+    font-size: 2.15rem;
+  }
+}
+
+@keyframes don-espera-visible {
+  to {
+    visibility: visible;
+  }
+}
+
+html.don-espera .page-donaciones {
+  visibility: hidden;
+  animation: don-espera-visible 0s 3s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.don-espera .page-donaciones {
+    animation: don-espera-visible 0s 3s forwards !important;
+  }
+}
+
+.don-portada h2 {
+  max-width: 18ch;
+  font-size: 2.15rem;
+  text-align: left;
+}
+
+.don-aviso h2 {
+  font-size: 1.25rem;
+}
+
 .don-distintivo {
   width: min(1120px, calc(100% - 2rem));
   margin: 0.75rem auto 0;
@@ -1744,7 +1820,7 @@ a.mapa-enlace {
   text-transform: uppercase;
 }
 
-.page-donaciones h1 {
+.don-portada h1 {
   text-align: left;
   max-width: 18ch;
 }
