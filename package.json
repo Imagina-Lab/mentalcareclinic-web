@@ -18,6 +18,7 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "astro": "^7.4.2"
   },
   "devDependencies": {

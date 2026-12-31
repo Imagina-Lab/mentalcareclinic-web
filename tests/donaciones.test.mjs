@@ -670,10 +670,11 @@ test(".env.example separa simulación, Sandbox y Producción sin secretos", asyn
     "PAYPAL_SANDBOX_WEBHOOK_ID=",
     "PAYPAL_SANDBOX_MERCHANT_ID=",
     "PAYPAL_SANDBOX_HOSTED_BUTTON_ID=",
-    "PAYPAL_LIVE_CLIENT_ID=",
-    "PAYPAL_LIVE_CLIENT_SECRET=",
-    "PAYPAL_LIVE_WEBHOOK_ID=",
-    "PAYPAL_LIVE_MERCHANT_ID=",
+    "DONACIONES_DATABASE_URL=",
+    "# PAYPAL_LIVE_CLIENT_ID=",
+    "# PAYPAL_LIVE_CLIENT_SECRET=",
+    "# PAYPAL_LIVE_WEBHOOK_ID=",
+    "# PAYPAL_LIVE_MERCHANT_ID=",
   ]) {
     assert.equal(ejemplo.split("\n").includes(linea), true, linea);
   }
